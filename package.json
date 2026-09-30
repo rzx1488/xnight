@@ -16,8 +16,8 @@
   },
   "dependencies": {
     "cors": "2.8.5",
-    "express": "4.22.2",
-    "nodemailer": "9.0.5",
+    "express": "^4.22.3",
+    "nodemailer": "^10.0.13",
     "ws": "8.21.3"
   },
   "private": true
