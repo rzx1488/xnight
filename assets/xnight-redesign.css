@@ -282,7 +282,7 @@ html body.light-theme #mobileDrawerBtnPremium svg path {
     align-items: center;
     gap: 6px;
     height: 36px;
-    padding: 0 12px 0 6px;
+    padding: 0 12px 0 8px;
     margin-right: 6px;
     border-radius: 999px;
     border: 1px solid var(--xn-accent-line);
@@ -296,7 +296,7 @@ html body.light-theme #mobileDrawerBtnPremium svg path {
 }
 .xn-balance:hover { background: rgba(139, 123, 255, 0.24); }
 .xn-balance:active { transform: scale(0.97); }
-.xn-balance img { width: 22px; height: 22px; border-radius: 50%; }
+.xn-balance img { width: 22px; height: 22px; object-fit: contain; filter: drop-shadow(0 1px 4px rgba(250, 204, 21, 0.35)); }
 .xn-balance small { font-size: 12px; font-weight: 600; color: var(--xn-accent-text); }
 .twitter-user-actions { display: flex; align-items: center; }
 @media (max-width: 420px) {
