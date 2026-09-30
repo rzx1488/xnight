@@ -6282,6 +6282,14 @@
                 <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 16px;" data-i18n="twoFaSettingsDesc">Надежная защита аккаунта пин-кодом.</div>
                 <button class="submit-button" onclick="open2faModal()" data-i18n="twoFaConfigBtn" style="margin-bottom: 24px;">Окно настройки 2FA</button>
 
+                <div style="border-top: 1px solid var(--border-color); padding-top: 20px; margin-bottom: 24px;">
+                    <div style="font-weight: 700; color: var(--text-main); font-size: 16px; margin-bottom: 6px;">Приложение-аутентификатор</div>
+                    <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 12px;">Google Authenticator, Microsoft Authenticator, Authy и другие: код из приложения при каждом входе.</div>
+                    <div id="totpStatus" style="font-size: 13.5px; font-weight: 700; margin-bottom: 12px; color: var(--text-muted);">Проверяем статус…</div>
+                    <button class="submit-button" id="totpSetupBtn" onclick="openTotpSetup()" style="margin: 0;">Подключить</button>
+                    <button class="submit-button" id="totpDisableBtn" onclick="disableTotp()" style="margin: 0; display: none; background: rgba(239, 68, 68, 0.12); color: #ef4444;">Отключить</button>
+                </div>
+
                 <div style="border-top: 1px solid var(--border-color); padding-top: 20px;">
                     <div style="font-weight: 700; color: var(--text-main); font-size: 16px; margin-bottom: 16px;" data-i18n="changePasswordTitle">Смена пароля</div>
                     
@@ -6350,6 +6358,21 @@
             </div>
         </div>
     </div>
+    <!-- МОДАЛЬНОЕ ОКНО: приложение-аутентификатор (TOTP, QR) -->
+    <div class="modal-overlay" id="totpModal" style="display: none; z-index: 999999;" onclick="if(event.target===this)closeTotpModal()">
+        <div class="modal-card" style="max-width: 420px; width: 92%; padding: 24px; border-radius: 24px; text-align: center;">
+            <button class="modal-close" onclick="closeTotpModal()">&times;</button>
+            <h2 style="font-size: 20px; font-weight: 800; margin: 0 0 6px; color: var(--text-main);">Подключить аутентификатор</h2>
+            <div style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 14px;">1. Откройте Google Authenticator и нажмите «+» → «Сканировать QR-код».<br>2. Введите 6-значный код из приложения.</div>
+            <div id="totpQr" style="width: 220px; height: 220px; margin: 0 auto 12px; background: #fff; border-radius: 14px; padding: 6px; box-sizing: content-box; display: flex; align-items: center; justify-content: center;"></div>
+            <div style="font-size: 12.5px; color: var(--text-muted);">Не получается сканировать? Введите ключ вручную:</div>
+            <div id="totpSecret" style="font-family: monospace; font-size: 14px; font-weight: 700; letter-spacing: 1px; word-break: break-all; margin: 6px 0 14px; color: var(--text-main); user-select: all;"></div>
+            <input type="text" class="input otp-code-input" id="totpCodeInput" placeholder="000000" maxlength="6" inputmode="numeric" autocomplete="one-time-code" style="text-align: center; margin-bottom: 12px;">
+            <div id="totpMsg" style="display: none; font-size: 13.5px; font-weight: 600; margin-bottom: 10px;"></div>
+            <button class="submit-button" onclick="confirmTotpSetup()" style="margin: 0; width: 100%; font-weight: 800;">Подтвердить и включить</button>
+        </div>
+    </div>
+
     <!-- МОДАЛЬНОЕ ОКНО 2FA (3 Контрольных вопроса Apple) -->
     <div class="modal-overlay" id="tfaModal" style="display: none; z-index: 999999;" onclick="if(event.target===this)close2faModal()">
         <div class="modal-card" style="max-width: 480px; width: 92%; max-height: 85vh; display: flex; flex-direction: column; padding: 24px; border-radius: 24px; text-align: left; box-shadow: 0 20px 50px rgba(0,0,0,0.5);">
@@ -10485,7 +10508,21 @@
                         body: JSON.stringify({ email: rawEmail, login: rawLogin, password: rawPassword, type: 'register' })
                     });
                     const data = await res.json();
-                    if (res.ok) {
+                    if (res.ok && data.skipCode) {
+                        pendingRegData.code = '';
+                        const reg = await fetch('/api/register', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(pendingRegData)
+                        });
+                        const regData = await reg.json();
+                        if (reg.ok && regData.user) {
+                            setActiveSession(regData.user);
+                            location.reload();
+                        } else {
+                            showCustomMessage(regData.error || 'Ошибка регистрации', true);
+                        }
+                    } else if (res.ok) {
                         switchToEmailVerifyStep('register', rawEmail, data.dev_code);
                     } else {
                         showCustomMessage(data.error || 'Ошибка при отправке кода', true);
@@ -10520,7 +10557,12 @@
                         } else if (data.requires2FA) {
                             window.__xnightPending2fa = data.pending2fa || '';
                             pending2faLoginCredentials = { login: rawLogin, password: rawPassword };
-                            openApple2faLoginModal(data.questions);
+                            if (data.totp || !(data.questions && data.questions.length >= 3)) {
+                                pendingUserForTfa = data.user || { login: rawLogin };
+                                switchToTfaVerifyStep([]);
+                            } else {
+                                openApple2faLoginModal(data.questions);
+                            }
                         } else if (data.user) {
                             setActiveSession(data.user);
                             location.reload();
@@ -11652,6 +11694,98 @@
         ];
 
         let pending2faLoginCredentials = null;
+
+        /* --- AUTHENTICATOR APP (TOTP + QR) --- */
+        let totpPendingSecret = '';
+
+        async function refreshTotpStatus() {
+            const st = document.getElementById('totpStatus');
+            const setBtn = document.getElementById('totpSetupBtn');
+            const disBtn = document.getElementById('totpDisableBtn');
+            if (!st) return;
+            try {
+                const res = await fetch('/api/me');
+                const data = await res.json();
+                const on = Boolean(res.ok && data.user && data.user.twoFactorEnabled);
+                st.textContent = on ? '✅ Включено' : 'Отключено';
+                st.style.color = on ? '#22c55e' : 'var(--text-muted)';
+                if (setBtn) setBtn.style.display = on ? 'none' : 'block';
+                if (disBtn) disBtn.style.display = on ? 'block' : 'none';
+            } catch (e) {
+                st.textContent = 'Не удалось получить статус';
+            }
+        }
+
+        function totpMsg(text, isError) {
+            const el = document.getElementById('totpMsg');
+            if (!el) return;
+            el.textContent = text;
+            el.style.color = isError ? '#ef4444' : '#22c55e';
+            el.style.display = text ? 'block' : 'none';
+        }
+
+        async function openTotpSetup() {
+            try {
+                const res = await fetch('/api/generate_totp_secret', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+                const data = await res.json();
+                if (!res.ok || !data.secret) { showCustomMessage(data.error || 'Не удалось создать ключ', true); return; }
+                totpPendingSecret = data.secret;
+                document.getElementById('totpQr').innerHTML = data.qr || '';
+                document.getElementById('totpSecret').textContent = data.secret.replace(/(.{4})/g, '$1 ').trim();
+                document.getElementById('totpCodeInput').value = '';
+                totpMsg('', false);
+                const modal = document.getElementById('totpModal');
+                modal.style.display = 'flex';
+                setTimeout(() => modal.classList.add('show'), 10);
+            } catch (e) {
+                showCustomMessage('Ошибка соединения с сервером', true);
+            }
+        }
+
+        function closeTotpModal() {
+            const modal = document.getElementById('totpModal');
+            if (!modal) return;
+            modal.classList.remove('show');
+            setTimeout(() => modal.style.display = 'none', 300);
+            totpPendingSecret = '';
+        }
+
+        async function confirmTotpSetup() {
+            const code = (document.getElementById('totpCodeInput').value || '').trim();
+            if (!/^\d{6}$/.test(code)) { totpMsg('Введите 6-значный код', true); return; }
+            try {
+                const res = await fetch('/api/save_2fa', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ secret: totpPendingSecret, code: code })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    closeTotpModal();
+                    refreshTotpStatus();
+                    showCustomMessage('Аутентификатор подключён', false);
+                } else {
+                    totpMsg(data.error === 'Invalid 2FA code' ? 'Неверный код, попробуйте ещё раз' : (data.error || 'Ошибка'), true);
+                }
+            } catch (e) {
+                totpMsg('Ошибка соединения с сервером', true);
+            }
+        }
+
+        async function disableTotp() {
+            const code = (prompt('Введите текущий 6-значный код из приложения, чтобы отключить') || '').trim();
+            if (!code) return;
+            try {
+                const res = await fetch('/api/save_2fa', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ disable: true, code: code })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) { refreshTotpStatus(); showCustomMessage('Аутентификатор отключён', false); }
+                else showCustomMessage(data.error === 'Invalid 2FA code' ? 'Неверный код' : (data.error || 'Ошибка'), true);
+            } catch (e) {
+                showCustomMessage('Ошибка соединения с сервером', true);
+            }
+        }
 
         function open2faModal() {
             const settingsModal = document.getElementById('settingsModal');
@@ -21235,7 +21369,7 @@ function showDashboard(user) {
                 paneId = 'settingsPanePrivacy';
                 loadPrivacySettingsIntoUI();
             }
-            if (tab === 'security') paneId = 'settingsPaneSecurity';
+            if (tab === 'security') { paneId = 'settingsPaneSecurity'; refreshTotpStatus(); }
             if (tab === 'sessions') paneId = 'settingsPaneSessions';
             if (tab === 'language') paneId = 'settingsPaneLanguage';
             const pane = document.getElementById(paneId);

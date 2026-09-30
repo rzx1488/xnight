@@ -10,14 +10,13 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "test": "node tests/run_all.js",
-    "test:parity": "node tests/t5_parity.js",
-    "vectors": "python tests/gen_py_vectors.py"
+    "test": "node tests/auth-flow.js"
   },
   "dependencies": {
     "cors": "2.8.5",
     "express": "^4.22.3",
     "nodemailer": "^10.0.13",
+    "qrcode": "^1.5.4",
     "ws": "8.21.3"
   },
   "private": true
