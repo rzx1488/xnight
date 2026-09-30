@@ -1,5 +1,5 @@
 /**
- * xlarp admin — "Номера +888" tab.
+ * xnight admin — "Номера +888" tab.
  *
  * Adds a tab next to "Подарки" in every copy of the admin panel (desktop and
  * mobile): store settings, granting any number (any country code) with a live
@@ -71,7 +71,7 @@
                     <label class="anum-field"><span>Доплата за красивый, Larpton</span><input class="num" type="number" min="0" data-f="prettyPrice"></label>
                     <label class="anum-field"><span>Сток (−1 — без лимита)</span><input class="num" type="number" min="-1" data-f="stock"></label>
                     <label class="anum-field"><span>Номеров на человека (0 — без лимита)</span><input class="num" type="number" min="0" data-f="maxPerUser"></label>
-                    <label class="anum-field"><span>Площадка в карточке номера</span><input type="text" maxlength="32" data-f="marketName" placeholder="Larp"></label>
+                    <label class="anum-field"><span>Площадка в карточке номера</span><input type="text" maxlength="32" data-f="marketName" placeholder="XNight"></label>
                     <label class="anum-field"><span>Шанс красивого номера</span><div class="anum-range"><input type="range" min="0" max="100" step="0.5" data-f="prettyChance"><b data-chance>0%</b></div></label>
                 </div>
                 <div class="anum-row"><span style="font-size:12.5px;color:var(--text-muted)">Красивые: 8888 8888, 1234 5678, 1212 1212, 1234 4321, 1122 3344, 8888 xxxx…</span><button type="button" class="anum-btn" data-a="save">Сохранить</button></div>
@@ -339,14 +339,14 @@
     function hook() {
         const original = window.switchAdminTab;
         if (typeof original !== 'function') return false;
-        if (original.__xlarpNumbers) return true;
+        if (original.__xnightNumbers) return true;
         const wrapped = function (tab) {
             inject();
             const result = original.apply(this, arguments);
             showNumbers(tab === 'numbers');
             return result;
         };
-        wrapped.__xlarpNumbers = true;
+        wrapped.__xnightNumbers = true;
         window.switchAdminTab = wrapped;
         inject();
         return true;

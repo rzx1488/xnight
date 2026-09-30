@@ -1,9 +1,9 @@
 (function(){
 'use strict';
-/* XLARP v1.29 Render Performance Core */
+/* XNIGHT v1.29 Render Performance Core */
 
-/* Aeternal v26 — profile surface background + photo effect presets. */
-const PREFIX='aeternal_profile_v12:'; // keep v12 key so existing color settings survive the upgrade
+/* XNight v26 — profile surface background + photo effect presets. */
+const PREFIX='xnight_profile_v12:'; // keep v12 key so existing color settings survive the upgrade
 let editorImageData='';
 let editorImageName='';
 
@@ -313,7 +313,7 @@ function saveFor(login){
     // v1.30.5:
     // only an explicit editor Save may create
     // a server-persistable surface draft.
-    window.__xlarpProfileSurfaceDraft = {
+    window.__xnightProfileSurfaceDraft = {
         login: key(login),
         userId:
             u && u.id != null
@@ -351,7 +351,7 @@ function getUserConfig(u){
 
 
 /*
- * XLARP v1.30.7
+ * XNIGHT v1.30.7
  * The main profile Save reads the CURRENT editor state
  * through this getter.
  */
@@ -375,7 +375,7 @@ return async function(){
      * no independent profileSurface request here.
      * Core save owns the complete profile transaction.
      */
-    window.__xlarpProfileSurfaceDraft = null;
+    window.__xnightProfileSurfaceDraft = null;
 
     const result =
         oldSave
@@ -385,7 +385,7 @@ return async function(){
             )
             : undefined;
 
-    window.__xlarpProfileSurfaceDraft = null;
+    window.__xnightProfileSurfaceDraft = null;
 
     return result;
 };

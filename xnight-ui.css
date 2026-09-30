@@ -1,7 +1,7 @@
 /* ===========================================================================
-   LarpSpace UI kit styles.
+   XNight UI kit styles.
 
-   Companion to larp-ui.js: icons, confetti canvas, the purchase-confirmation
+   Companion to xnight-ui.js: icons, confetti canvas, the purchase-confirmation
    dialog and the gift-upgrade sequence. Uses the same custom properties as
    app.html so light and dark themes are inherited rather than duplicated.
    =========================================================================== */
@@ -86,21 +86,21 @@ body::-webkit-scrollbar-thumb {
 
 /* Horizontal strips (gift rows, tab bars) scroll by drag and swipe, so the bar
    is pure noise there. */
-.larp-no-scrollbar,
-.larp-hscroll {
+.xnight-no-scrollbar,
+.xnight-hscroll {
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
 
-.larp-no-scrollbar::-webkit-scrollbar,
-.larp-hscroll::-webkit-scrollbar {
+.xnight-no-scrollbar::-webkit-scrollbar,
+.xnight-hscroll::-webkit-scrollbar {
     width: 0;
     height: 0;
     display: none;
 }
 
 /* --- icons --------------------------------------------------------------- */
-.larp-icon {
+.xnight-icon {
     display: inline-block;
     vertical-align: middle;
     flex-shrink: 0;
@@ -108,13 +108,13 @@ body::-webkit-scrollbar-thumb {
 }
 
 /* An icon sitting next to a label in a button or heading. */
-.larp-icon-inline {
+.xnight-icon-inline {
     margin-right: 6px;
     transform: translateY(-1px);
 }
 
 /* --- confetti ------------------------------------------------------------ */
-.larp-confetti-canvas {
+.xnight-confetti-canvas {
     position: fixed;
     inset: 0;
     width: 100%;
@@ -124,7 +124,7 @@ body::-webkit-scrollbar-thumb {
 }
 
 /* --- shared modal shell -------------------------------------------------- */
-.larp-modal-overlay {
+.xnight-modal-overlay {
     position: fixed;
     inset: 0;
     display: none;
@@ -139,12 +139,12 @@ body::-webkit-scrollbar-thumb {
     transition: opacity 0.22s ease;
 }
 
-.larp-modal-overlay.visible {
+.xnight-modal-overlay.visible {
     display: flex;
     opacity: 1;
 }
 
-.larp-modal-card {
+.xnight-modal-card {
     position: relative;
     width: 100%;
     max-width: 400px;
@@ -162,12 +162,12 @@ body::-webkit-scrollbar-thumb {
     overflow-y: auto;
 }
 
-.larp-modal-overlay.visible .larp-modal-card {
+.xnight-modal-overlay.visible .xnight-modal-card {
     transform: translateY(0) scale(1);
     opacity: 1;
 }
 
-.larp-modal-close {
+.xnight-modal-close {
     position: absolute;
     top: 14px;
     right: 14px;
@@ -185,13 +185,13 @@ body::-webkit-scrollbar-thumb {
     padding: 0;
 }
 
-.larp-modal-close:hover {
+.xnight-modal-close:hover {
     background: rgba(128, 128, 128, 0.22);
     color: var(--text-main, #fff);
 }
 
 /* --- purchase confirmation ---------------------------------------------- */
-.larp-purchase-art {
+.xnight-purchase-art {
     position: relative;
     width: 128px;
     height: 128px;
@@ -201,9 +201,9 @@ body::-webkit-scrollbar-thumb {
     justify-content: center;
 }
 
-.larp-purchase-art img,
-.larp-purchase-art lottie-player,
-.larp-purchase-art .larp-purchase-anim {
+.xnight-purchase-art img,
+.xnight-purchase-art lottie-player,
+.xnight-purchase-art .xnight-purchase-anim {
     position: relative;
     z-index: 1;
     width: 112px;
@@ -214,17 +214,17 @@ body::-webkit-scrollbar-thumb {
 
 /* The animation is mounted into this host once the player exists, so the box
    must not add layout of its own beyond centring what lands inside it. */
-.larp-purchase-art .larp-purchase-anim {
+.xnight-purchase-art .xnight-purchase-anim {
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-.larp-purchase-art .larp-purchase-anim lottie-player {
+.xnight-purchase-art .xnight-purchase-anim lottie-player {
     filter: none;
 }
 
-.larp-purchase-glow {
+.xnight-purchase-glow {
     position: absolute;
     inset: -12px;
     border-radius: 50%;
@@ -232,39 +232,39 @@ body::-webkit-scrollbar-thumb {
             rgba(29, 155, 240, 0.32) 0%,
             rgba(139, 92, 246, 0.16) 45%,
             transparent 72%);
-    animation: larpGlowPulse 3.2s ease-in-out infinite;
+    animation: xnightGlowPulse 3.2s ease-in-out infinite;
 }
 
-@keyframes larpGlowPulse {
+@keyframes xnightGlowPulse {
     0%, 100% { transform: scale(1);    opacity: 0.85; }
     50%      { transform: scale(1.09); opacity: 1;    }
 }
 
-.larp-purchase-art.art-pop {
-    animation: larpArtPop 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+.xnight-purchase-art.art-pop {
+    animation: xnightArtPop 0.55s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes larpArtPop {
+@keyframes xnightArtPop {
     0%   { transform: scale(1);    }
     35%  { transform: scale(1.16); }
     100% { transform: scale(1);    }
 }
 
-.larp-purchase-title {
+.xnight-purchase-title {
     font-size: 20px;
     font-weight: 800;
     color: var(--text-main, #fff);
     letter-spacing: -0.3px;
 }
 
-.larp-purchase-sub {
+.xnight-purchase-sub {
     font-size: 14.5px;
     font-weight: 600;
     color: var(--text-muted, #8b8b8b);
     margin-top: 4px;
 }
 
-.larp-purchase-rows {
+.xnight-purchase-rows {
     margin: 18px 0 4px;
     display: flex;
     flex-direction: column;
@@ -272,7 +272,7 @@ body::-webkit-scrollbar-thumb {
     text-align: left;
 }
 
-.larp-purchase-row {
+.xnight-purchase-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -283,22 +283,22 @@ body::-webkit-scrollbar-thumb {
     font-size: 14px;
 }
 
-.larp-purchase-row span {
+.xnight-purchase-row span {
     color: var(--text-muted, #8b8b8b);
     font-weight: 600;
 }
 
-.larp-purchase-row strong {
+.xnight-purchase-row strong {
     color: var(--text-main, #fff);
     font-weight: 800;
     white-space: nowrap;
 }
 
-.larp-purchase-row strong.accent {
+.xnight-purchase-row strong.accent {
     color: #1d9bf0;
 }
 
-.larp-purchase-success {
+.xnight-purchase-success {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -309,19 +309,19 @@ body::-webkit-scrollbar-thumb {
     color: #10b981;
     font-weight: 800;
     font-size: 15px;
-    animation: larpFadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: xnightFadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes larpFadeUp {
+@keyframes xnightFadeUp {
     from { opacity: 0; transform: translateY(8px); }
     to   { opacity: 1; transform: translateY(0);   }
 }
 
-.larp-purchase-comment-wrap {
+.xnight-purchase-comment-wrap {
     margin-top: 14px;
 }
 
-.larp-purchase-comment-wrap textarea {
+.xnight-purchase-comment-wrap textarea {
     width: 100%;
     box-sizing: border-box;
     min-height: 62px;
@@ -338,12 +338,12 @@ body::-webkit-scrollbar-thumb {
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.larp-purchase-comment-wrap textarea:focus {
+.xnight-purchase-comment-wrap textarea:focus {
     border-color: #1d9bf0;
     box-shadow: 0 0 0 3px rgba(29, 155, 240, 0.18);
 }
 
-.larp-purchase-error {
+.xnight-purchase-error {
     display: none;
     margin-top: 12px;
     padding: 10px 14px;
@@ -355,14 +355,14 @@ body::-webkit-scrollbar-thumb {
     text-align: left;
 }
 
-.larp-purchase-actions {
+.xnight-purchase-actions {
     display: flex;
     gap: 10px;
     margin-top: 18px;
 }
 
-.larp-btn-primary,
-.larp-btn-ghost {
+.xnight-btn-primary,
+.xnight-btn-ghost {
     flex: 1;
     padding: 13px 18px;
     border-radius: 15px;
@@ -374,42 +374,42 @@ body::-webkit-scrollbar-thumb {
     transition: transform 0.18s ease, opacity 0.2s ease, background 0.2s ease;
 }
 
-.larp-btn-primary {
+.xnight-btn-primary {
     background: linear-gradient(135deg, #1d9bf0, #0044ff);
     color: #fff;
     box-shadow: 0 8px 22px rgba(29, 155, 240, 0.28);
 }
 
-.larp-btn-primary:hover:not(:disabled) {
+.xnight-btn-primary:hover:not(:disabled) {
     transform: translateY(-1px);
 }
 
-.larp-btn-primary:disabled {
+.xnight-btn-primary:disabled {
     opacity: 0.5;
     cursor: not-allowed;
     box-shadow: none;
 }
 
-.larp-btn-ghost {
+.xnight-btn-ghost {
     flex: 0 0 auto;
     padding: 13px 22px;
     background: rgba(128, 128, 128, 0.12);
     color: var(--text-main, #fff);
 }
 
-.larp-btn-ghost:hover {
+.xnight-btn-ghost:hover {
     background: rgba(128, 128, 128, 0.2);
 }
 
 /* --- gift transfer -------------------------------------------------------
    After transferStarGift.module.scss in webk: the collectible, an arrow, and
    the recipient's avatar, then a sentence and the attribute table. */
-.larp-transfer-card {
+.xnight-transfer-card {
     max-width: 360px;
     text-align: center;
 }
 
-.larp-transfer-graph {
+.xnight-transfer-graph {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -419,7 +419,7 @@ body::-webkit-scrollbar-thumb {
 
 /* Clips the painted backdrop, which is a canvas and would otherwise square off
    the corners. */
-.larp-transfer-gift {
+.xnight-transfer-gift {
     position: relative;
     width: 60px;
     height: 60px;
@@ -428,12 +428,12 @@ body::-webkit-scrollbar-thumb {
     flex-shrink: 0;
 }
 
-.larp-transfer-gift-backdrop {
+.xnight-transfer-gift-backdrop {
     position: absolute;
     inset: 0;
 }
 
-.larp-transfer-gift-backdrop .larp-gift-backdrop {
+.xnight-transfer-gift-backdrop .xnight-gift-backdrop {
     width: 100%;
     height: 100%;
     display: block;
@@ -441,7 +441,7 @@ body::-webkit-scrollbar-thumb {
 
 /* The model sits inside the 60px box with a 6px margin, so the backdrop stays
    visible around it. */
-.larp-transfer-gift-art {
+.xnight-transfer-gift-art {
     position: absolute;
     top: 6px;
     left: 6px;
@@ -453,28 +453,28 @@ body::-webkit-scrollbar-thumb {
     justify-content: center;
 }
 
-.larp-transfer-gift-art img,
-.larp-transfer-gift-art lottie-player {
+.xnight-transfer-gift-art img,
+.xnight-transfer-gift-art lottie-player {
     width: 48px;
     height: 48px;
     object-fit: contain;
 }
 
-.larp-transfer-arrow {
+.xnight-transfer-arrow {
     display: flex;
     align-items: center;
     color: var(--text-muted, #8b8b8b);
     opacity: 0.4;
 }
 
-.larp-transfer-peer {
+.xnight-transfer-peer {
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
 }
 
-.larp-transfer-text {
+.xnight-transfer-text {
     margin-top: 20px;
     padding: 0 6px;
     font-size: 15px;
@@ -484,12 +484,12 @@ body::-webkit-scrollbar-thumb {
     text-wrap: balance;
 }
 
-.larp-transfer-text strong {
+.xnight-transfer-text strong {
     color: var(--text-main, #fff);
     font-weight: 700;
 }
 
-.larp-transfer-table {
+.xnight-transfer-table {
     margin-top: 14px;
     display: flex;
     flex-direction: column;
@@ -497,16 +497,16 @@ body::-webkit-scrollbar-thumb {
     text-align: left;
 }
 
-.larp-transfer-table:empty {
+.xnight-transfer-table:empty {
     display: none;
 }
 
 /* --- gift upgrade ------------------------------------------------------- */
-.larp-upgrade-card {
+.xnight-upgrade-card {
     max-width: 440px;
 }
 
-.larp-upgrade-stage {
+.xnight-upgrade-stage {
     position: relative;
     height: 180px;
     margin: 8px auto 20px;
@@ -523,64 +523,64 @@ body::-webkit-scrollbar-thumb {
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.larp-upgrade-stage.revealed-stage {
+.xnight-upgrade-stage.revealed-stage {
     border-color: rgba(255, 255, 255, 0.32);
     box-shadow: 0 14px 38px rgba(0, 0, 0, 0.45), 0 0 24px rgba(29, 155, 240, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.25);
 }
 
 /* Registered so the browser interpolates the colours instead of swapping them.
    Unregistered custom properties are strings and cannot be transitioned. */
-@property --larp-backdrop-center-color {
+@property --xnight-backdrop-center-color {
     syntax: '<color>';
     inherits: true;
     initial-value: #1d4ed8;
 }
 
-@property --larp-backdrop-edge-color {
+@property --xnight-backdrop-edge-color {
     syntax: '<color>';
     inherits: true;
     initial-value: #0b1e4d;
 }
 
-.larp-upgrade-backdrop {
+.xnight-upgrade-backdrop {
     position: absolute;
     inset: 0;
     overflow: hidden;
     opacity: 0;
     border-radius: inherit;
-    background-color: var(--larp-backdrop-edge-color);
+    background-color: var(--xnight-backdrop-edge-color);
     transition: background-color 0.5s ease-in-out, opacity 0.35s ease;
     pointer-events: none;
 }
 
-.larp-upgrade-stage.previewing-stage .larp-upgrade-backdrop,
-.larp-upgrade-stage.spinning-stage .larp-upgrade-backdrop,
-.larp-upgrade-stage.revealed-stage .larp-upgrade-backdrop {
+.xnight-upgrade-stage.previewing-stage .xnight-upgrade-backdrop,
+.xnight-upgrade-stage.spinning-stage .xnight-upgrade-backdrop,
+.xnight-upgrade-stage.revealed-stage .xnight-upgrade-backdrop {
     opacity: 1;
 }
 
 /* The bright core of the backdrop: an oversized radial gradient anchored above
    centre, so the falloff reaches the edges of a wide stage. */
-.larp-backdrop-halo {
+.xnight-backdrop-halo {
     position: absolute;
     left: 50%;
     top: -100px;
     width: 400px;
     height: 400px;
     transform: translateX(-50%);
-    background: radial-gradient(var(--larp-backdrop-center-color) 0%,
-            var(--larp-backdrop-edge-color) 50%);
-    transition: --larp-backdrop-center-color 0.5s ease-in-out,
-        --larp-backdrop-edge-color 0.5s ease-in-out;
+    background: radial-gradient(var(--xnight-backdrop-center-color) 0%,
+            var(--xnight-backdrop-edge-color) 50%);
+    transition: --xnight-backdrop-center-color 0.5s ease-in-out,
+        --xnight-backdrop-edge-color 0.5s ease-in-out;
 }
 
-.larp-backdrop-halo.is-small {
+.xnight-backdrop-halo.is-small {
     width: 200px;
     height: 200px;
 }
 
 /* The tiled pattern sits over the gradient and cross-fades when it changes. */
-.larp-backdrop-pattern {
+.xnight-backdrop-pattern {
     position: absolute;
     top: 0;
     left: 50%;
@@ -593,8 +593,8 @@ body::-webkit-scrollbar-thumb {
 }
 
 /* Entering and leaving states for the cross-fade. */
-.larp-backdrop-pattern.is-entering,
-.larp-backdrop-pattern.is-leaving {
+.xnight-backdrop-pattern.is-entering,
+.xnight-backdrop-pattern.is-leaving {
     opacity: 0;
     transform: translateX(-50%) scale(0.9);
 }
@@ -602,7 +602,7 @@ body::-webkit-scrollbar-thumb {
 /* The preview shown before confirming: one random model at a time over its
    random backdrop, cycling when the animation ends. Ported from webk's
    createStarGiftUpgradePopup, where this stands in for a reel entirely. */
-.larp-upgrade-preview {
+.xnight-upgrade-preview {
     position: absolute;
     inset: 0;
     z-index: 2;
@@ -611,31 +611,31 @@ body::-webkit-scrollbar-thumb {
     justify-content: center;
 }
 
-.larp-upgrade-stage.previewing-stage .larp-upgrade-preview {
+.xnight-upgrade-stage.previewing-stage .xnight-upgrade-preview {
     display: flex;
 }
 
-.larp-upgrade-preview img,
-.larp-upgrade-preview lottie-player {
+.xnight-upgrade-preview img,
+.xnight-upgrade-preview lottie-player {
     width: 132px;
     height: 132px;
     object-fit: contain;
     filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.4));
 }
 
-.larp-upgrade-preview .larp-sticker-skeleton {
+.xnight-upgrade-preview .xnight-sticker-skeleton {
     width: 132px;
     height: 132px;
 }
 
 /* While previewing, the reel is out of the way; it belongs to the roll. */
-.larp-upgrade-stage.previewing-stage .larp-upgrade-reel-mask {
+.xnight-upgrade-stage.previewing-stage .xnight-upgrade-reel-mask {
     opacity: 0;
 }
 
 /* The reel is masked to a viewport with a soft edge, so slots fade in and out
    instead of popping at the boundary. */
-.larp-upgrade-reel-mask {
+.xnight-upgrade-reel-mask {
     position: relative;
     z-index: 1;
     width: 100%;
@@ -647,14 +647,14 @@ body::-webkit-scrollbar-thumb {
             transparent 0%, #000 18%, #000 82%, transparent 100%);
 }
 
-.larp-upgrade-reel {
+.xnight-upgrade-reel {
     display: flex;
     align-items: center;
     height: 100%;
     will-change: transform;
 }
 
-.larp-upgrade-slot {
+.xnight-upgrade-slot {
     width: 132px;
     height: 132px;
     flex-shrink: 0;
@@ -663,7 +663,7 @@ body::-webkit-scrollbar-thumb {
     justify-content: center;
 }
 
-.larp-upgrade-slot img {
+.xnight-upgrade-slot img {
     width: 104px;
     height: 104px;
     object-fit: contain;
@@ -671,7 +671,7 @@ body::-webkit-scrollbar-thumb {
 }
 
 /* Centre marker, visible only while spinning. */
-.larp-upgrade-reel-mask::after {
+.xnight-upgrade-reel-mask::after {
     content: '';
     position: absolute;
     top: 50%;
@@ -685,11 +685,11 @@ body::-webkit-scrollbar-thumb {
     pointer-events: none;
 }
 
-.larp-upgrade-stage.spinning-stage .larp-upgrade-reel-mask::after {
+.xnight-upgrade-stage.spinning-stage .xnight-upgrade-reel-mask::after {
     border-color: rgba(29, 155, 240, 0.4);
 }
 
-.larp-upgrade-result {
+.xnight-upgrade-result {
     position: absolute;
     inset: 0;
     display: none;
@@ -699,12 +699,12 @@ body::-webkit-scrollbar-thumb {
     z-index: 2;
 }
 
-.larp-upgrade-result.revealed {
+.xnight-upgrade-result.revealed {
     display: flex;
-    animation: larpRevealPop 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: xnightRevealPop 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.larp-upgrade-result img {
+.xnight-upgrade-result img {
     width: 132px;
     height: 132px;
     object-fit: contain;
@@ -713,37 +713,37 @@ body::-webkit-scrollbar-thumb {
 
 /* The reveal shows the model's Lottie animation, so the player needs the same
    footprint as the static fallback. */
-.larp-upgrade-result lottie-player {
+.xnight-upgrade-result lottie-player {
     width: 132px;
     height: 132px;
     filter: drop-shadow(0 14px 30px rgba(29, 155, 240, 0.35));
 }
 
-.larp-upgrade-result .larp-sticker-skeleton {
+.xnight-upgrade-result .xnight-sticker-skeleton {
     width: 132px;
     height: 132px;
 }
 
-@keyframes larpRevealPop {
+@keyframes xnightRevealPop {
     0%   { opacity: 0; transform: scale(0.55) rotate(-12deg); }
     55%  { opacity: 1; transform: scale(1.14) rotate(3deg);   }
     100% { opacity: 1; transform: scale(1) rotate(0);         }
 }
 
 /* Once revealed, the reel is hidden so the two do not overlap. */
-.larp-upgrade-stage.revealed-stage .larp-upgrade-reel-mask {
+.xnight-upgrade-stage.revealed-stage .xnight-upgrade-reel-mask {
     opacity: 0;
     transition: opacity 0.3s ease;
 }
 
-.larp-upgrade-title {
+.xnight-upgrade-title {
     font-size: 21px;
     font-weight: 800;
     color: var(--text-main, #fff);
     letter-spacing: -0.3px;
 }
 
-.larp-upgrade-sub {
+.xnight-upgrade-sub {
     font-size: 14px;
     font-weight: 600;
     color: var(--text-muted, #8b8b8b);
@@ -751,7 +751,7 @@ body::-webkit-scrollbar-thumb {
     line-height: 1.45;
 }
 
-.larp-upgrade-attrs {
+.xnight-upgrade-attrs {
     margin-top: 18px;
     display: flex;
     flex-direction: column;
@@ -759,14 +759,14 @@ body::-webkit-scrollbar-thumb {
     text-align: left;
 }
 
-.larp-upgrade-attrs .larp-purchase-row {
-    animation: larpFadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+.xnight-upgrade-attrs .xnight-purchase-row {
+    animation: xnightFadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
-.larp-upgrade-attrs .larp-purchase-row:nth-child(1) { animation-delay: 0.05s; }
-.larp-upgrade-attrs .larp-purchase-row:nth-child(2) { animation-delay: 0.12s; }
-.larp-upgrade-attrs .larp-purchase-row:nth-child(3) { animation-delay: 0.19s; }
-.larp-upgrade-attrs .larp-purchase-row:nth-child(4) { animation-delay: 0.26s; }
+.xnight-upgrade-attrs .xnight-purchase-row:nth-child(1) { animation-delay: 0.05s; }
+.xnight-upgrade-attrs .xnight-purchase-row:nth-child(2) { animation-delay: 0.12s; }
+.xnight-upgrade-attrs .xnight-purchase-row:nth-child(3) { animation-delay: 0.19s; }
+.xnight-upgrade-attrs .xnight-purchase-row:nth-child(4) { animation-delay: 0.26s; }
 
 /* Corner tick on an already-owned shop card. Replaces the old behaviour of
    overwriting the price with a checkmark, which looked like a price change. */
@@ -789,7 +789,7 @@ body::-webkit-scrollbar-thumb {
 /* --- collectible gift card (profile grid) ------------------------------- */
 /* An upgraded gift is drawn over its own painted backdrop, so it reads as a
    collectible at a glance rather than looking like the original item. */
-.larp-collectible-card {
+.xnight-collectible-card {
     position: relative;
     flex-shrink: 0;
     border-radius: 22px;
@@ -801,23 +801,23 @@ body::-webkit-scrollbar-thumb {
     transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.larp-collectible-card:hover {
+.xnight-collectible-card:hover {
     transform: translateY(-3px);
     box-shadow: 0 14px 32px rgba(0, 0, 0, 0.26);
 }
 
 /* The rarest backdrops get a coloured rim, matching the attribute tiers. */
-.larp-collectible-card.larp-tier-epic {
+.xnight-collectible-card.xnight-tier-epic {
     border-color: rgba(168, 85, 247, 0.55);
 }
 
-.larp-collectible-card.larp-tier-legendary {
+.xnight-collectible-card.xnight-tier-legendary {
     border-color: rgba(245, 158, 11, 0.65);
     box-shadow: 0 8px 24px rgba(245, 158, 11, 0.22);
 }
 
 /* The backdrop canvas sits behind everything; `backdropHtml` emits it. */
-.larp-collectible-card .larp-gift-backdrop {
+.xnight-collectible-card .xnight-gift-backdrop {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -825,7 +825,7 @@ body::-webkit-scrollbar-thumb {
     z-index: 0;
 }
 
-.larp-collectible-inner {
+.xnight-collectible-inner {
     position: relative;
     z-index: 2;
     height: 100%;
@@ -836,7 +836,7 @@ body::-webkit-scrollbar-thumb {
     justify-content: space-between;
 }
 
-.larp-collectible-number {
+.xnight-collectible-number {
     position: absolute;
     top: 9px;
     right: 10px;
@@ -850,7 +850,7 @@ body::-webkit-scrollbar-thumb {
     letter-spacing: 0.2px;
 }
 
-.larp-collectible-art {
+.xnight-collectible-art {
     flex: 1;
     width: 100%;
     display: flex;
@@ -859,15 +859,15 @@ body::-webkit-scrollbar-thumb {
     margin-top: 12px;
 }
 
-.larp-collectible-art img,
-.larp-collectible-art lottie-player {
+.xnight-collectible-art img,
+.xnight-collectible-art lottie-player {
     width: 88px;
     height: 88px;
     object-fit: contain;
     filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.32));
 }
 
-.larp-collectible-art .larp-sticker-skeleton {
+.xnight-collectible-art .xnight-sticker-skeleton {
     width: 88px;
     height: 88px;
     /* Lighter than the default so it reads against a dark backdrop. */
@@ -878,7 +878,7 @@ body::-webkit-scrollbar-thumb {
     background-size: 240% 100%;
 }
 
-.larp-collectible-name {
+.xnight-collectible-name {
     width: 100%;
     text-align: center;
     font-size: 12.5px;
@@ -892,7 +892,7 @@ body::-webkit-scrollbar-thumb {
 }
 
 /* --- saved messages ("Избранное") -------------------------------------- */
-.larp-saved-avatar {
+.xnight-saved-avatar {
     width: 52px;
     height: 52px;
     border-radius: 50%;
@@ -905,7 +905,7 @@ body::-webkit-scrollbar-thumb {
 }
 
 /* The self-chat is pinned above the real conversations. */
-.larp-saved-row {
+.xnight-saved-row {
     padding: 14px 18px;
     margin-bottom: 10px;
     border-radius: 20px;
@@ -919,23 +919,23 @@ body::-webkit-scrollbar-thumb {
 }
 
 /* --- sticker skeleton --------------------------------------------------- */
-.larp-sticker-skeleton {
+.xnight-sticker-skeleton {
     border-radius: 18px;
     background: linear-gradient(100deg,
             rgba(128, 128, 128, 0.08) 20%,
             rgba(128, 128, 128, 0.18) 42%,
             rgba(128, 128, 128, 0.08) 64%);
     background-size: 240% 100%;
-    animation: larpShimmer 1.25s linear infinite;
+    animation: xnightShimmer 1.25s linear infinite;
 }
 
-@keyframes larpShimmer {
+@keyframes xnightShimmer {
     from { background-position: 130% 0; }
     to   { background-position: -130% 0; }
 }
 
 /* --- gift service message ---------------------------------------------- */
-.larp-gift-message {
+.xnight-gift-message {
     position: relative;
     max-width: 280px;
     margin: 10px auto;
@@ -948,13 +948,13 @@ body::-webkit-scrollbar-thumb {
 
 /* An upgraded gift is drawn over its own backdrop, so the flat tint is dropped
    and the text switches to white for contrast. */
-.larp-gift-message.is-unique {
+.xnight-gift-message.is-unique {
     background: transparent;
     border-color: rgba(255, 255, 255, 0.14);
     max-width: 300px;
 }
 
-.larp-gift-backdrop {
+.xnight-gift-backdrop {
     position: absolute;
     inset: 0;
     display: block;
@@ -963,22 +963,22 @@ body::-webkit-scrollbar-thumb {
     z-index: 0;
 }
 
-.larp-gift-message-inner {
+.xnight-gift-message-inner {
     position: relative;
     z-index: 1;
     padding: 18px 20px 16px;
 }
 
-.larp-gift-message.is-unique .larp-gift-message-title,
-.larp-gift-message.is-unique .larp-gift-message-sub {
+.xnight-gift-message.is-unique .xnight-gift-message-title,
+.xnight-gift-message.is-unique .xnight-gift-message-sub {
     color: #fff;
 }
 
-.larp-gift-message.is-unique .larp-gift-message-sub {
+.xnight-gift-message.is-unique .xnight-gift-message-sub {
     opacity: 0.72;
 }
 
-.larp-gift-message-art {
+.xnight-gift-message-art {
     width: 96px;
     height: 96px;
     margin: 0 auto 10px;
@@ -987,21 +987,21 @@ body::-webkit-scrollbar-thumb {
     justify-content: center;
 }
 
-.larp-gift-message-art img,
-.larp-gift-message-art lottie-player {
+.xnight-gift-message-art img,
+.xnight-gift-message-art lottie-player {
     width: 96px;
     height: 96px;
     object-fit: contain;
     filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.3));
 }
 
-.larp-gift-message-title {
+.xnight-gift-message-title {
     font-size: 15.5px;
     font-weight: 800;
     color: var(--text-main);
 }
 
-.larp-gift-message-sub {
+.xnight-gift-message-sub {
     font-size: 13px;
     font-weight: 600;
     color: var(--text-muted);
@@ -1009,7 +1009,7 @@ body::-webkit-scrollbar-thumb {
     line-height: 1.4;
 }
 
-.larp-gift-message-comment {
+.xnight-gift-message-comment {
     margin-top: 10px;
     padding: 9px 12px;
     border-radius: 12px;
@@ -1019,11 +1019,11 @@ body::-webkit-scrollbar-thumb {
     word-break: break-word;
 }
 
-.larp-gift-message.is-unique .larp-gift-message-comment {
+.xnight-gift-message.is-unique .xnight-gift-message-comment {
     color: #fff;
 }
 
-.larp-gift-message-btn {
+.xnight-gift-message-btn {
     margin-top: 12px;
     width: 100%;
     padding: 10px 14px;
@@ -1038,19 +1038,19 @@ body::-webkit-scrollbar-thumb {
     transition: background 0.2s ease;
 }
 
-.larp-gift-message-btn:hover {
+.xnight-gift-message-btn:hover {
     background: rgba(29, 155, 240, 0.3);
 }
 
 /* --- collectible attributes -------------------------------------------- */
-.larp-gift-attrs {
+.xnight-gift-attrs {
     margin-top: 12px;
     display: flex;
     flex-direction: column;
     gap: 3px;
 }
 
-.larp-gift-attr-row {
+.xnight-gift-attr-row {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -1061,13 +1061,13 @@ body::-webkit-scrollbar-thumb {
     text-align: left;
 }
 
-.larp-gift-attr-row span {
+.xnight-gift-attr-row span {
     color: rgba(255, 255, 255, 0.6);
     font-weight: 600;
     flex-shrink: 0;
 }
 
-.larp-gift-attr-row strong {
+.xnight-gift-attr-row strong {
     color: #fff;
     font-weight: 800;
     flex: 1;
@@ -1079,7 +1079,7 @@ body::-webkit-scrollbar-thumb {
 
 /* Rarity is shown as a percentage, coloured by tier — the rarer the attribute,
    the warmer the colour, matching how Telegram surfaces it. */
-.larp-gift-attr-row em {
+.xnight-gift-attr-row em {
     font-style: normal;
     font-weight: 800;
     font-size: 11.5px;
@@ -1088,34 +1088,34 @@ body::-webkit-scrollbar-thumb {
     flex-shrink: 0;
 }
 
-.larp-tier-common em   { background: rgba(148, 163, 184, 0.25); color: #cbd5e1; }
-.larp-tier-rare em     { background: rgba(56, 189, 248, 0.25);  color: #7dd3fc; }
-.larp-tier-epic em     { background: rgba(168, 85, 247, 0.28);  color: #d8b4fe; }
-.larp-tier-legendary em{ background: rgba(245, 158, 11, 0.3);   color: #fcd34d; }
+.xnight-tier-common em   { background: rgba(148, 163, 184, 0.25); color: #cbd5e1; }
+.xnight-tier-rare em     { background: rgba(56, 189, 248, 0.25);  color: #7dd3fc; }
+.xnight-tier-epic em     { background: rgba(168, 85, 247, 0.28);  color: #d8b4fe; }
+.xnight-tier-legendary em{ background: rgba(245, 158, 11, 0.3);   color: #fcd34d; }
 
 /* ===========================================================================
    Gift info dialog
    =========================================================================== */
-.larp-gift-info-card {
+.xnight-gift-info-card {
     /* Shared so the card, the header and the backdrop cannot drift apart.
        28px matches .modal-card in app.html. */
-    --larp-gift-info-radius: 28px;
+    --xnight-gift-info-radius: 28px;
     max-width: 420px;
     width: 92%;
     padding: 0;
-    border-radius: var(--larp-gift-info-radius);
+    border-radius: var(--xnight-gift-info-radius);
     /* The header's backdrop reaches the edges, so nothing may spill out. */
     overflow: hidden;
     text-align: center;
 }
 
-.larp-gift-info-container {
+.xnight-gift-info-container {
     display: flex;
     flex-direction: column;
     align-items: center;
 }
 
-.larp-gift-info-header {
+.xnight-gift-info-header {
     position: relative;
     width: 100%;
     display: flex;
@@ -1124,13 +1124,13 @@ body::-webkit-scrollbar-thumb {
     padding: 26px 16px 16px;
     /* Rounded here as well as on the card: a canvas child is not clipped by an
        ancestor's radius as dependably as a plain box is. */
-    border-top-left-radius: var(--larp-gift-info-radius, 28px);
-    border-top-right-radius: var(--larp-gift-info-radius, 28px);
+    border-top-left-radius: var(--xnight-gift-info-radius, 28px);
+    border-top-right-radius: var(--xnight-gift-info-radius, 28px);
     overflow: hidden;
 }
 
 /* The painted backdrop, behind everything in the header. */
-.larp-gift-info-backdrop {
+.xnight-gift-info-backdrop {
     position: absolute;
     inset: 0;
     display: none;
@@ -1140,16 +1140,16 @@ body::-webkit-scrollbar-thumb {
 }
 
 /* The canvas itself, so the painted gradient follows the same corners. */
-.larp-gift-info-backdrop .larp-gift-backdrop {
+.xnight-gift-info-backdrop .xnight-gift-backdrop {
     border-top-left-radius: inherit;
     border-top-right-radius: inherit;
 }
 
-.larp-gift-info-container.is-collectible .larp-gift-info-backdrop {
+.xnight-gift-info-container.is-collectible .xnight-gift-info-backdrop {
     display: block;
 }
 
-.larp-gift-info-close {
+.xnight-gift-info-close {
     position: absolute;
     top: 12px;
     right: 12px;
@@ -1173,33 +1173,33 @@ body::-webkit-scrollbar-thumb {
     transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
 
-.larp-gift-info-close svg {
+.xnight-gift-info-close svg {
     display: block;
     width: 16px;
     height: 16px;
     pointer-events: none;
 }
 
-.larp-gift-info-close:hover {
+.xnight-gift-info-close:hover {
     background: rgba(0, 0, 0, 0.35);
     color: var(--text-main, #fff);
     transform: scale(1.06);
 }
 
 /* Over a backdrop the control has to be light to stay legible. */
-.larp-gift-info-container.is-collectible .larp-gift-info-close {
+.xnight-gift-info-container.is-collectible .xnight-gift-info-close {
     background: rgba(255, 255, 255, 0.18);
     color: #ffffff;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
-.larp-gift-info-container.is-collectible .larp-gift-info-close:hover {
+.xnight-gift-info-container.is-collectible .xnight-gift-info-close:hover {
     background: rgba(255, 255, 255, 0.32);
     color: #ffffff;
     transform: scale(1.06);
 }
 
-.larp-gift-info-sticker {
+.xnight-gift-info-sticker {
     position: relative;
     z-index: 1;
     width: 120px;
@@ -1209,24 +1209,24 @@ body::-webkit-scrollbar-thumb {
     justify-content: center;
 }
 
-.larp-gift-info-sticker img,
-.larp-gift-info-sticker lottie-player {
+.xnight-gift-info-sticker img,
+.xnight-gift-info-sticker lottie-player {
     width: 120px;
     height: 120px;
     object-fit: contain;
 }
 
-.larp-gift-info-container.is-collectible .larp-gift-info-sticker img,
-.larp-gift-info-container.is-collectible .larp-gift-info-sticker lottie-player {
+.xnight-gift-info-container.is-collectible .xnight-gift-info-sticker img,
+.xnight-gift-info-container.is-collectible .xnight-gift-info-sticker lottie-player {
     filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.4));
 }
 
-.larp-gift-info-sticker .larp-sticker-skeleton {
+.xnight-gift-info-sticker .xnight-sticker-skeleton {
     width: 120px;
     height: 120px;
 }
 
-.larp-gift-info-title {
+.xnight-gift-info-title {
     position: relative;
     z-index: 1;
     margin-top: 16px;
@@ -1236,11 +1236,11 @@ body::-webkit-scrollbar-thumb {
     color: var(--text-main, #fff);
 }
 
-.larp-gift-info-container.is-collectible .larp-gift-info-title {
+.xnight-gift-info-container.is-collectible .xnight-gift-info-title {
     color: #fff;
 }
 
-.larp-gift-info-subtitle {
+.xnight-gift-info-subtitle {
     position: relative;
     z-index: 1;
     margin-top: 6px;
@@ -1250,18 +1250,18 @@ body::-webkit-scrollbar-thumb {
     color: var(--text-muted, #8b8b8b);
 }
 
-.larp-gift-info-container.is-collectible .larp-gift-info-subtitle {
+.xnight-gift-info-container.is-collectible .xnight-gift-info-subtitle {
     color: rgba(255, 255, 255, 0.8);
 }
 
-.larp-gift-info-subtitle:empty {
+.xnight-gift-info-subtitle:empty {
     display: none;
 }
 
 /* --- collectible actions (Wear / Transfer / Sell) ------------------------
    Three equal tiles on the header, over the painted backdrop, each an icon
    above its label — the layout webk uses in PopupStarGiftInfo. */
-.larp-gift-info-actions {
+.xnight-gift-info-actions {
     position: relative;
     z-index: 1;
     margin-top: 16px;
@@ -1271,7 +1271,7 @@ body::-webkit-scrollbar-thumb {
     width: 100%;
 }
 
-.larp-gift-info-action {
+.xnight-gift-info-action {
     flex: 1;
     min-width: 0;
     display: flex;
@@ -1293,16 +1293,16 @@ body::-webkit-scrollbar-thumb {
     transition: background 0.2s ease;
 }
 
-.larp-gift-info-action:hover {
+.xnight-gift-info-action:hover {
     background: rgba(255, 255, 255, 0.16);
 }
 
-.larp-gift-info-action svg {
+.xnight-gift-info-action svg {
     padding: 4px;
     box-sizing: content-box;
 }
 
-.larp-gift-info-action > span {
+.xnight-gift-info-action > span {
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1310,7 +1310,7 @@ body::-webkit-scrollbar-thumb {
 }
 
 /* --- attribute table ---------------------------------------------------- */
-.larp-gift-info-table {
+.xnight-gift-info-table {
     width: 100%;
     padding: 16px;
     display: flex;
@@ -1319,7 +1319,7 @@ body::-webkit-scrollbar-thumb {
     text-align: left;
 }
 
-.larp-gift-info-row {
+.xnight-gift-info-row {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -1329,14 +1329,14 @@ body::-webkit-scrollbar-thumb {
     font-size: 14px;
 }
 
-.larp-gift-info-row-label {
+.xnight-gift-info-row-label {
     flex-shrink: 0;
     min-width: 92px;
     color: var(--text-muted, #8b8b8b);
     font-weight: 600;
 }
 
-.larp-gift-info-row-value {
+.xnight-gift-info-row-value {
     flex: 1;
     min-width: 0;
     display: flex;
@@ -1346,7 +1346,7 @@ body::-webkit-scrollbar-thumb {
     font-weight: 600;
 }
 
-.larp-gift-info-row-value > span:first-child {
+.xnight-gift-info-row-value > span:first-child {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1354,7 +1354,7 @@ body::-webkit-scrollbar-thumb {
 
 /* Rarity badge, coloured by tier: the rarer the attribute the warmer the
    colour, following how Telegram surfaces it. */
-.larp-gift-info-rarity {
+.xnight-gift-info-rarity {
     flex-shrink: 0;
     padding: 2px 6px;
     border-radius: 7px;
@@ -1362,35 +1362,35 @@ body::-webkit-scrollbar-thumb {
     font-weight: 700;
 }
 
-.larp-gift-info-row.larp-tier-common .larp-gift-info-rarity {
+.xnight-gift-info-row.xnight-tier-common .xnight-gift-info-rarity {
     background: rgba(148, 163, 184, 0.22);
     color: #94a3b8;
 }
 
-.larp-gift-info-row.larp-tier-rare .larp-gift-info-rarity {
+.xnight-gift-info-row.xnight-tier-rare .xnight-gift-info-rarity {
     background: rgba(37, 163, 185, 0.22);
     color: #25a3b9;
 }
 
-.larp-gift-info-row.larp-tier-epic .larp-gift-info-rarity {
+.xnight-gift-info-row.xnight-tier-epic .xnight-gift-info-rarity {
     background: rgba(175, 82, 222, 0.22);
     color: #af52de;
 }
 
-.larp-gift-info-row.larp-tier-legendary .larp-gift-info-rarity {
+.xnight-gift-info-row.xnight-tier-legendary .xnight-gift-info-rarity {
     background: rgba(213, 126, 50, 0.22);
     color: #d57e32;
 }
 
 /* The sender's avatar inside a row. */
-.larp-gift-info-peer {
+.xnight-gift-info-peer {
     display: flex;
     align-items: center;
     gap: 8px;
     min-width: 0;
 }
 
-.larp-gift-info-peer-avatar {
+.xnight-gift-info-peer-avatar {
     width: 24px;
     height: 24px;
     border-radius: 50%;
@@ -1403,7 +1403,7 @@ body::-webkit-scrollbar-thumb {
 }
 
 /* The comment, shown as the table's footer the way webk does. */
-.larp-gift-info-note {
+.xnight-gift-info-note {
     width: 100%;
     padding: 10px 12px;
     margin: 0 16px 4px;
@@ -1420,7 +1420,7 @@ body::-webkit-scrollbar-thumb {
 }
 
 /* --- footer ------------------------------------------------------------- */
-.larp-gift-info-footer {
+.xnight-gift-info-footer {
     width: 100%;
     padding: 0 16px 16px;
     display: flex;
@@ -1428,7 +1428,7 @@ body::-webkit-scrollbar-thumb {
     gap: 8px;
 }
 
-.larp-gift-info-btn {
+.xnight-gift-info-btn {
     width: 100%;
     height: 48px;
     border: none;
@@ -1442,31 +1442,31 @@ body::-webkit-scrollbar-thumb {
     transition: opacity 0.2s ease;
 }
 
-.larp-gift-info-btn:hover {
+.xnight-gift-info-btn:hover {
     opacity: 0.88;
 }
 
-.larp-gift-info-btn.is-upgrade {
+.xnight-gift-info-btn.is-upgrade {
     background: linear-gradient(135deg, #8b5cf6, #ec4899);
 }
 
 @media (max-width: 640px) {
-    .larp-gift-info-title {
+    .xnight-gift-info-title {
         font-size: 21px;
         line-height: 25px;
     }
 
-    .larp-gift-info-row-label {
+    .xnight-gift-info-row-label {
         min-width: 78px;
     }
 
     /* Three tiles on a narrow screen: the labels have to shrink before they
        start eating the icons. */
-    .larp-gift-info-actions {
+    .xnight-gift-info-actions {
         gap: 6px;
     }
 
-    .larp-gift-info-action {
+    .xnight-gift-info-action {
         font-size: 11px;
         padding: 5px 2px 7px;
     }
@@ -1474,52 +1474,52 @@ body::-webkit-scrollbar-thumb {
 
 /* --- responsive -------------------------------------------------------- */
 @media (max-width: 640px) {
-    .larp-modal-card {
+    .xnight-modal-card {
         max-width: 100%;
         padding: 22px 18px 18px;
         border-radius: 22px;
     }
 
-    .larp-upgrade-stage {
+    .xnight-upgrade-stage {
         margin: 6px auto 16px;
         height: 156px;
         max-width: 100%;
         border-radius: 20px;
     }
 
-    .larp-upgrade-slot {
+    .xnight-upgrade-slot {
         width: 112px;
         height: 112px;
     }
 
-    .larp-upgrade-slot img {
+    .xnight-upgrade-slot img {
         width: 92px;
         height: 92px;
     }
 
-    .larp-purchase-actions {
+    .xnight-purchase-actions {
         flex-direction: column-reverse;
     }
 
-    .larp-btn-ghost {
+    .xnight-btn-ghost {
         flex: 1 1 auto;
     }
 }
 
 /* Users who prefer reduced motion get the outcome without the theatrics. */
 @media (prefers-reduced-motion: reduce) {
-    .larp-upgrade-rays,
-    .larp-purchase-glow {
+    .xnight-upgrade-rays,
+    .xnight-purchase-glow {
         animation: none;
     }
 
-    .larp-upgrade-reel {
+    .xnight-upgrade-reel {
         transition: none !important;
     }
 
-    .larp-upgrade-result.revealed,
-    .larp-purchase-success,
-    .larp-upgrade-attrs .larp-purchase-row {
+    .xnight-upgrade-result.revealed,
+    .xnight-purchase-success,
+    .xnight-upgrade-attrs .xnight-purchase-row {
         animation: none;
     }
 }
@@ -1532,7 +1532,7 @@ body::-webkit-scrollbar-thumb {
    The player itself paints frame 0, so it stays visible at all times; only the
    cursor and a subtle lift signal that it is interactive.
    --------------------------------------------------------------------------- */
-.larp-sticker-hover {
+.xnight-sticker-hover {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -1540,29 +1540,29 @@ body::-webkit-scrollbar-thumb {
     cursor: pointer;
 }
 
-.larp-sticker-hover lottie-player {
+.xnight-sticker-hover lottie-player {
     display: block;
     transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.larp-sticker-hover:hover lottie-player {
+.xnight-sticker-hover:hover lottie-player {
     transform: scale(1.06);
 }
 
 /* The reveal inside the upgrade dialog animates on its own, so it must not
    pick up the hover affordance. */
-.larp-upgrade-result .larp-sticker-hover,
-.larp-upgrade-result.larp-sticker-hover {
+.xnight-upgrade-result .xnight-sticker-hover,
+.xnight-upgrade-result.xnight-sticker-hover {
     cursor: default;
 }
 
-.larp-upgrade-result .larp-sticker-hover:hover lottie-player,
-.larp-upgrade-result.larp-sticker-hover:hover lottie-player {
+.xnight-upgrade-result .xnight-sticker-hover:hover lottie-player,
+.xnight-upgrade-result.xnight-sticker-hover:hover lottie-player {
     transform: none;
 }
 
 /* --- WebK-style Animated Attribute Roller --- */
-.larp-attr-roller {
+.xnight-attr-roller {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -1572,7 +1572,7 @@ body::-webkit-scrollbar-thumb {
     overflow: hidden;
 }
 
-.larp-attr-roller-track {
+.xnight-attr-roller-track {
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -1584,7 +1584,7 @@ body::-webkit-scrollbar-thumb {
     will-change: transform;
 }
 
-.larp-attr-roller-item {
+.xnight-attr-roller-item {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -1596,20 +1596,20 @@ body::-webkit-scrollbar-thumb {
     overflow: hidden;
 }
 
-.larp-attr-roller-item.is-entering {
+.xnight-attr-roller-item.is-entering {
     opacity: 1;
     transform: translateY(0) scaleY(1);
     transition: opacity 0.15s ease, transform 0.25s cubic-bezier(0.12, 0.72, 0.05, 1);
 }
 
-.larp-attr-roller-item.is-leaving {
+.xnight-attr-roller-item.is-leaving {
     opacity: 0;
     transform: translateY(-14px) scaleY(0.5);
     transition: opacity 0.15s ease, transform 0.25s cubic-bezier(0.12, 0.72, 0.05, 1);
 }
 
 /* Collectible Number Animation */
-.larp-number-roller-digit {
+.xnight-number-roller-digit {
     display: inline-block;
     vertical-align: top;
     text-align: center;
@@ -1618,7 +1618,7 @@ body::-webkit-scrollbar-thumb {
     overflow: hidden;
 }
 
-.larp-number-roller-track {
+.xnight-number-roller-track {
     position: absolute;
     top: 0;
     left: 0;
@@ -1628,24 +1628,24 @@ body::-webkit-scrollbar-thumb {
     transition: transform 0.1s linear;
 }
 
-.larp-number-roller-val {
+.xnight-number-roller-val {
     height: 1.4em;
     line-height: 1.4em;
 }
 
 /* WebK-style 3D Model Roll */
-.larp-upgrade-models-3d-wrap {
+.xnight-upgrade-models-3d-wrap {
     position: absolute;
     inset: 0;
     display: none;
     z-index: 1;
     overflow: hidden;
 }
-.larp-upgrade-stage.spinning-stage .larp-upgrade-models-3d-wrap {
+.xnight-upgrade-stage.spinning-stage .xnight-upgrade-models-3d-wrap {
     display: block;
 }
 
-.larp-upgrade-models-3d-track {
+.xnight-upgrade-models-3d-track {
     display: flex;
     flex-direction: row;
     gap: 100px;
@@ -1655,7 +1655,7 @@ body::-webkit-scrollbar-thumb {
     height: 100%;
 }
 
-.larp-upgrade-models-3d-item {
+.xnight-upgrade-models-3d-item {
     width: 120px;
     height: 120px;
     flex-shrink: 0;
@@ -1667,20 +1667,20 @@ body::-webkit-scrollbar-thumb {
     transition: opacity 0.2s ease-in;
 }
 
-.larp-upgrade-models-3d-item img,
-.larp-upgrade-models-3d-item lottie-player {
+.xnight-upgrade-models-3d-item img,
+.xnight-upgrade-models-3d-item lottie-player {
     width: 120px;
     height: 120px;
     object-fit: contain;
     filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.4));
 }
 
-.larp-upgrade-models-3d-track.finishing .larp-upgrade-models-3d-item:not(.last) {
+.xnight-upgrade-models-3d-track.finishing .xnight-upgrade-models-3d-item:not(.last) {
     opacity: 0 !important;
 }
 
 /* WebK-style Scrolling Backdrop Strip */
-.larp-upgrade-backdrop-strip {
+.xnight-upgrade-backdrop-strip {
     position: absolute;
     inset: 0;
     display: none;
@@ -1688,18 +1688,18 @@ body::-webkit-scrollbar-thumb {
     opacity: 1;
     transition: opacity 0.2s ease-in;
 }
-.larp-upgrade-stage.spinning-stage .larp-upgrade-backdrop-strip {
+.xnight-upgrade-stage.spinning-stage .xnight-upgrade-backdrop-strip {
     display: block;
 }
 
-.larp-upgrade-backdrop-strip.finishing {
+.xnight-upgrade-backdrop-strip.finishing {
     opacity: 0;
 }
 
 /* ===========================================================================
    Gift Info Upgrade 3D Animation Roll
    =========================================================================== */
-.larp-gift-info-upgrade-backdrops {
+.xnight-gift-info-upgrade-backdrops {
     position: absolute;
     inset: 0;
     z-index: 0;
@@ -1708,11 +1708,11 @@ body::-webkit-scrollbar-thumb {
     will-change: background-position, opacity;
 }
 
-.larp-gift-info-upgrade-backdrops.finishing {
+.xnight-gift-info-upgrade-backdrops.finishing {
     opacity: 0;
 }
 
-/* Mounted on .larp-gift-info-header, not on the 120px sticker box: the reel is
+/* Mounted on .xnight-gift-info-header, not on the 120px sticker box: the reel is
    thousands of pixels wide and has to span the full dialog to be visible at
    all. Absolute so it overlays the sticker slot without disturbing layout.
 
@@ -1724,19 +1724,19 @@ body::-webkit-scrollbar-thumb {
 
    Centred on the sticker slot it covers: 26px of header padding + half a model,
    minus half of this box's own height. */
-.larp-gift-info-upgrade-models-container {
-    --larp-reel-model: 120px;
-    --larp-reel-bleed: 20px;
+.xnight-gift-info-upgrade-models-container {
+    --xnight-reel-model: 120px;
+    --xnight-reel-bleed: 20px;
     position: absolute;
     left: 0;
     right: 0;
-    top: calc(26px - var(--larp-reel-bleed));
-    height: calc(var(--larp-reel-model) + var(--larp-reel-bleed) * 2);
+    top: calc(26px - var(--xnight-reel-bleed));
+    height: calc(var(--xnight-reel-model) + var(--xnight-reel-bleed) * 2);
     overflow: hidden;
     z-index: 2;
 }
 
-.larp-gift-info-upgrade-models {
+.xnight-gift-info-upgrade-models {
     display: flex;
     flex-direction: row;
     /* Centred in the padded box, so the bleed sits evenly above and below. */
@@ -1753,14 +1753,14 @@ body::-webkit-scrollbar-thumb {
     opacity: 0;
 }
 
-.larp-gift-info-upgrade-models-container.is-ready .larp-gift-info-upgrade-models {
+.xnight-gift-info-upgrade-models-container.is-ready .xnight-gift-info-upgrade-models {
     opacity: 1;
     transition: opacity 0.2s ease-out;
 }
 
-.larp-gift-info-upgrade-model {
-    width: var(--larp-reel-model, 120px);
-    height: var(--larp-reel-model, 120px);
+.xnight-gift-info-upgrade-model {
+    width: var(--xnight-reel-model, 120px);
+    height: var(--xnight-reel-model, 120px);
     flex-shrink: 0;
     position: relative;
     opacity: 1;
@@ -1769,10 +1769,10 @@ body::-webkit-scrollbar-thumb {
     justify-content: center;
 }
 
-.larp-gift-info-upgrade-model img,
-.larp-gift-info-upgrade-model lottie-player {
-    width: var(--larp-reel-model, 120px);
-    height: var(--larp-reel-model, 120px);
+.xnight-gift-info-upgrade-model img,
+.xnight-gift-info-upgrade-model lottie-player {
+    width: var(--xnight-reel-model, 120px);
+    height: var(--xnight-reel-model, 120px);
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
@@ -1780,7 +1780,7 @@ body::-webkit-scrollbar-thumb {
     filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.4));
 }
 
-.larp-gift-info-upgrade-models.finishing .larp-gift-info-upgrade-model:not(.last) {
+.xnight-gift-info-upgrade-models.finishing .xnight-gift-info-upgrade-model:not(.last) {
     transition: opacity 0.2s ease-in;
     opacity: 0 !important;
 }
@@ -1793,12 +1793,12 @@ body::-webkit-scrollbar-thumb {
    of padding either side — or the badge and the descenders of the name are
    sliced off. 24px also matches the avatar in the owner row, so an animated row
    is exactly as tall as a static one. */
-.larp-animated-attr-val {
-    --larp-attr-roll-h: 24px;
+.xnight-animated-attr-val {
+    --xnight-attr-roll-h: 24px;
     position: relative;
     flex: 1;
     min-width: 0;
-    height: var(--larp-attr-roll-h);
+    height: var(--xnight-attr-roll-h);
     overflow: hidden;
 }
 
@@ -1809,7 +1809,7 @@ body::-webkit-scrollbar-thumb {
    right — and the settled value stayed pushed over by the invisible one it
    replaced. Absolute positioning puts them on top of each other, which is what
    makes the vertical slide read as one value being swapped for the next. */
-.larp-animated-attr-item {
+.xnight-animated-attr-item {
     position: absolute;
     left: 0;
     right: 0;
@@ -1823,13 +1823,13 @@ body::-webkit-scrollbar-thumb {
     transform: translateY(100%) scaleY(0.5);
 }
 
-.larp-animated-attr-item.active {
+.xnight-animated-attr-item.active {
     opacity: 1;
     transform: translateY(0) scaleY(1);
     transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.12,0.72,0.05,1);
 }
 
-.larp-animated-attr-item.leaving {
+.xnight-animated-attr-item.leaving {
     opacity: 0;
     transform: translateY(-100%) scaleY(0.5);
     transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.12,0.72,0.05,1);
@@ -1837,14 +1837,14 @@ body::-webkit-scrollbar-thumb {
 
 /* The name itself, so a long model name is cut with an ellipsis rather than
    pushing the rarity badge out of the clipped box. */
-.larp-animated-attr-item > span:first-child {
+.xnight-animated-attr-item > span:first-child {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 /* Number slot machine */
-.larp-animated-num-digit {
+.xnight-animated-num-digit {
     display: inline-block;
     vertical-align: top;
     text-align: center;
@@ -1854,7 +1854,7 @@ body::-webkit-scrollbar-thumb {
     width: 0.6em; 
 }
 
-.larp-animated-num-mover {
+.xnight-animated-num-mover {
     position: absolute;
     top: 0;
     left: 0;
@@ -1864,7 +1864,7 @@ body::-webkit-scrollbar-thumb {
     transition: transform 0.1s linear;
 }
 
-.larp-animated-num-val {
+.xnight-animated-num-val {
     height: 1.2em;
     line-height: 1.2em;
 }
@@ -1883,10 +1883,10 @@ html, body {
 
 /* Scrollable containers GPU promotion & boundary containment */
 .modal-card,
-.larp-modal-card,
+.xnight-modal-card,
 .modal-body,
-.larp-gift-info-table,
-.larp-hscroll,
+.xnight-gift-info-table,
+.xnight-hscroll,
 #myGiftsTimeline,
 #giftModalItemsGrid,
 .feed-container,
@@ -1897,15 +1897,15 @@ html, body {
 
 /* GPU promotion for animated cards, stickers, & interactive hover elements */
 .telegram-gift-card-box,
-.larp-collectible-card,
-.larp-purchase-art,
-.larp-upgrade-stage,
-.larp-purchase-glow,
+.xnight-collectible-card,
+.xnight-purchase-art,
+.xnight-upgrade-stage,
+.xnight-purchase-glow,
 .gift-card-img,
 .gift-rose-tgs-container,
-.larp-collectible-art,
+.xnight-collectible-art,
 lottie-player,
-.larp-modal-overlay,
+.xnight-modal-overlay,
 .modal-overlay,
 .post-card,
 .public-card,
@@ -1916,13 +1916,13 @@ lottie-player,
 
 /* Contain layout paint reflows on repetitive grid cards */
 .telegram-gift-card-box,
-.larp-collectible-card,
+.xnight-collectible-card,
 .post-card {
     contain: layout paint;
 }
 
 /* Optimize backdrop blur GPU layer */
-.larp-modal-overlay,
+.xnight-modal-overlay,
 .modal-overlay,
 .glass-header,
 .glass-panel {
@@ -1931,9 +1931,9 @@ lottie-player,
 
 /* Optimize hover transitions: target hardware properties */
 .telegram-gift-card-box,
-.larp-collectible-card,
-.larp-btn-primary,
-.larp-gift-info-btn {
+.xnight-collectible-card,
+.xnight-btn-primary,
+.xnight-gift-info-btn {
     will-change: transform, opacity;
 }
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Войти через xlarp — Soundlarp</title>
+<title>Войти через xnight — Soundlarp</title>
 <link rel="icon" href="/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
@@ -45,7 +45,7 @@
   .err { padding: 14px; border-radius: 16px; background: rgba(244,33,46,.1); color: #f87171; font-weight: 700; font-size: 14px; margin-bottom: 12px; }
   [hidden] { display: none !important; }
 </style>
-<script>try { if (localStorage.getItem('larp_theme') === 'light') document.documentElement.classList.add('light'); } catch (e) {}</script>
+<script>try { if (localStorage.getItem('xnight_theme') === 'light') document.documentElement.classList.add('light'); } catch (e) {}</script>
 <script src="/auth-client.js?v=1300"></script>
 </head>
 <body>
@@ -53,9 +53,9 @@
   <div class="logos">
     <div class="logo s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div>
     <div class="dots"><i></i><i></i><i></i></div>
-    <div class="logo x"><img src="/logo.png" alt="xlarp"></div>
+    <div class="logo x"><img src="/logo.png" alt="xnight"></div>
   </div>
-  <h1 id="title">Войти в Soundlarp через xlarp</h1>
+  <h1 id="title">Войти в Soundlarp через xnight</h1>
   <p class="lead" id="lead">Загрузка…</p>
   <div class="err" id="err" hidden></div>
   <div id="consent" hidden>
@@ -63,10 +63,10 @@
     <ul id="scopes"></ul>
     <button class="btn go" id="allow" type="button">Разрешить и привязать</button>
     <button class="btn ghost" id="deny" type="button">Отмена</button>
-    <p class="note">Soundlarp не получит ваш пароль, почту, переписки и подарки. Отвязать аккаунт можно в любой момент во вкладке «Soundlarp» в xlarp.</p>
+    <p class="note">Soundlarp не получит ваш пароль, почту, переписки и подарки. Отвязать аккаунт можно в любой момент во вкладке «Soundlarp» в xnight.</p>
   </div>
   <div id="login" hidden>
-    <button class="btn go" id="loginBtn" type="button">Войти в xlarp</button>
+    <button class="btn go" id="loginBtn" type="button">Войти в xnight</button>
     <p class="note">После входа вы вернётесь на эту страницу.</p>
   </div>
 </main>
@@ -76,10 +76,10 @@
   var params = { redirect_uri: q.get('redirect_uri') || '', state: q.get('state') || '', client_id: q.get('client_id') || '' };
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  // Remember this page: if the session expired, xlarp sends the user to log in
+  // Remember this page: if the session expired, xnight sends the user to log in
   // and brings them back here afterwards (soundlarp.js in the messenger).
-  function remember() { try { localStorage.setItem('larp_pending_connect', JSON.stringify({ url: location.href, at: Date.now() })); } catch (e) {} }
-  function forget() { try { localStorage.removeItem('larp_pending_connect'); sessionStorage.removeItem('larp_pending_connect'); } catch (e) {} }
+  function remember() { try { localStorage.setItem('xnight_pending_connect', JSON.stringify({ url: location.href, at: Date.now() })); } catch (e) {} }
+  function forget() { try { localStorage.removeItem('xnight_pending_connect'); sessionStorage.removeItem('xnight_pending_connect'); } catch (e) {} }
   remember();
   var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
 
@@ -94,7 +94,7 @@
 
   api('/describe?' + new URLSearchParams(params).toString()).then(function (d) {
     if (d.__status === 401) {
-      $('lead').textContent = 'Сначала войдите в свой аккаунт xlarp.';
+      $('lead').textContent = 'Сначала войдите в свой аккаунт xnight.';
       $('login').hidden = false;
       $('loginBtn').onclick = function () { remember(); location.href = '/login'; };
       return;
@@ -103,21 +103,21 @@
     forget();
     if (!d.success) return fail(d.error || 'Не удалось открыть привязку');
     var u = d.user;
-    $('lead').textContent = (d.linked ? 'Аккаунт уже привязан — подтвердите, чтобы войти ещё раз. ' : '') + 'Soundlarp (' + d.client.site.replace(/^https?:\/\//, '') + ') просит доступ к вашему аккаунту xlarp.';
+    $('lead').textContent = (d.linked ? 'Аккаунт уже привязан — подтвердите, чтобы войти ещё раз. ' : '') + 'Soundlarp (' + d.client.site.replace(/^https?:\/\//, '') + ') просит доступ к вашему аккаунту xnight.';
     $('who').innerHTML = '<div class="ava">' + (u.avatar ? '<img src="' + esc(u.avatar) + '" alt="">' : esc(String(u.name || u.login).charAt(0).toUpperCase())) + '</div>'
       + '<div><b' + (u.handleColor ? ' style="color:' + esc(u.handleColor) + '"' : '') + '>' + esc(u.name) + '</b><small>@' + esc(u.login) + '</small></div>'
       + '<a class="sw" href="/login" id="switch">Сменить</a>';
-    $('switch').onclick = function () { remember(); try { localStorage.removeItem('larp_session_token'); localStorage.removeItem('larp_active_session'); } catch (e) {} };
+    $('switch').onclick = function () { remember(); try { localStorage.removeItem('xnight_session_token'); localStorage.removeItem('xnight_active_session'); } catch (e) {} };
     $('scopes').innerHTML = d.scopes.map(function (s) { return '<li>' + CHECK + esc(s) + '</li>'; }).join('');
     $('consent').hidden = false;
-  }).catch(function () { fail('Нет связи с xlarp'); });
+  }).catch(function () { fail('Нет связи с xnight'); });
 
   function go(path) {
     $('allow').disabled = true; $('deny').disabled = true;
     api(path, params).then(function (d) {
       if (d.success && d.redirect) { forget(); location.href = d.redirect; }
       else { fail(d.error || 'Ошибка'); $('allow').disabled = false; $('deny').disabled = false; }
-    }).catch(function () { fail('Нет связи с xlarp'); $('allow').disabled = false; $('deny').disabled = false; });
+    }).catch(function () { fail('Нет связи с xnight'); $('allow').disabled = false; $('deny').disabled = false; });
   }
   $('allow').onclick = function () { go('/authorize'); };
   $('deny').onclick = function () { go('/deny'); };

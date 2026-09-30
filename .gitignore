@@ -14,7 +14,7 @@ uploads/public/*
 *.tmp
 .pm2/
 backups/
-NightWare-backups/
+XNight-backups/
 
 # Local admin credentials (dev only)
 .dev-admin.txt

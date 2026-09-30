@@ -1,9 +1,9 @@
 /**
- * Larp Premium — messenger side.
+ * XNight Premium — messenger side.
  *
- *   LarpPremium.badgeHtml(handle, user)  star next to the name, in the nick colour
- *   LarpPremium.open([login])            the Premium sheet: perks, plans, purchase
- *   LarpPremium.isActive(user)           used by the profile modules
+ *   XNightPremium.badgeHtml(handle, user)  star next to the name, in the nick colour
+ *   XNightPremium.open([login])            the Premium sheet: perks, plans, purchase
+ *   XNightPremium.isActive(user)           used by the profile modules
  *
  * Also: the Premium section of the profile editor (cards of other profile
  * modules marked `data-premium-card` are gathered in it and locked without
@@ -64,8 +64,8 @@
     var u = userObj && userObj.login ? userObj : findUser(handle);
     if (!isActive(u)) return '';
     var login = esc(clean(u.login)).replace(/'/g, '');
-    return '<span class="lp-badge" role="img" aria-label="Larp Premium" title="Larp Premium" style="--lp-c:' + esc(colorFor(u)) + '"'
-      + ' onclick="event.stopPropagation();LarpPremium.open(\'' + login + '\')">' + starSvg() + '</span>';
+    return '<span class="lp-badge" role="img" aria-label="XNight Premium" title="XNight Premium" style="--lp-c:' + esc(colorFor(u)) + '"'
+      + ' onclick="event.stopPropagation();XNightPremium.open(\'' + login + '\')">' + starSvg() + '</span>';
   }
 
   function fmtDate(iso) {
@@ -152,7 +152,7 @@
     if (sheet) return sheet;
     sheet = document.createElement('div');
     sheet.className = 'lp-overlay';
-    sheet.innerHTML = '<div class="lp-sheet" role="dialog" aria-modal="true" aria-label="Larp Premium">'
+    sheet.innerHTML = '<div class="lp-sheet" role="dialog" aria-modal="true" aria-label="XNight Premium">'
       + '<button type="button" class="lp-close" aria-label="Закрыть">&times;</button>'
       + '<div class="lp-hero"><div class="lp-rays"></div><div class="lp-sparks"></div>'
       + '<div class="lp-hero-star">' + starSvg('lp-star') + '</div></div>'
@@ -220,13 +220,13 @@
 
     if (S.target) {
       var tName = esc(S.target.name || S.target.login);
-      html += '<h2 class="lp-title">Larp Premium</h2>'
+      html += '<h2 class="lp-title">XNight Premium</h2>'
         + (isActive(S.target)
-          ? '<p class="lp-lead"><b>' + tName + '</b> пользуется Larp Premium — звездой у ника и расширенной кастомизацией профиля.</p>'
+          ? '<p class="lp-lead"><b>' + tName + '</b> пользуется XNight Premium — звездой у ника и расширенной кастомизацией профиля.</p>'
           : '<p class="lp-lead">Звезда у ника и расширенная кастомизация профиля.</p>');
     } else {
-      html += '<h2 class="lp-title">Larp Premium</h2>'
-        + '<p class="lp-lead">' + (active ? 'Вся кастомизация профиля уже ваша. Спасибо, что поддерживаете Larp!' : 'Звезда у ника и вся кастомизация профиля: градиенты, рамки, фон, эффекты и динамика.') + '</p>';
+      html += '<h2 class="lp-title">XNight Premium</h2>'
+        + '<p class="lp-lead">' + (active ? 'Вся кастомизация профиля уже ваша. Спасибо, что поддерживаете XNight!' : 'Звезда у ника и вся кастомизация профиля: градиенты, рамки, фон, эффекты и динамика.') + '</p>';
     }
     if (active && !S.target) html += '<div class="lp-status">' + starSvg('lp-status-star') + esc(statusText(self)) + '</div>';
 
@@ -242,7 +242,7 @@
     } else if (st.status && st.status.forever) {
       foot = '<button type="button" class="lp-buy is-ghost" data-act="customize">Настроить профиль</button>';
     } else if (!st.enabled || !st.plans.length) {
-      html += '<div class="lp-closed">Продажа Larp Premium сейчас закрыта</div>';
+      html += '<div class="lp-closed">Продажа XNight Premium сейчас закрыта</div>';
       if (active) foot = '<button type="button" class="lp-buy is-ghost" data-act="customize">Настроить профиль</button>';
     } else {
       var base = st.plans.slice().sort(function (a, b) { return a.days - b.days; })[0];
@@ -294,7 +294,7 @@
       S.busy = false;
       paint();
       celebrate();
-      notify('Larp Premium активен — ' + statusText(d.user).toLowerCase());
+      notify('XNight Premium активен — ' + statusText(d.user).toLowerCase());
     } catch (e) {
       S.busy = false;
       paint();
@@ -309,7 +309,7 @@
       void star.offsetWidth;
       star.classList.add('is-pop');
     }
-    try { if (window.LarpConfetti && star) window.LarpConfetti.celebrate(star, 160); } catch (e) { /* optional */ }
+    try { if (window.XNightConfetti && star) window.XNightConfetti.celebrate(star, 160); } catch (e) { /* optional */ }
   }
 
   // -------------------------------------------------------------------------
@@ -338,16 +338,16 @@
     var head = document.getElementById('lpEditorHead');
     if (head) {
       head.innerHTML = '<span class="lp-editor-star">' + starSvg('lp-star') + '</span>'
-        + '<span class="lp-editor-copy"><b>Larp Premium</b><small>'
+        + '<span class="lp-editor-copy"><b>XNight Premium</b><small>'
         + (on ? esc(statusText(self)) + ' · оформление видят все' : 'Градиенты, рамки, фон, эффекты и динамика профиля') + '</small></span>'
-        + '<button type="button" class="lp-editor-btn" onclick="LarpPremium.open()">' + (on ? 'Продлить' : 'Оформить') + '</button>';
+        + '<button type="button" class="lp-editor-btn" onclick="XNightPremium.open()">' + (on ? 'Продлить' : 'Оформить') + '</button>';
     }
     var lock = sec.querySelector('.lp-lock');
     if (!on && !lock) {
       lock = document.createElement('button');
       lock.type = 'button';
       lock.className = 'lp-lock';
-      lock.innerHTML = '<span class="lp-lock-pill">' + starSvg('lp-star') + 'Доступно в Larp Premium</span>';
+      lock.innerHTML = '<span class="lp-lock-pill">' + starSvg('lp-star') + 'Доступно в XNight Premium</span>';
       lock.addEventListener('click', function () { open(); });
       sec.appendChild(lock);
     } else if (on && lock) {
@@ -410,12 +410,12 @@
   function hookProfile() {
     var H = window.ProfileHooks;
     if (!H || typeof H.on !== 'function') return false;
-    H.on('editorOpen', 'larp-premium', function () {
+    H.on('editorOpen', 'xnight-premium', function () {
       gateEditor();
       setTimeout(gateEditor, 0);
       setTimeout(gateEditor, 120);
     }, { priority: 900 });
-    H.on('afterSave', 'larp-premium', function () { return saveCosmetics(); }, { priority: 900 });
+    H.on('afterSave', 'xnight-premium', function () { return saveCosmetics(); }, { priority: 900 });
     return true;
   }
 
@@ -423,13 +423,13 @@
   // Shop card
   // -------------------------------------------------------------------------
   function renderStoreCard() {
-    var host = document.getElementById('larpPremiumStore');
+    var host = document.getElementById('xnightPremiumStore');
     if (!host) return;
     var self = me();
     var on = isActive(self);
-    host.innerHTML = '<button type="button" class="lp-shop-card" style="--lp-c:' + esc(colorFor(self || {})) + '" onclick="LarpPremium.open()">'
+    host.innerHTML = '<button type="button" class="lp-shop-card" style="--lp-c:' + esc(colorFor(self || {})) + '" onclick="XNightPremium.open()">'
       + '<span class="lp-shop-star">' + starSvg('lp-star') + '</span>'
-      + '<span class="lp-shop-copy"><b>Larp Premium</b><small>'
+      + '<span class="lp-shop-copy"><b>XNight Premium</b><small>'
       + (on ? esc(statusText(self)) : 'Звезда у ника, градиенты, рамки, фон и эффекты профиля') + '</small></span>'
       + '<span class="lp-shop-cta">' + (on ? 'Продлить' : 'Оформить') + '</span></button>';
   }
@@ -437,13 +437,13 @@
   function hookShop() {
     var orig = window.renderShopItems;
     if (typeof orig !== 'function') return false;
-    if (orig.__larpPremium) return true;
+    if (orig.__xnightPremium) return true;
     var wrapped = function () {
       var r = orig.apply(this, arguments);
       renderStoreCard();
       return r;
     };
-    wrapped.__larpPremium = true;
+    wrapped.__xnightPremium = true;
     Object.keys(orig).forEach(function (k) { wrapped[k] = orig[k]; });
     window.renderShopItems = wrapped;
     return true;
@@ -463,7 +463,7 @@
     window.addEventListener('focus', function () { renderStoreCard(); });
   }
 
-  window.LarpPremium = {
+  window.XNightPremium = {
     isActive: isActive,
     colorFor: colorFor,
     starSvg: starSvg,

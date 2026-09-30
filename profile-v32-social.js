@@ -1,9 +1,9 @@
 (function(){
 'use strict';
-/* XLARP v1.29 Render Performance Core */
+/* XNIGHT v1.29 Render Performance Core */
 
-const MOMENT_PREFIX='aeternal_moments_v1:';
-const PROFILE_PREFIX='aeternal_profile_v13:';
+const MOMENT_PREFIX='xnight_moments_v1:';
+const PROFILE_PREFIX='xnight_profile_v13:';
 const DAY=24*60*60*1000;
 let storyTimer=null;
 let hoverShowTimer=null;
@@ -51,7 +51,7 @@ return window.ProfilePerf.memo('v32-mutual',cacheKey,()=>v129MutualCountCompute(
 function userPosts(u){if(!u||!u.login||typeof getPosts!=='function')return [];return getPosts().filter(p=>!p.publicId&&((p.userId&&u.id&&p.userId===u.id)||key(p.authorHandle)===key(u.login)))}
 function v129LevelOfCompute(raw){
   const u=effective(raw||{}),posts=userPosts(u),likes=posts.reduce((s,p)=>s+(Array.isArray(p.likes)?p.likes.length:0),0),gifts=Array.isArray(u.receivedGifts)?u.receivedGifts.length:0,followers=Array.isArray(u.followers)?u.followers.length:0,p=readProfile(u.login);
-  let complete=0;if(u.avatarImg)complete+=25;if(u.bannerImg)complete+=25;if(u.bio&&u.bio!=='Участник платформы Larp.')complete+=20;if(u.customStatus)complete+=15;if(u.profileMusic&&u.profileMusic.title)complete+=20;if(u.mainLink&&u.mainLink.url)complete+=20;if(Array.isArray(u.pinnedLinks)&&u.pinnedLinks.length)complete+=15;
+  let complete=0;if(u.avatarImg)complete+=25;if(u.bannerImg)complete+=25;if(u.bio&&u.bio!=='Участник платформы XNight.')complete+=20;if(u.customStatus)complete+=15;if(u.profileMusic&&u.profileMusic.title)complete+=20;if(u.mainLink&&u.mainLink.url)complete+=20;if(Array.isArray(u.pinnedLinks)&&u.pinnedLinks.length)complete+=15;
   let xp=posts.length*22+likes*4+gifts*18+followers*8+complete+(Number(p.bonusXp||0)||0),level=1,need=180;
   while(xp>=need&&level<50){xp-=need;level++;need=180+(level-1)*45}
   return level;
@@ -94,7 +94,7 @@ function storeMomentReply(ownerLogin,momentId,text){
   const sender=me();if(!sender||!text)return false;
   const arr=readMoments(ownerLogin),idx=arr.findIndex(x=>String(x.id)===String(momentId));if(idx>=0){const r=Array.isArray(arr[idx].replies)?arr[idx].replies:[];r.push({id:'reply_'+Date.now(),sender:key(sender.login),text:String(text).slice(0,500),createdAt:Date.now()});arr[idx].replies=r.slice(-100);writeMoments(ownerLogin,arr)}
   const now=Date.now(),msg={id:now,sender:key(sender.login),receiver:key(ownerLogin),text:'↪ Ответ на Moment: '+String(text).slice(0,500),image:null,read:false,timestamp:now,momentId:String(momentId)};
-  try{if(typeof getDirectMessages==='function'&&typeof saveDirectMessages==='function'){const list=getDirectMessages();list.push(msg);saveDirectMessages(list)}else{const list=JSON.parse(localStorage.getItem('larp_direct_messages')||'[]');list.push(msg);localStorage.setItem('larp_direct_messages',JSON.stringify(list))}}catch(e){}
+  try{if(typeof getDirectMessages==='function'&&typeof saveDirectMessages==='function'){const list=getDirectMessages();list.push(msg);saveDirectMessages(list)}else{const list=JSON.parse(localStorage.getItem('xnight_direct_messages')||'[]');list.push(msg);localStorage.setItem('xnight_direct_messages',JSON.stringify(list))}}catch(e){}
   try{fetch('/api/send_message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(msg)}).catch(()=>{})}catch(e){}
   return true;
 }
@@ -117,7 +117,7 @@ window.openV13Moments=function(login,index){
 
 // -------- Share card --------
 function displayedUser(){const current=me();if(!current)return null;const vh=typeof viewingUserHandle!=='undefined'?viewingUserHandle:null;return vh&&key(vh)!==key(current.login)?(find(vh)||current):current}
-function qrUrl(login,size){const url='https://xlarp.online/@'+key(login);return 'https://api.qrserver.com/v1/create-qr-code/?size='+(size||180)+'x'+(size||180)+'&margin=8&data='+encodeURIComponent(url)}
+function qrUrl(login,size){const url='https://xnight.online/@'+key(login);return 'https://api.qrserver.com/v1/create-qr-code/?size='+(size||180)+'x'+(size||180)+'&margin=8&data='+encodeURIComponent(url)}
 function shareAvatarHtml(u,size=74){
   const n=Math.max(48,Number(size)||74),name=String((u&&u.name)||'User'),img=String((u&&u.avatarImg)||'');
   let a='#ec4899',b='#8b5cf6';try{[a,b]=accents(u||{})}catch(e){}
@@ -134,15 +134,15 @@ function ensureShareButton(){
   btn.onclick=()=>openV29ShareCard(u.login);const qr=row.querySelector('.v23-qr-pill');if(qr&&qr.nextSibling)row.insertBefore(btn,qr.nextSibling);else row.appendChild(btn);
 }
 window.openV29ShareCard=function(login){
-  const raw=find(login)||displayedUser();if(!raw)return;const u=effective(raw),[a,b]=accents(u),url='https://xlarp.online/@'+key(u.login),qr=qrUrl(u.login,190),lvl=levelOf(u);
+  const raw=find(login)||displayedUser();if(!raw)return;const u=effective(raw),[a,b]=accents(u),url='https://xnight.online/@'+key(u.login),qr=qrUrl(u.login,190),lvl=levelOf(u);
   const banner=u.bannerImg?`background-image:linear-gradient(135deg,rgba(0,0,0,.38),rgba(0,0,0,.72)),url("${String(u.bannerImg).replace(/"/g,'%22')}");background-size:cover;background-position:center;`:`background:linear-gradient(135deg,${a},${b});`;
   document.getElementById('v29ShareModal')?.remove();
-  document.body.insertAdjacentHTML('beforeend',`<div class="v13-modal v29-share-modal" id="v29ShareModal" onclick="if(event.target===this)this.remove()"><div class="v13-modal-card v29-share-shell"><div class="v13-modal-head"><h3>Поделиться профилем</h3><button class="v13-modal-close" onclick="document.getElementById('v29ShareModal').remove()">×</button></div><div class="v29-share-card" style="--v29-a:${esc(a)};--v29-b:${esc(b)}"><div class="v29-share-banner" style='${banner}'></div><div class="v29-share-content"><div class="v29-share-user"><div class="v29-share-avatar">${shareAvatarHtml(u,74)}</div><div><h2>${esc(u.name||u.login)}</h2><p>@${esc(u.login)}</p><span>Level ${lvl} · Aeternal</span></div></div><div class="v29-share-qr"><img src="${esc(qr)}" alt="QR профиля"><small>xlarp.online/@${esc(key(u.login))}</small></div></div><div class="v29-share-brand">AETERNAL</div></div><div class="v29-share-actions"><button onclick="shareV29Profile('${esc(u.login)}')"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.6 6.8-4.2M8.6 13.4l6.8 4.2"></path></svg>Поделиться</button><button onclick="copyV29Profile('${esc(u.login)}')">Копировать ссылку</button></div></div></div>`);
+  document.body.insertAdjacentHTML('beforeend',`<div class="v13-modal v29-share-modal" id="v29ShareModal" onclick="if(event.target===this)this.remove()"><div class="v13-modal-card v29-share-shell"><div class="v13-modal-head"><h3>Поделиться профилем</h3><button class="v13-modal-close" onclick="document.getElementById('v29ShareModal').remove()">×</button></div><div class="v29-share-card" style="--v29-a:${esc(a)};--v29-b:${esc(b)}"><div class="v29-share-banner" style='${banner}'></div><div class="v29-share-content"><div class="v29-share-user"><div class="v29-share-avatar">${shareAvatarHtml(u,74)}</div><div><h2>${esc(u.name||u.login)}</h2><p>@${esc(u.login)}</p><span>Level ${lvl} · XNight</span></div></div><div class="v29-share-qr"><img src="${esc(qr)}" alt="QR профиля"><small>xnight.online/@${esc(key(u.login))}</small></div></div><div class="v29-share-brand">XNIGHT</div></div><div class="v29-share-actions"><button onclick="shareV29Profile('${esc(u.login)}')"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.6 6.8-4.2M8.6 13.4l6.8 4.2"></path></svg>Поделиться</button><button onclick="copyV29Profile('${esc(u.login)}')">Копировать ссылку</button></div></div></div>`);
   const card=document.querySelector('#v29ShareModal .v29-share-card');
   if(card) card.querySelectorAll('.v9-avatar-decoration,.v9-deco-stars,.v9-animated-ring').forEach(n=>n.remove());
 };
-window.copyV29Profile=function(login){const url='https://xlarp.online/@'+key(login);if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>{if(typeof showCustomMessage==='function')showCustomMessage('Ссылка на профиль скопирована')}).catch(()=>{});};
-window.shareV29Profile=function(login){const u=find(login)||{login},url='https://xlarp.online/@'+key(login);if(navigator.share){navigator.share({title:(u.name||u.login)+' · Aeternal',text:'Профиль @'+key(login)+' в Aeternal',url}).catch(()=>{})}else copyV29Profile(login)};
+window.copyV29Profile=function(login){const url='https://xnight.online/@'+key(login);if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>{if(typeof showCustomMessage==='function')showCustomMessage('Ссылка на профиль скопирована')}).catch(()=>{});};
+window.shareV29Profile=function(login){const u=find(login)||{login},url='https://xnight.online/@'+key(login);if(navigator.share){navigator.share({title:(u.name||u.login)+' · XNight',text:'Профиль @'+key(login)+' в XNight',url}).catch(()=>{})}else copyV29Profile(login)};
 
 // -------- Hover cards --------
 function handleFromElement(el){

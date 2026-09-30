@@ -1,9 +1,9 @@
 'use strict';
 
 /**
- * Aeternal profile extensions for the VPS build.
+ * XNight profile extensions for the VPS build.
  *
- * Keeps the existing LarpSpace user/database model intact and stores the new
+ * Keeps the existing XNight user/database model intact and stores the new
  * profile-only data in a separate top-level document keyed by immutable user id.
  * This avoids widening the legacy /api/update_user surface and keeps large
  * profile media out of /api/db unless a profile is actually opened.
@@ -31,7 +31,7 @@ const BUCKET_LIMITS = {
 };
 
 // Free profile details only. Name gradient, avatar frames, presets and the
-// profile tint are Larp Premium and live on the account (routes/social.js),
+// profile tint are XNight Premium and live on the account (routes/social.js),
 // where the server hides them without Premium; copies kept here used to be
 // laid over that and showed them to everyone.
 const CORE_FIELDS = [
@@ -101,10 +101,10 @@ function cloneJson(value, fallback) {
 }
 
 function ensureStore(doc) {
-  if (!doc.aeternalProfiles || typeof doc.aeternalProfiles !== 'object' || Array.isArray(doc.aeternalProfiles)) {
-    doc.aeternalProfiles = {};
+  if (!doc.xnightProfiles || typeof doc.xnightProfiles !== 'object' || Array.isArray(doc.xnightProfiles)) {
+    doc.xnightProfiles = {};
   }
-  return doc.aeternalProfiles;
+  return doc.xnightProfiles;
 }
 
 function recordKey(user) {
@@ -217,20 +217,20 @@ function publicStateFor(doc, user, viewer, full = false) {
   };
 }
 
-router.get('/aeternal/summary', requireAuth, (req, res) => {
+router.get('/xnight/summary', requireAuth, (req, res) => {
   const doc = db.get();
   const profiles = doc.users.map((u) => publicStateFor(doc, u, req.user, false));
   res.json({ success: true, profiles });
 });
 
-router.get('/aeternal/profile/:handle', requireAuth, (req, res) => {
+router.get('/xnight/profile/:handle', requireAuth, (req, res) => {
   const user = helpers.findUserByAnyHandle(req.params.handle);
   if (!user) return res.status(404).json({ error: 'Пользователь не найден', code: 'not_found' });
   const doc = db.get();
   return res.json({ success: true, profile: publicStateFor(doc, user, req.user, true) });
 });
 
-router.post('/aeternal/profile/save', requireAuth, rateLimit.write(), (req, res) => {
+router.post('/xnight/profile/save', requireAuth, rateLimit.write(), (req, res) => {
   const doc = db.get();
   const rec = getRecord(doc, req.user, true);
   const incoming = req.body || {};
@@ -252,11 +252,11 @@ router.post('/aeternal/profile/save', requireAuth, rateLimit.write(), (req, res)
   }
 
   db.save();
-  ws.invalidate('aeternal', { login: cleanHandle(req.user.login), action: 'profile_saved' });
+  ws.invalidate('xnight', { login: cleanHandle(req.user.login), action: 'profile_saved' });
   return res.json({ success: true });
 });
 
-router.post('/aeternal/profile/bucket', requireAuth, rateLimit.write(), (req, res) => {
+router.post('/xnight/profile/bucket', requireAuth, rateLimit.write(), (req, res) => {
   const bucket = String(req.body && req.body.bucket || '');
   if (!Object.prototype.hasOwnProperty.call(BUCKET_LIMITS, bucket)) {
     return res.status(400).json({ error: 'Неизвестный блок профиля', code: 'bad_bucket' });
@@ -268,11 +268,11 @@ router.post('/aeternal/profile/bucket', requireAuth, rateLimit.write(), (req, re
   const rec = getRecord(db.get(), req.user, true);
   rec.buckets[bucket] = clean;
   db.save();
-  ws.invalidate('aeternal', { login: cleanHandle(req.user.login), bucket, action: 'bucket_saved' });
+  ws.invalidate('xnight', { login: cleanHandle(req.user.login), bucket, action: 'bucket_saved' });
   return res.json({ success: true });
 });
 
-router.post('/aeternal/moments/sync', requireAuth, rateLimit.write(), (req, res) => {
+router.post('/xnight/moments/sync', requireAuth, rateLimit.write(), (req, res) => {
   const incoming = Array.isArray(req.body && req.body.moments) ? req.body.moments.slice(-3) : [];
   if (jsonBytes(incoming) > 8 * 1024 * 1024) {
     return res.status(413).json({ error: 'Moments слишком большие', code: 'too_large' });
@@ -302,11 +302,11 @@ router.post('/aeternal/moments/sync', requireAuth, rateLimit.write(), (req, res)
 
   rec.moments = next.slice(-3);
   db.save();
-  ws.invalidate('aeternal', { login: cleanHandle(req.user.login), action: 'moments_saved' });
+  ws.invalidate('xnight', { login: cleanHandle(req.user.login), action: 'moments_saved' });
   return res.json({ success: true, moments: rec.moments.length });
 });
 
-router.post('/aeternal/moments/view', requireAuth, rateLimit.write(), (req, res) => {
+router.post('/xnight/moments/view', requireAuth, rateLimit.write(), (req, res) => {
   const owner = helpers.findUserByAnyHandle(req.body && req.body.login);
   if (!owner) return res.status(404).json({ error: 'Пользователь не найден', code: 'not_found' });
   if (String(owner.id) === String(req.user.id)) return res.json({ success: true, changed: false });
@@ -324,7 +324,7 @@ router.post('/aeternal/moments/view', requireAuth, rateLimit.write(), (req, res)
   return res.json({ success: true, changed: !exists, viewerCount: moment.viewers.length });
 });
 
-router.post('/aeternal/profile/view', requireAuth, rateLimit.write(), (req, res) => {
+router.post('/xnight/profile/view', requireAuth, rateLimit.write(), (req, res) => {
   const target = helpers.findUserByAnyHandle(req.body && req.body.login);
   if (!target) return res.status(404).json({ error: 'Пользователь не найден', code: 'not_found' });
   if (String(target.id) === String(req.user.id)) return res.json({ success: true, changed: false });

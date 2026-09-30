@@ -1,14 +1,14 @@
 /* +888 number purchase: the same dialog as a gift purchase and upgrade. */
 
 .anb-stage {
-    --larp-backdrop-center-color: #3b9eff;
-    --larp-backdrop-edge-color: #0b3a78;
+    --xnight-backdrop-center-color: #3b9eff;
+    --xnight-backdrop-edge-color: #0b3a78;
 }
 .anb-stage.is-pretty {
-    --larp-backdrop-center-color: #f7c948;
-    --larp-backdrop-edge-color: #7a4a00;
+    --xnight-backdrop-center-color: #f7c948;
+    --xnight-backdrop-edge-color: #7a4a00;
 }
-.anb-stage .larp-upgrade-backdrop { opacity: 1; }
+.anb-stage .xnight-upgrade-backdrop { opacity: 1; }
 
 .anb-number {
     position: relative;

@@ -29,7 +29,7 @@ const socialRoutes = require('./routes/social');
 const shopRoutes = require('./routes/shop');
 const marketRoutes = require('./routes/market');
 const adminRoutes = require('./routes/admin');
-const aeternalRoutes = require('./routes/aeternal');
+const xnightRoutes = require('./routes/xnight');
 const casinoRoutes = require('./routes/casino');
 const numbersRoutes = require('./routes/numbers');
 const premiumRoutes = require('./routes/premium');
@@ -212,7 +212,7 @@ app.use('/api', casinoRoutes);
 app.use('/api', numbersRoutes);
 app.use('/api', premiumRoutes);
 app.use('/api', soundlarpRoutes);
-app.use('/api', aeternalRoutes);
+app.use('/api', xnightRoutes);
 app.use('/api', shopRoutes);
 app.use('/api', marketRoutes);
 app.use('/api', authRoutes);
@@ -241,7 +241,7 @@ app.get(['/app', '/login', '/register'], (req, res) => sendApp(req, res));
 app.get('/casino', (req, res) => fastStatic.sendText(req, res, path.join(ROOT, 'casino.html')) || res.sendFile(path.join(ROOT, 'casino.html')));
 app.get('/casino/admin', (req, res) => fastStatic.sendText(req, res, path.join(ROOT, 'casino-admin.html')) || res.sendFile(path.join(ROOT, 'casino-admin.html')));
 app.get(/^\/@/, (req, res) => sendApp(req, res));
-// «Войти через xlarp» consent screen for Soundlarp (connect.html + /api/connect/soundlarp).
+// «Войти через xnight» consent screen for Soundlarp (connect.html + /api/connect/soundlarp).
 app.get('/connect/soundlarp', (req, res) => fastStatic.sendText(req, res, path.join(ROOT, 'connect.html')) || res.status(404).end());
 
 app.get('/favicon.ico', (req, res) => {
@@ -252,7 +252,7 @@ app.get('/favicon.ico', (req, res) => {
   return res.status(204).end();
 });
 
-// AETERNAL_DESKTOP_RELEASES_V34
+// XNIGHT_DESKTOP_RELEASES_V34
 // Dedicated public directory for Electron auto-updater artifacts. It is mounted
 // before staticGuard so .exe/.blockmap/.yml files can be served, while the rest
 // of the project remains protected.
@@ -348,7 +348,7 @@ if (typeof maintenance.unref === 'function') maintenance.unref();
 
 function startupBanner() {
   const stats = db.getStats();
-  log.info(`LarpSpace server listening on http://${config.host}:${config.port}`);
+  log.info(`XNight server listening on http://${config.host}:${config.port}`);
   log.info(`  env=${config.env}  authRequired=${config.auth.require}  `
     + `rateLimit=${config.rateLimit.enabled}`);
   log.info(`  db: ${stats.users} users, ${stats.posts} posts, ${stats.publics} publics, `

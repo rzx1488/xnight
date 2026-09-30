@@ -1,4 +1,4 @@
-# XLARP / NightWare — безопасный пакет для доработки
+# XNIGHT / XNight — безопасный пакет для доработки
 
 Это developer handoff-копия проекта без production-данных.
 

@@ -1,7 +1,7 @@
 /**
- * xlarp admin — «Premium» tab.
+ * xnight admin — «Premium» tab.
  *
- * Larp Premium plans and prices (title, days, price, on/off), sales switch,
+ * XNight Premium plans and prices (title, days, price, on/off), sales switch,
  * granting Premium to anyone for N days or forever, taking it away, the list
  * of members and the recent log. Calls go to /api/admin/premium/*, which
  * checks admin rights server-side.
@@ -45,7 +45,7 @@
                 <div class="aprem-hero-star">${STAR}</div>
                 <div class="aprem-hero-copy">
                     <div class="aprem-kicker">Подписка</div>
-                    <h4>Larp Premium</h4>
+                    <h4>XNight Premium</h4>
                     <p class="aprem-lead">Звезда у ника и вся кастомизация профиля. Настройте тарифы и цены, выдавайте Premium вручную.</p>
                 </div>
                 <label class="aprem-switch" title="Продажа Premium в магазине">
@@ -262,11 +262,11 @@
                 run(b, async () => {
                     apply(await api('/grant', body));
                     root.querySelector('[data-a="login"]').value = '';
-                    notify(`@${login} получил Larp Premium`);
+                    notify(`@${login} получил XNight Premium`);
                 });
             } else if (a === 'revoke' || a === 'plus30') {
                 const login = b.closest('[data-login]').dataset.login;
-                if (a === 'revoke' && !confirm(`Снять Larp Premium у @${login}?`)) return;
+                if (a === 'revoke' && !confirm(`Снять XNight Premium у @${login}?`)) return;
                 run(b, async () => {
                     apply(await api(a === 'revoke' ? '/revoke' : '/grant', a === 'revoke' ? { login } : { login, days: 30 }));
                     notify(a === 'revoke' ? `Premium снят у @${login}` : `@${login}: +30 дней Premium`);
@@ -316,14 +316,14 @@
     function hook() {
         const original = window.switchAdminTab;
         if (typeof original !== 'function') return false;
-        if (original.__xlarpPremium) return true;
+        if (original.__xnightPremium) return true;
         const wrapped = function (tab) {
             inject();
             const result = original.apply(this, arguments);
             show(tab === 'premium');
             return result;
         };
-        wrapped.__xlarpPremium = true;
+        wrapped.__xnightPremium = true;
         Object.keys(original).forEach((k) => { wrapped[k] = original[k]; });
         window.switchAdminTab = wrapped;
         inject();

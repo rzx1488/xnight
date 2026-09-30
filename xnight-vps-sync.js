@@ -2,13 +2,13 @@
 'use strict';
 
 const PREFIXES={
-  v9:'aeternal_profile_v9:',
-  v12:'aeternal_profile_v12:',
-  v13:'aeternal_profile_v13:',
-  v33:'aeternal_profile_v33:'
+  v9:'xnight_profile_v9:',
+  v12:'xnight_profile_v12:',
+  v13:'xnight_profile_v13:',
+  v33:'xnight_profile_v33:'
 };
-const MOMENT_PREFIX='aeternal_moments_v1:';
-const VIEW_PREFIX='aeternal_profile_views_v1:';
+const MOMENT_PREFIX='xnight_moments_v1:';
+const VIEW_PREFIX='xnight_profile_views_v1:';
 const SUMMARY_INTERVAL=30000;
 const PLACEHOLDER='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
 
@@ -22,7 +22,7 @@ let initialized=false;
 
 function key(v){return String(v||'').trim().toLowerCase().replace(/^@+/,'')}
 function parseJson(v,fallback){try{const x=JSON.parse(v);return x==null?fallback:x}catch(e){return fallback}}
-function current(){try{const x=parseJson(localStorage.getItem('larp_active_session'),null);return x&&x.login?x:null}catch(e){return null}}
+function current(){try{const x=parseJson(localStorage.getItem('xnight_active_session'),null);return x&&x.login?x:null}catch(e){return null}}
 function activeLogin(){const u=current();return key(u&&u.login)}
 function same(a,b){return key(a)===key(b)}
 function ownState(login){return state.get(key(login))||null}
@@ -47,12 +47,12 @@ function mergeCoreIntoSession(login,core){
   if(!core||typeof core!=='object'||!same(login,activeLogin()))return;
   const session=current();if(!session)return;
   const merged={...session,...core};
-  silentJson('larp_active_session',merged);
+  silentJson('xnight_active_session',merged);
   try{
-    const users=parseJson(localStorage.getItem('larp_users'),[]);
+    const users=parseJson(localStorage.getItem('xnight_users'),[]);
     if(Array.isArray(users)){
       const i=users.findIndex(u=>u&&same(u.login,login));
-      if(i>=0){users[i]={...users[i],...core};silentJson('larp_users',users)}
+      if(i>=0){users[i]={...users[i],...core};silentJson('xnight_users',users)}
     }
   }catch(e){}
 }
@@ -104,7 +104,7 @@ let lastOwnCoreSignature='';
 async function refreshSummary(){
   const me=current();if(!me||document.hidden)return;
   try{
-    const data=await api('/api/aeternal/summary');
+    const data=await api('/api/xnight/summary');
     const rows=Array.isArray(data.profiles)?data.profiles:[];
     rows.forEach(applySummaryRow);
     const own=rows.find(row=>row&&same(row.login,me.login));
@@ -121,7 +121,7 @@ async function loadFull(login,force){
   const last=fullLoadedAt.get(login)||0;
   if(!force&&Date.now()-last<15000)return state.get(login)||null;
   try{
-    const data=await api('/api/aeternal/profile/'+encodeURIComponent(login));
+    const data=await api('/api/xnight/profile/'+encodeURIComponent(login));
     if(data&&data.profile){applyFull(data.profile);return data.profile}
   }catch(e){}
   return state.get(login)||null;
@@ -140,7 +140,7 @@ async function saveAllFor(login){
   login=key(login);if(!login||login!==activeLogin())return;
   const u=typeof getFreshActiveUser==='function'?getFreshActiveUser():current();if(!u)return;
   const buckets={};for(const [name,prefix] of Object.entries(PREFIXES))buckets[name]=readBucket(prefix,login);
-  try{await post('/api/aeternal/profile/save',{core:pickCore(u),buckets});await loadFull(login,true)}catch(e){
+  try{await post('/api/xnight/profile/save',{core:pickCore(u),buckets});await loadFull(login,true)}catch(e){
     if(typeof showCustomMessage==='function')showCustomMessage('Не удалось синхронизировать расширенные настройки профиля.',true);
   }
 }
@@ -152,7 +152,7 @@ function scheduleBucket(bucket,login,value){
   bucketTimers.set(timerKey,setTimeout(()=>{
     bucketTimers.delete(timerKey);
     const data=parseJson(value,{});
-    post('/api/aeternal/profile/bucket',{bucket,data}).catch(()=>{});
+    post('/api/xnight/profile/bucket',{bucket,data}).catch(()=>{});
   },650));
 }
 function scheduleOwnerMoments(login,value){
@@ -161,7 +161,7 @@ function scheduleOwnerMoments(login,value){
   ownerMomentTimers.set(login,setTimeout(()=>{
     ownerMomentTimers.delete(login);
     const moments=parseJson(value,[]);
-    post('/api/aeternal/moments/sync',{moments:Array.isArray(moments)?moments:[]}).then(()=>refreshSummary()).catch(()=>{});
+    post('/api/xnight/moments/sync',{moments:Array.isArray(moments)?moments:[]}).then(()=>refreshSummary()).catch(()=>{});
   },450));
 }
 function syncForeignMomentViews(owner,value){
@@ -174,7 +174,7 @@ function syncForeignMomentViews(owner,value){
     const dedupe=owner+':'+String(m.id);
     if(postedMomentViews.has(dedupe))return;
     postedMomentViews.add(dedupe);
-    post('/api/aeternal/moments/view',{login:owner,momentId:String(m.id)}).then(()=>refreshSummary()).catch(()=>postedMomentViews.delete(dedupe));
+    post('/api/xnight/moments/view',{login:owner,momentId:String(m.id)}).then(()=>refreshSummary()).catch(()=>postedMomentViews.delete(dedupe));
   });
 }
 
@@ -193,14 +193,14 @@ Storage.prototype.setItem=function(k,v){
   }
   if(name.startsWith(VIEW_PREFIX)){
     const target=key(name.slice(VIEW_PREFIX.length));
-    if(target&&target!==activeLogin())post('/api/aeternal/profile/view',{login:target}).then(r=>{if(r&&Number.isFinite(Number(r.views)))silentSet(VIEW_PREFIX+target,String(r.views))}).catch(()=>{});
+    if(target&&target!==activeLogin())post('/api/xnight/profile/view',{login:target}).then(r=>{if(r&&Number.isFinite(Number(r.views)))silentSet(VIEW_PREFIX+target,String(r.views))}).catch(()=>{});
   }
   return result;
 };
 
 function patchEffectiveUser(){
 if(!window.ProfileHooks||typeof window.ProfileHooks.useLegacy!=='function')return;
-window.ProfileHooks.useLegacy('getEffectiveProfileUser','aeternal-vps-sync:getEffectiveProfileUser',function(old){
+window.ProfileHooks.useLegacy('getEffectiveProfileUser','xnight-vps-sync:getEffectiveProfileUser',function(old){
 return function(u){
 const base=old?old(u):u||{};
 if(!base||!base.login)return base;
@@ -218,7 +218,7 @@ return {...base,...st.core};
 
 function patchSave(){
 if(!window.ProfileHooks||typeof window.ProfileHooks.useLegacy!=='function')return;
-window.ProfileHooks.useLegacy('saveFullProfileChangesFromPage','aeternal-vps-sync:saveFullProfileChangesFromPage',function(old){
+window.ProfileHooks.useLegacy('saveFullProfileChangesFromPage','xnight-vps-sync:saveFullProfileChangesFromPage',function(old){
 if(typeof old!=='function')return old;
 return async function(){
 const r=await old.apply(this,arguments);
@@ -230,16 +230,16 @@ return r;
 }
 function patchProfileOpen(){
 if(!window.ProfileHooks||typeof window.ProfileHooks.useLegacy!=='function')return;
-if(typeof window.openUserProfile==='function')window.ProfileHooks.useLegacy('openUserProfile','aeternal-vps-sync:openUserProfile',function(old){
+if(typeof window.openUserProfile==='function')window.ProfileHooks.useLegacy('openUserProfile','xnight-vps-sync:openUserProfile',function(old){
 return async function(handle){await loadFull(handle,false);return old.apply(this,arguments)};
 },{priority:900});
-if(typeof window.openUserProfileDirectly==='function')window.ProfileHooks.useLegacy('openUserProfileDirectly','aeternal-vps-sync:openUserProfileDirectly',function(direct){
+if(typeof window.openUserProfileDirectly==='function')window.ProfileHooks.useLegacy('openUserProfileDirectly','xnight-vps-sync:openUserProfileDirectly',function(direct){
 return async function(handle){await loadFull(handle,false);return direct.apply(this,arguments)};
 },{priority:900});
 }
 function patchMoments(){
 if(!window.ProfileHooks||typeof window.ProfileHooks.useLegacy!=='function')return;
-if(typeof window.openV13Moments==='function')window.ProfileHooks.useLegacy('openV13Moments','aeternal-vps-sync:openV13Moments',function(old){
+if(typeof window.openV13Moments==='function')window.ProfileHooks.useLegacy('openV13Moments','xnight-vps-sync:openV13Moments',function(old){
 return async function(login,index){await loadFull(login,true);return old.call(this,login,index)};
 },{priority:900});
 }
@@ -254,6 +254,6 @@ async function init(){
   setInterval(refreshSummary,SUMMARY_INTERVAL);
 }
 
-window.AeternalVpsSync={refreshSummary,loadFull,saveAllFor};
+window.XNightVpsSync={refreshSummary,loadFull,saveAllFor};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(init,0));else setTimeout(init,0);
 })();

@@ -8,7 +8,7 @@ function profileVisible(){
         (preview&&preview.offsetParent)
     );
 }
-/* XLARP v1.29 Render Performance Core */
+/* XNIGHT v1.29 Render Performance Core */
 const rowWidths=new WeakMap();
 const flowWidths=new WeakMap();
 const observedRows=new WeakSet();
@@ -84,5 +84,5 @@ function init(){
 if(!ro)window.addEventListener('resize',schedule,{passive:true});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
 else init();
-window.syncAeternalMusicWidth=schedule;
+window.syncXNightMusicWidth=schedule;
 })();

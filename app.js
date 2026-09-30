@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const iconLight = document.getElementById('icon-light');
 
   // Check saved theme preference
-  const savedTheme = localStorage.getItem('larp-theme') || 'dark';
+  const savedTheme = localStorage.getItem('xnight-theme') || 'dark';
   if (savedTheme === 'light') {
     applyTheme('light');
   } else {
@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const currentTheme = document.body.getAttribute('data-theme');
       const newTheme = currentTheme === 'light' ? 'dark' : 'light';
       applyTheme(newTheme);
-      localStorage.setItem('larp-theme', newTheme);
+      localStorage.setItem('xnight-theme', newTheme);
     });
 
     // Keyboard support

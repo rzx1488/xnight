@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>xlarp casino — админ-панель</title>
+<title>xnight casino — админ-панель</title>
 <link rel="icon" href="/brand-logo-v18.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,7 +15,7 @@
 <body>
 <div class="wrap">
   <header>
-    <a class="logo" href="/casino/admin"><img src="/brand-logo-v18.png" alt="">xlarp casino<small>АДМИН</small></a>
+    <a class="logo" href="/casino/admin"><img src="/brand-logo-v18.png" alt="">xnight casino<small>АДМИН</small></a>
     <a class="hlink" href="/casino">К играм</a>
     <a class="hlink" href="/app">В мессенджер</a>
   </header>
@@ -59,7 +59,7 @@
             <div class="field"><label for="set-maint-msg">Текст для игроков</label><input class="inp" id="set-maint-msg" maxlength="300" placeholder="Казино на техническом обслуживании. Скоро вернёмся!"></div>
           </div>
           <div class="two">
-            <div class="field"><label for="set-dep">Внесение подарков из xlarp</label><select class="inp" id="set-dep"><option value="1">Включено</option><option value="0">Отключено</option></select></div>
+            <div class="field"><label for="set-dep">Внесение подарков из xnight</label><select class="inp" id="set-dep"><option value="1">Включено</option><option value="0">Отключено</option></select></div>
             <div class="field"><label for="set-inst">Вывод на свой аккаунт</label><select class="inp" id="set-inst"><option value="0">Через заявку</option><option value="1">Сразу, без заявки</option></select></div>
           </div>
           <div class="three">
@@ -133,10 +133,10 @@
         <p class="lead">Цену подарка в казино можно поправить. «Заморозить» — подарок нельзя поставить или вывести, пока его не разморозят.</p>
         <div class="ggrid" id="ud-inv"></div>
       </section>
-      <section class="panel" data-panel="users" id="u-xlarp" hidden>
-        <h3>Подарки в профиле xlarp</h3>
+      <section class="panel" data-panel="users" id="u-xnight" hidden>
+        <h3>Подарки в профиле xnight</h3>
         <p class="lead">Оценка каждого подарка и откуда она взялась. Можно назначить подарку свою цену для казино — она применится при внесении.</p>
-        <div class="ggrid" id="ud-xlarp"><p class="empty">Загрузка…</p></div>
+        <div class="ggrid" id="ud-xnight"><p class="empty">Загрузка…</p></div>
       </section>
       <section class="panel" data-panel="users" id="u-hist" hidden>
         <h3>История ставок</h3>
@@ -145,19 +145,19 @@
 
       <!-- SITE SHOP -->
       <section class="panel" data-panel="shop" hidden>
-        <h2>Магазин сайта переехал в xlarp</h2>
+        <h2>Магазин сайта переехал в xnight</h2>
         <p class="lead">Цены, цены улучшения, тираж, продажи, показ и скрытие подарков и импорт из api.changes.tg теперь в админке мессенджера: вкладка «Магазин». Изменения там сразу действуют и в казино.</p>
-        <div><a class="btn-gold" href="/app#admin" id="shop-moved-link">Открыть «Магазин» в админке xlarp</a></div>
+        <div><a class="btn-gold" href="/app#admin" id="shop-moved-link">Открыть «Магазин» в админке xnight</a></div>
       </section>
       <!-- PRIZES -->
       <section class="panel" data-panel="prizes" hidden>
-        <h2>Синхронизация с xlarp.online</h2>
+        <h2>Синхронизация с xnight.online</h2>
         <p class="lead" id="sync-status">Цены, тираж и номера подарков берутся из каталога магазина сайта.</p>
         <button class="btn" id="sync-go" type="button">Синхронизировать сейчас</button>
       </section>
       <section class="panel" data-panel="prizes" hidden>
         <h2 id="pz-title">Новый приз</h2>
-        <p class="lead">Призы — подарки из магазина xlarp. Цена берётся из магазина: обычный подарок стоит как в магазине, улучшенный — цена + цена улучшения. Номера улучшенных подарков идут общим счётчиком с сайтом, тираж тоже общий.</p>
+        <p class="lead">Призы — подарки из магазина xnight. Цена берётся из магазина: обычный подарок стоит как в магазине, улучшенный — цена + цена улучшения. Номера улучшенных подарков идут общим счётчиком с сайтом, тираж тоже общий.</p>
         <form class="form" id="pz-form">
           <div class="two">
             <div class="field"><label for="pz-item">Подарок из магазина</label><select class="inp" id="pz-item" required></select></div>
@@ -198,7 +198,7 @@
       <!-- VALUATION -->
       <section class="panel" data-panel="valuation" hidden>
         <h2>Оценка подарков</h2>
-        <p class="lead">Цена подарка из xlarp в казино = цена в магазине (+ цена улучшения для улучшенных) × редкость × совпадение цвета × чёрный фон. Цвет модели измеряется по её картинке. Оценка закрепляется за подарком при первом внесении — повторное внесение её не меняет.</p>
+        <p class="lead">Цена подарка из xnight в казино = цена в магазине (+ цена улучшения для улучшенных) × редкость × совпадение цвета × чёрный фон. Цвет модели измеряется по её картинке. Оценка закрепляется за подарком при первом внесении — повторное внесение её не меняет.</p>
         <form class="form" id="val-form">
           <div class="three">
             <div class="field"><label for="v-blackMult">Чёрный фон, ×</label><input class="inp num" id="v-blackMult" type="number" step="0.05" min="1"></div>

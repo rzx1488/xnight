@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * XLARP v1.31.2 Username + NFT Gift Market
+ * XNIGHT v1.31.2 Username + NFT Gift Market
  *
  * Sellable:
  * - Alias
@@ -1432,7 +1432,7 @@ router.post(
         : { name: String(transferredNft || handle) }),
       price,
       acquiredAt: new Date().toISOString(),
-      market: 'Larp',
+      market: 'XNight',
     };
 
 

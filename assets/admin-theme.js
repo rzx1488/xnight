@@ -1,5 +1,5 @@
 /**
- * xlarp admin — one look for the whole panel.
+ * xnight admin — one look for the whole panel.
  *
  * Styles live in admin-theme.css; this module adds what CSS cannot:
  *   - an `is-active` class on the current tab (the core only sets colours)
@@ -54,7 +54,7 @@
             brand.dataset.admDecorated = '1';
             brand.classList.add('adm-title');
             brand.removeAttribute('style');
-            brand.innerHTML = '<span class="adm-title-ico">' + SHIELD + '</span><span>Панель управления<small>Larp</small></span>';
+            brand.innerHTML = '<span class="adm-title-ico">' + SHIELD + '</span><span>Панель управления<small>XNight</small></span>';
             const logo = brand.previousElementSibling;
             if (logo && logo.tagName === 'IMG') logo.style.display = 'none';
         }
@@ -78,7 +78,7 @@
     // Users
     // ---------------------------------------------------------------------
     const view = { filter: 'all' };
-    const OWNER = 'aeternal';
+    const OWNER = 'xnight';
 
     function userList() {
         let base = [];
@@ -92,7 +92,7 @@
         return Array.isArray(base) ? base : [];
     }
 
-    const isPremium = (u) => !!(window.LarpPremium && window.LarpPremium.isActive(u));
+    const isPremium = (u) => !!(window.XNightPremium && window.XNightPremium.isActive(u));
     const isOnline = (u) => { try { return typeof window.isUserOnline === 'function' && window.isUserOnline(u); } catch (_) { return false; } };
 
     function ensureUsersChrome() {
@@ -268,7 +268,7 @@
     function hook() {
         const original = window.switchAdminTab;
         if (typeof original !== 'function' || typeof window.renderAdminUsers !== 'function') return false;
-        if (!original.__xlarpTheme) {
+        if (!original.__xnightTheme) {
             const wrapped = function (tab) {
                 decorate();
                 const result = original.apply(this, arguments);
@@ -276,7 +276,7 @@
                 markActive(tab);
                 return result;
             };
-            wrapped.__xlarpTheme = true;
+            wrapped.__xnightTheme = true;
             Object.keys(original).forEach((k) => { wrapped[k] = original[k]; });
             window.switchAdminTab = wrapped;
         }

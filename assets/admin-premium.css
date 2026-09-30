@@ -1,4 +1,4 @@
-/* xlarp admin — «Premium» tab */
+/* xnight admin — «Premium» tab */
 
 .aprem { --aprem-c: #55a4df; container-type: inline-size; display: flex; flex-direction: column; gap: 16px; padding: 4px 0 24px; }
 .aprem * { box-sizing: border-box; }

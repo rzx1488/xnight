@@ -189,10 +189,10 @@ router.post('/update_user', requireAuth, rateLimit.write(), (req, res) => {
     }
   }
 
-  // XLARP v1.30 Multi Usernames.
+  // XNIGHT v1.30 Multi Usernames.
   // The first handle remains the canonical login. Extra handles are aliases.
   /*
-   * XLARP v1.30.6 — aliases are protected from stale clients.
+   * XNIGHT v1.30.6 — aliases are protected from stale clients.
    *
    * /api/update_user is used by many unrelated profile actions.
    * Old browsers used to send the whole cached user object here,
@@ -265,7 +265,7 @@ router.post('/update_user', requireAuth, rateLimit.write(), (req, res) => {
   );
   const has = (key) => Object.prototype.hasOwnProperty.call(incoming, key);
 
-  // Larp Premium cosmetics: without Premium the stored values are left alone
+  // XNight Premium cosmetics: without Premium the stored values are left alone
   // (they come back when Premium is renewed) and the incoming ones ignored.
   const premiumOn = premium.isActive(user);
 
@@ -520,7 +520,7 @@ router.post('/update_user', requireAuth, rateLimit.write(), (req, res) => {
 });
 
 /**
- * XLARP v1.30.9
+ * XNIGHT v1.30.9
  * Hides or reveals one owned gift on the public profile.
  *
  * Ownership comes exclusively from req.user. The client cannot mutate

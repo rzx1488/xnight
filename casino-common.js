@@ -8,7 +8,7 @@
 
   // Same theme as the messenger (its setting lives in localStorage).
   try {
-    if (localStorage.getItem('larp_theme') === 'light') document.documentElement.classList.add('light-theme');
+    if (localStorage.getItem('xnight_theme') === 'light') document.documentElement.classList.add('light-theme');
   } catch (e) { /* storage blocked: stay dark */ }
 
   var fmtInt = new Intl.NumberFormat('ru-RU');
@@ -49,7 +49,7 @@
 
   /**
    * Live link to the messenger's WebSocket. The balance and the gifts are the
-   * same records in xlarp and the casino; when the server announces a change
+   * same records in xnight and the casino; when the server announces a change
    * (a purchase, a market sale, a transfer, an admin grant…) `onChange` runs
    * so the open casino page reloads its state. Reconnects with back-off, and
    * also refreshes when the tab becomes visible again.
@@ -63,7 +63,7 @@
       timer = setTimeout(onChange, 400);
     };
     function token() {
-      try { return localStorage.getItem('larp_session_token') || sessionStorage.getItem('larp_session_token') || ''; } catch (e) { return ''; }
+      try { return localStorage.getItem('xnight_session_token') || sessionStorage.getItem('xnight_session_token') || ''; } catch (e) { return ''; }
     }
     function connect() {
       var t = token();
@@ -108,7 +108,7 @@
   var TYPE_LABEL = { plain: 'Обычный', random: 'Улучшенный', black: 'Black' };
 
   // Pattern rings, as fractions of the box: count, radius, symbol size, opacity.
-  // Mirrors the layout larp-gifts.js paints on the messenger's gift cards.
+  // Mirrors the layout xnight-gifts.js paints on the messenger's gift cards.
   var RINGS = [
     [4, 0.2, 0.1, 0.28, -0.3],
     [6, 0.35, 0.082, 0.2, 0.18],

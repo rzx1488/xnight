@@ -4,26 +4,26 @@
 `uploads/` и `node_modules`, поэтому при распаковке поверх текущей папки
 данные не затрутся.
 
-Пути ниже — как в `deploy/larpspace.service` (`/root/LarpSpace`). Если у тебя
+Пути ниже — как в `deploy/xnight.service` (`/root/XNight`). Если у тебя
 другая папка, поменяй её везде.
 
 ## 1. Бэкап
 
 ```bash
-cd /root/LarpSpace
+cd /root/XNight
 cp database.json /root/database.json.pre-v2.3.$(date +%F-%H%M)
 tar czf /root/code.pre-v2.3.$(date +%F-%H%M).tgz --exclude=node_modules --exclude=uploads --exclude='database.json*' .
 ```
 
 ## 2. Залить код
 
-Загрузи архив на сервер, например в `/root/xlarp-casino-v2.3.zip`, затем:
+Загрузи архив на сервер, например в `/root/xnight-casino-v2.3.zip`, затем:
 
 ```bash
 cd /root
-rm -rf /root/xlarp-v2.3 && mkdir /root/xlarp-v2.3
-unzip -q xlarp-casino-v2.3-*.zip -d /root/xlarp-v2.3
-rsync -a /root/xlarp-v2.3/xlarp-casino/ /root/LarpSpace/
+rm -rf /root/xnight-v2.3 && mkdir /root/xnight-v2.3
+unzip -q xnight-casino-v2.3-*.zip -d /root/xnight-v2.3
+rsync -a /root/xnight-v2.3/xnight-casino/ /root/XNight/
 ```
 
 `rsync` без `--delete`: `.env`, база и `uploads/` остаются на месте.
@@ -31,7 +31,7 @@ rsync -a /root/xlarp-v2.3/xlarp-casino/ /root/LarpSpace/
 ## 3. Зависимости и `.env`
 
 ```bash
-cd /root/LarpSpace
+cd /root/XNight
 npm ci --omit=dev
 grep -E '^(EXPOSE_EMAIL_CODES|CORS_ALLOW_ALL|TRUST_PROXY|BODY_LIMIT)=' .env
 ```
@@ -53,9 +53,9 @@ grep -E '^(EXPOSE_EMAIL_CODES|CORS_ALLOW_ALL|TRUST_PROXY|BODY_LIMIT)=' .env
 ## 4. Перезапуск
 
 ```bash
-systemctl restart larpspace
-systemctl status larpspace --no-pager
-tail -n 50 /var/log/larpspace/server.log
+systemctl restart xnight
+systemctl status xnight --no-pager
+tail -n 50 /var/log/xnight/server.log
 ```
 
 В логе при первом старте может быть строка
@@ -65,28 +65,28 @@ tail -n 50 /var/log/larpspace/server.log
 ## 5. Проверка
 
 ```bash
-curl -s -o /dev/null -w '%{http_code} %{size_download}\n' -H 'Accept-Encoding: br' https://xlarp.online/app
-curl -s -o /dev/null -w '%{http_code}\n' https://xlarp.online/api/premium
-curl -s -o /dev/null -w '%{http_code}\n' https://xlarp.online/database.json
+curl -s -o /dev/null -w '%{http_code} %{size_download}\n' -H 'Accept-Encoding: br' https://xnight.online/app
+curl -s -o /dev/null -w '%{http_code}\n' https://xnight.online/api/premium
+curl -s -o /dev/null -w '%{http_code}\n' https://xnight.online/database.json
 ```
 
 Ожидается: `200` и примерно `186000` байт; `200`; `404`.
 
 В браузере проверь:
 - вход;
-- левое меню: «Larp Premium», «Soundlarp», «Казино»;
+- левое меню: «XNight Premium», «Soundlarp», «Казино»;
 - «Паблики → Все»;
 - `/casino`;
 - у админа — «Админка казино» и вкладки «Магазин», «Premium», «Номера +888» в
-  админке xlarp.
+  админке xnight.
 
 ## Откат
 
 ```bash
-systemctl stop larpspace
-cd /root/LarpSpace && tar xzf /root/code.pre-v2.3.*.tgz
-cp /root/database.json.pre-v2.3.* /root/LarpSpace/database.json
-npm ci --omit=dev && systemctl start larpspace
+systemctl stop xnight
+cd /root/XNight && tar xzf /root/code.pre-v2.3.*.tgz
+cp /root/database.json.pre-v2.3.* /root/XNight/database.json
+npm ci --omit=dev && systemctl start xnight
 ```
 
 Базу откатывай, только если после обновления что-то сломалось в данных: всё,

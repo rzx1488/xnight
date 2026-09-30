@@ -1,5 +1,5 @@
 /**
- * LarpSpace UI kit.
+ * XNight UI kit.
  *
  * Adds the pieces the monolithic app.html did not have:
  *   - an SVG icon set replacing the emoji glyphs (which rendered differently on
@@ -52,7 +52,7 @@
       var style = 'width:' + px + 'px;height:' + px + 'px;'
         + 'display:inline-block;vertical-align:middle;flex-shrink:0;'
         + (color ? 'color:' + color + ';' : '');
-      return '<svg class="larp-icon larp-icon-' + name + '" viewBox="0 0 24 24" '
+      return '<svg class="xnight-icon xnight-icon-' + name + '" viewBox="0 0 24 24" '
         + 'aria-hidden="true" focusable="false" style="' + style + '">' + inner + '</svg>';
     },
 
@@ -60,15 +60,15 @@
     names: function () { return Object.keys(PATHS); },
 
     /**
-     * Replaces `<i data-larp-icon="gift" data-size="18">` placeholders with real
+     * Replaces `<i data-xnight-icon="gift" data-size="18">` placeholders with real
      * SVG. Lets the static markup in app.html stay readable.
      */
     hydrate: function (root) {
       var scope = root || document;
-      var nodes = scope.querySelectorAll('[data-larp-icon]');
+      var nodes = scope.querySelectorAll('[data-xnight-icon]');
       for (var i = 0; i < nodes.length; i += 1) {
         var el = nodes[i];
-        var name = el.getAttribute('data-larp-icon');
+        var name = el.getAttribute('data-xnight-icon');
         if (!Icon.has(name)) continue;
         var size = Number(el.getAttribute('data-size')) || 20;
         var color = el.getAttribute('data-color') || '';
@@ -80,7 +80,7 @@
     },
   };
 
-  window.LarpIcon = Icon;
+  window.XNightIcon = Icon;
 
   // =========================================================================
   // Confetti
@@ -101,7 +101,7 @@
   function ensureConfettiCanvas() {
     if (confettiCanvas) return;
     confettiCanvas = document.createElement('canvas');
-    confettiCanvas.className = 'larp-confetti-canvas';
+    confettiCanvas.className = 'xnight-confetti-canvas';
     document.body.appendChild(confettiCanvas);
     confettiCtx = confettiCanvas.getContext('2d');
     resizeConfettiCanvas();
@@ -206,7 +206,7 @@
     spawnConfetti(x, y, count);
   }
 
-  window.LarpConfetti = { celebrate: celebrate, burst: spawnConfetti };
+  window.XNightConfetti = { celebrate: celebrate, burst: spawnConfetti };
 
   // =========================================================================
   // Purchase confirmation
@@ -217,34 +217,34 @@
   var purchaseState = null;
 
   function buildPurchaseModal() {
-    if (document.getElementById('larpPurchaseModal')) return;
+    if (document.getElementById('xnightPurchaseModal')) return;
 
     var el = document.createElement('div');
-    el.id = 'larpPurchaseModal';
-    el.className = 'larp-modal-overlay';
+    el.id = 'xnightPurchaseModal';
+    el.className = 'xnight-modal-overlay';
     el.innerHTML = ''
-      + '<div class="larp-modal-card" role="dialog" aria-modal="true">'
-      + '  <button class="larp-modal-close" type="button" aria-label="Закрыть"'
-      + '          onclick="LarpPurchase.close()">' + Icon.svg('close', 18) + '</button>'
-      + '  <div class="larp-purchase-art">'
-      + '    <div class="larp-purchase-glow"></div>'
-      + '    <img id="larpPurchaseImg" alt="">'
+      + '<div class="xnight-modal-card" role="dialog" aria-modal="true">'
+      + '  <button class="xnight-modal-close" type="button" aria-label="Закрыть"'
+      + '          onclick="XNightPurchase.close()">' + Icon.svg('close', 18) + '</button>'
+      + '  <div class="xnight-purchase-art">'
+      + '    <div class="xnight-purchase-glow"></div>'
+      + '    <img id="xnightPurchaseImg" alt="">'
       // A host, not a `lottie-player`: the player is created and mounted only
       // once the custom element is defined, so a cold page load cannot leave a
       // half-initialised player showing the library's warning glyph.
-      + '    <div class="larp-purchase-anim" id="larpPurchaseLottie"></div>'
+      + '    <div class="xnight-purchase-anim" id="xnightPurchaseLottie"></div>'
       + '  </div>'
-      + '  <div class="larp-purchase-title" id="larpPurchaseTitle">Подтверждение</div>'
-      + '  <div class="larp-purchase-sub" id="larpPurchaseSub"></div>'
-      + '  <div class="larp-purchase-rows" id="larpPurchaseRows"></div>'
-      + '  <div class="larp-purchase-comment-wrap" id="larpPurchaseCommentWrap">'
-      + '    <textarea id="larpPurchaseComment" maxlength="200"'
+      + '  <div class="xnight-purchase-title" id="xnightPurchaseTitle">Подтверждение</div>'
+      + '  <div class="xnight-purchase-sub" id="xnightPurchaseSub"></div>'
+      + '  <div class="xnight-purchase-rows" id="xnightPurchaseRows"></div>'
+      + '  <div class="xnight-purchase-comment-wrap" id="xnightPurchaseCommentWrap">'
+      + '    <textarea id="xnightPurchaseComment" maxlength="200"'
       + '              placeholder="Комментарий к подарку (необязательно)"></textarea>'
       + '  </div>'
-      + '  <div class="larp-purchase-error" id="larpPurchaseError"></div>'
-      + '  <div class="larp-purchase-actions">'
-      + '    <button type="button" class="larp-btn-ghost" onclick="LarpPurchase.close()">Отмена</button>'
-      + '    <button type="button" class="larp-btn-primary" id="larpPurchaseConfirm">Подтвердить</button>'
+      + '  <div class="xnight-purchase-error" id="xnightPurchaseError"></div>'
+      + '  <div class="xnight-purchase-actions">'
+      + '    <button type="button" class="xnight-btn-ghost" onclick="XNightPurchase.close()">Отмена</button>'
+      + '    <button type="button" class="xnight-btn-primary" id="xnightPurchaseConfirm">Подтвердить</button>'
       + '  </div>'
       + '</div>';
     document.body.appendChild(el);
@@ -255,7 +255,7 @@
   }
 
   function row(label, value, accent) {
-    return '<div class="larp-purchase-row">'
+    return '<div class="xnight-purchase-row">'
       + '<span>' + label + '</span>'
       + '<strong' + (accent ? ' class="accent"' : '') + '>' + value + '</strong>'
       + '</div>';
@@ -270,7 +270,7 @@
    * which fails twice over: `load()` does not exist yet, and even once it does,
    * passing a URL where the player expects animation data leaves it in its Error
    * state — drawn as the library's warning glyph. So the animation is fetched and
-   * mounted through LarpSticker, which waits for the element to become a real
+   * mounted through XNightSticker, which waits for the element to become a real
    * player and falls back to the still if it never does.
    */
   function showPurchaseArt(img, lottie, item) {
@@ -282,7 +282,7 @@
       img.src = item.img || '';
     };
 
-    if (!(item.tgs || item.jsonUrl) || !window.LarpSticker) {
+    if (!(item.tgs || item.jsonUrl) || !window.XNightSticker) {
       showStill();
       return;
     }
@@ -290,9 +290,9 @@
     img.style.display = 'none';
     lottie.style.display = 'block';
 
-    window.LarpSticker.prefetch(item.jsonUrl, item.tgs).then(function (data) {
+    window.XNightSticker.prefetch(item.jsonUrl, item.tgs).then(function (data) {
       if (!data) return showStill();
-      return window.LarpSticker.mount(lottie, data, 112, false, {}).then(function (player) {
+      return window.XNightSticker.mount(lottie, data, 112, false, {}).then(function (player) {
         if (!player) showStill();
       });
     }).catch(showStill);
@@ -325,8 +325,8 @@
 
     purchaseState = { opts: opts, price: price, busy: false };
 
-    var img = document.getElementById('larpPurchaseImg');
-    var lottie = document.getElementById('larpPurchaseLottie');
+    var img = document.getElementById('xnightPurchaseImg');
+    var lottie = document.getElementById('xnightPurchaseLottie');
     showPurchaseArt(img, lottie, item);
 
     function tr(key, def) {
@@ -341,10 +341,10 @@
       itemName = tr('defaultGiftName', 'Коллекционный подарок');
     }
 
-    document.getElementById('larpPurchaseTitle').textContent = opts.title
+    document.getElementById('xnightPurchaseTitle').textContent = opts.title
       || (isSelf ? tr('buyGiftTitle', 'Купить подарок') : tr('sendGiftTitle', 'Отправить подарок'));
 
-    document.getElementById('larpPurchaseSub').textContent = itemName;
+    document.getElementById('xnightPurchaseSub').textContent = itemName;
 
     var rows = '';
     if (!isSelf) {
@@ -356,34 +356,34 @@
       rows += row(tr('supplyLabel', 'Тираж'), (item.soldCount || 0) + ' / ' + item.maxSupply);
     }
     if (enough) rows += row(tr('remainingLabel', 'Останется'), (balance - price) + ' larps');
-    document.getElementById('larpPurchaseRows').innerHTML = rows;
+    document.getElementById('xnightPurchaseRows').innerHTML = rows;
 
-    var commentInput = document.getElementById('larpPurchaseComment');
+    var commentInput = document.getElementById('xnightPurchaseComment');
     if (commentInput) commentInput.placeholder = tr('giftCommentPlaceholder', 'Сообщение или пожелание (необязательно)');
 
-    document.getElementById('larpPurchaseCommentWrap').style.display =
+    document.getElementById('xnightPurchaseCommentWrap').style.display =
       opts.allowComment ? 'block' : 'none';
-    document.getElementById('larpPurchaseComment').value = '';
+    document.getElementById('xnightPurchaseComment').value = '';
 
-    var err = document.getElementById('larpPurchaseError');
+    var err = document.getElementById('xnightPurchaseError');
     err.textContent = enough ? '' : tr('notEnoughBalanceErr', 'Недостаточно larps для этой покупки');
     err.style.display = enough ? 'none' : 'block';
 
-    var actions = document.querySelector('#larpPurchaseModal .larp-modal-actions');
+    var actions = document.querySelector('#xnightPurchaseModal .xnight-modal-actions');
     if (actions) {
       actions.style.display = 'flex';
       actions.style.justifyContent = 'flex-end';
       actions.style.alignItems = 'center';
       actions.style.width = '100%';
     }
-    var ghost = document.querySelector('#larpPurchaseModal .larp-btn-ghost');
+    var ghost = document.querySelector('#xnightPurchaseModal .xnight-btn-ghost');
     if (ghost) {
       ghost.textContent = tr('cancelBtn', 'Отмена');
       ghost.style.margin = '0';
       ghost.style.minWidth = 'auto';
     }
 
-    var confirm = document.getElementById('larpPurchaseConfirm');
+    var confirm = document.getElementById('xnightPurchaseConfirm');
     confirm.disabled = !enough;
     confirm.style.display = 'inline-block';
     confirm.textContent = enough
@@ -395,7 +395,7 @@
       : tr('notEnoughBtn', 'Недостаточно средств');
     confirm.onclick = runPurchase;
 
-    document.getElementById('larpPurchaseModal').classList.add('visible');
+    document.getElementById('xnightPurchaseModal').classList.add('visible');
   }
 
   async function runPurchase() {
@@ -408,9 +408,9 @@
       return def;
     }
 
-    var confirm = document.getElementById('larpPurchaseConfirm');
-    var err = document.getElementById('larpPurchaseError');
-    var comment = (document.getElementById('larpPurchaseComment').value || '').trim();
+    var confirm = document.getElementById('xnightPurchaseConfirm');
+    var err = document.getElementById('xnightPurchaseError');
+    var comment = (document.getElementById('xnightPurchaseComment').value || '').trim();
 
     purchaseState.busy = true;
     confirm.disabled = true;
@@ -427,21 +427,21 @@
     purchaseState.busy = false;
 
     if (result && result.ok) {
-      var card = document.querySelector('#larpPurchaseModal .larp-modal-card');
+      var card = document.querySelector('#xnightPurchaseModal .xnight-modal-card');
       card.classList.add('purchase-done');
       celebrate(card, 160);
 
-      var art = document.querySelector('#larpPurchaseModal .larp-purchase-art');
+      var art = document.querySelector('#xnightPurchaseModal .xnight-purchase-art');
       if (art) art.classList.add('art-pop');
 
-      document.getElementById('larpPurchaseTitle').textContent = tr('doneTitle', 'Готово!');
-      document.getElementById('larpPurchaseRows').innerHTML =
-        '<div class="larp-purchase-success">' + Icon.svg('check', 22) + '<span>'
+      document.getElementById('xnightPurchaseTitle').textContent = tr('doneTitle', 'Готово!');
+      document.getElementById('xnightPurchaseRows').innerHTML =
+        '<div class="xnight-purchase-success">' + Icon.svg('check', 22) + '<span>'
         + (result.message || tr('giftSentMsg', 'Подарок отправлен')) + '</span></div>';
-      document.getElementById('larpPurchaseCommentWrap').style.display = 'none';
+      document.getElementById('xnightPurchaseCommentWrap').style.display = 'none';
       confirm.style.display = 'none';
 
-      var actions = document.querySelector('#larpPurchaseModal .larp-modal-actions');
+      var actions = document.querySelector('#xnightPurchaseModal .xnight-modal-actions');
       if (actions) {
         actions.style.display = 'flex';
         actions.style.justifyContent = 'center';
@@ -450,7 +450,7 @@
         actions.style.marginTop = '16px';
       }
 
-      var ghost = document.querySelector('#larpPurchaseModal .larp-btn-ghost');
+      var ghost = document.querySelector('#xnightPurchaseModal .xnight-btn-ghost');
       if (ghost) {
         ghost.textContent = tr('closeBtn', 'Закрыть');
         ghost.style.margin = '0 auto';
@@ -470,18 +470,18 @@
   }
 
   function closePurchase() {
-    var el = document.getElementById('larpPurchaseModal');
+    var el = document.getElementById('xnightPurchaseModal');
     if (!el) return;
     el.classList.remove('visible');
 
-    var card = el.querySelector('.larp-modal-card');
+    var card = el.querySelector('.xnight-modal-card');
     if (card) card.classList.remove('purchase-done');
-    var art = el.querySelector('.larp-purchase-art');
+    var art = el.querySelector('.xnight-purchase-art');
     if (art) art.classList.remove('art-pop');
 
-    var confirm = document.getElementById('larpPurchaseConfirm');
+    var confirm = document.getElementById('xnightPurchaseConfirm');
     if (confirm) confirm.style.display = '';
-    var ghost = el.querySelector('.larp-btn-ghost');
+    var ghost = el.querySelector('.xnight-btn-ghost');
     if (ghost) {
       ghost.textContent = (typeof window.getTranslation === 'function') ? window.getTranslation('cancelBtn', 'Отмена') : 'Отмена';
       ghost.style.margin = '0';
@@ -491,7 +491,7 @@
     purchaseState = null;
   }
 
-  window.LarpPurchase = { open: openPurchase, close: closePurchase };
+  window.XNightPurchase = { open: openPurchase, close: closePurchase };
 
   // =========================================================================
   // Gift transfer
@@ -504,31 +504,31 @@
   var transferState = null;
 
   function buildTransferModal() {
-    if (document.getElementById('larpTransferModal')) return;
+    if (document.getElementById('xnightTransferModal')) return;
 
     var el = document.createElement('div');
-    el.id = 'larpTransferModal';
-    el.className = 'larp-modal-overlay';
+    el.id = 'xnightTransferModal';
+    el.className = 'xnight-modal-overlay';
     el.innerHTML = ''
-      + '<div class="larp-modal-card larp-transfer-card" role="dialog" aria-modal="true">'
-      + '  <button class="larp-modal-close" type="button" aria-label="Закрыть"'
-      + '          onclick="LarpTransfer.close()">' + Icon.svg('close', 18) + '</button>'
-      + '  <div class="larp-transfer-graph">'
+      + '<div class="xnight-modal-card xnight-transfer-card" role="dialog" aria-modal="true">'
+      + '  <button class="xnight-modal-close" type="button" aria-label="Закрыть"'
+      + '          onclick="XNightTransfer.close()">' + Icon.svg('close', 18) + '</button>'
+      + '  <div class="xnight-transfer-graph">'
       // The gift keeps its own rounded box so the painted backdrop is clipped
       // to it, exactly as webk's .giftWrap does.
-      + '    <div class="larp-transfer-gift" id="larpTransferGift">'
-      + '      <div class="larp-transfer-gift-backdrop" id="larpTransferGiftBackdrop"></div>'
-      + '      <div class="larp-transfer-gift-art" id="larpTransferGiftArt"></div>'
+      + '    <div class="xnight-transfer-gift" id="xnightTransferGift">'
+      + '      <div class="xnight-transfer-gift-backdrop" id="xnightTransferGiftBackdrop"></div>'
+      + '      <div class="xnight-transfer-gift-art" id="xnightTransferGiftArt"></div>'
       + '    </div>'
-      + '    <div class="larp-transfer-arrow">' + Icon.svg('next', 24) + '</div>'
-      + '    <div class="larp-transfer-peer" id="larpTransferPeer"></div>'
+      + '    <div class="xnight-transfer-arrow">' + Icon.svg('next', 24) + '</div>'
+      + '    <div class="xnight-transfer-peer" id="xnightTransferPeer"></div>'
       + '  </div>'
-      + '  <div class="larp-transfer-text" id="larpTransferText"></div>'
-      + '  <div class="larp-transfer-table" id="larpTransferTable"></div>'
-      + '  <div class="larp-purchase-error" id="larpTransferError"></div>'
-      + '  <div class="larp-purchase-actions">'
-      + '    <button type="button" class="larp-btn-ghost" onclick="LarpTransfer.close()">Отмена</button>'
-      + '    <button type="button" class="larp-btn-primary" id="larpTransferConfirm">Передать</button>'
+      + '  <div class="xnight-transfer-text" id="xnightTransferText"></div>'
+      + '  <div class="xnight-transfer-table" id="xnightTransferTable"></div>'
+      + '  <div class="xnight-purchase-error" id="xnightTransferError"></div>'
+      + '  <div class="xnight-purchase-actions">'
+      + '    <button type="button" class="xnight-btn-ghost" onclick="XNightTransfer.close()">Отмена</button>'
+      + '    <button type="button" class="xnight-btn-primary" id="xnightTransferConfirm">Передать</button>'
       + '  </div>'
       + '</div>';
     document.body.appendChild(el);
@@ -542,11 +542,11 @@
   function transferAttrRow(label, attr) {
     if (!attr) return '';
     var pct = attr.rarityPercent != null ? attr.rarityPercent + '%' : '';
-    return '<div class="larp-gift-info-row larp-tier-' + escapeText(attr.tier || 'common') + '">'
-      + '<div class="larp-gift-info-row-label">' + escapeText(label) + '</div>'
-      + '<div class="larp-gift-info-row-value">'
+    return '<div class="xnight-gift-info-row xnight-tier-' + escapeText(attr.tier || 'common') + '">'
+      + '<div class="xnight-gift-info-row-label">' + escapeText(label) + '</div>'
+      + '<div class="xnight-gift-info-row-value">'
       + '<span>' + escapeText(attr.name || '—') + '</span>'
-      + (pct ? '<span class="larp-gift-info-rarity">' + escapeText(pct) + '</span>' : '')
+      + (pct ? '<span class="xnight-gift-info-rarity">' + escapeText(pct) + '</span>' : '')
       + '</div></div>';
   }
 
@@ -571,22 +571,22 @@
 
     transferState = { opts: opts, fee: fee, busy: false };
 
-    var backdropEl = document.getElementById('larpTransferGiftBackdrop');
+    var backdropEl = document.getElementById('xnightTransferGiftBackdrop');
     if (backdropEl) {
       backdropEl.innerHTML = '';
-      if (gift.backdrop && window.LarpGiftArt) {
+      if (gift.backdrop && window.XNightGiftArt) {
         // `small` picks the thumbnail pattern layout, which is what fits a 60px
         // box; the card layout would tile far too coarsely.
-        backdropEl.innerHTML = window.LarpGiftArt.backdropHtml(gift, true);
-        window.LarpGiftArt.hydrateBackdrops(backdropEl);
+        backdropEl.innerHTML = window.XNightGiftArt.backdropHtml(gift, true);
+        window.XNightGiftArt.hydrateBackdrops(backdropEl);
       }
     }
 
-    var artEl = document.getElementById('larpTransferGiftArt');
+    var artEl = document.getElementById('xnightTransferGiftArt');
     if (artEl) {
       artEl.innerHTML = '';
-      if (window.LarpSticker && (gift.jsonUrl || gift.tgs)) {
-        window.LarpSticker.load(artEl, gift.jsonUrl || '', gift.tgs || '', gift.img || '', 48, {
+      if (window.XNightSticker && (gift.jsonUrl || gift.tgs)) {
+        window.XNightSticker.load(artEl, gift.jsonUrl || '', gift.tgs || '', gift.img || '', 48, {
           hoverPlay: false,
         });
       } else if (gift.img) {
@@ -594,7 +594,7 @@
       }
     }
 
-    var peerEl = document.getElementById('larpTransferPeer');
+    var peerEl = document.getElementById('xnightTransferPeer');
     if (peerEl) {
       // The avatar markup is built by the caller: it owns the user records and
       // the avatar conventions, which this file has no business knowing.
@@ -605,14 +605,14 @@
     if (gift.number) name += ' #' + gift.number;
     var peerName = recipient.name || ('@' + (recipient.login || ''));
 
-    var textEl = document.getElementById('larpTransferText');
+    var textEl = document.getElementById('xnightTransferText');
     if (textEl) {
       textEl.innerHTML = 'Передать <strong>' + escapeText(name) + '</strong> пользователю '
         + '<strong>' + escapeText(peerName) + '</strong>'
         + (fee > 0 ? ' за <strong>' + fee + ' larps</strong>?' : '?');
     }
 
-    var tableEl = document.getElementById('larpTransferTable');
+    var tableEl = document.getElementById('xnightTransferTable');
     if (tableEl) {
       tableEl.innerHTML = ''
         + transferAttrRow('Модель', gift.model)
@@ -620,28 +620,28 @@
         + transferAttrRow('Узор', gift.pattern);
     }
 
-    var err = document.getElementById('larpTransferError');
+    var err = document.getElementById('xnightTransferError');
     if (err) {
       err.textContent = enough ? '' : 'Недостаточно larps: нужно ' + fee + ', у вас ' + balance;
       err.style.display = enough ? 'none' : 'block';
     }
 
-    var confirm = document.getElementById('larpTransferConfirm');
+    var confirm = document.getElementById('xnightTransferConfirm');
     confirm.disabled = !enough;
     confirm.textContent = enough
       ? (fee > 0 ? 'Передать · ' + fee + ' larps' : 'Передать')
       : 'Недостаточно средств';
     confirm.onclick = runTransfer;
 
-    document.getElementById('larpTransferModal').classList.add('visible');
+    document.getElementById('xnightTransferModal').classList.add('visible');
   }
 
   async function runTransfer() {
     var state = transferState;
     if (!state || state.busy) return;
 
-    var confirm = document.getElementById('larpTransferConfirm');
-    var err = document.getElementById('larpTransferError');
+    var confirm = document.getElementById('xnightTransferConfirm');
+    var err = document.getElementById('xnightTransferError');
 
     state.busy = true;
     confirm.disabled = true;
@@ -674,21 +674,21 @@
   }
 
   function closeTransfer() {
-    var el = document.getElementById('larpTransferModal');
+    var el = document.getElementById('xnightTransferModal');
     if (!el) return;
     el.classList.remove('visible');
 
     // Stop the animation rather than leaving it rendering behind a closed
     // dialog.
-    var artEl = document.getElementById('larpTransferGiftArt');
+    var artEl = document.getElementById('xnightTransferGiftArt');
     if (artEl) artEl.innerHTML = '';
-    var backdropEl = document.getElementById('larpTransferGiftBackdrop');
+    var backdropEl = document.getElementById('xnightTransferGiftBackdrop');
     if (backdropEl) backdropEl.innerHTML = '';
 
     transferState = null;
   }
 
-  window.LarpTransfer = { open: openTransfer, close: closeTransfer };
+  window.XNightTransfer = { open: openTransfer, close: closeTransfer };
 
 
   // =========================================================================
@@ -700,35 +700,35 @@
   var upgradeState = null;
 
   function buildUpgradeModal() {
-    if (document.getElementById('larpUpgradeModal')) return;
+    if (document.getElementById('xnightUpgradeModal')) return;
 
     var el = document.createElement('div');
-    el.id = 'larpUpgradeModal';
-    el.className = 'larp-modal-overlay';
+    el.id = 'xnightUpgradeModal';
+    el.className = 'xnight-modal-overlay';
     el.innerHTML = ''
-      + '<div class="larp-modal-card larp-upgrade-card" role="dialog" aria-modal="true">'
-      + '  <button class="larp-modal-close" type="button" aria-label="Закрыть"'
-      + '          onclick="LarpUpgrade.close()">' + Icon.svg('close', 18) + '</button>'
-      + '  <div class="larp-upgrade-stage">'
-      + '    <div class="larp-upgrade-backdrop" id="larpUpgradeBackdrop">'
-      + '      <div class="larp-backdrop-halo"></div>'
+      + '<div class="xnight-modal-card xnight-upgrade-card" role="dialog" aria-modal="true">'
+      + '  <button class="xnight-modal-close" type="button" aria-label="Закрыть"'
+      + '          onclick="XNightUpgrade.close()">' + Icon.svg('close', 18) + '</button>'
+      + '  <div class="xnight-upgrade-stage">'
+      + '    <div class="xnight-upgrade-backdrop" id="xnightUpgradeBackdrop">'
+      + '      <div class="xnight-backdrop-halo"></div>'
       + '    </div>'
-      + '    <div class="larp-upgrade-preview" id="larpUpgradePreview"></div>'
-      + '    <div class="larp-upgrade-backdrop-strip" id="larpUpgradeBgStrip"></div>'
-      + '    <div class="larp-upgrade-models-3d-wrap">'
-      + '       <div class="larp-upgrade-models-3d-track" id="larpUpgradeModelsTrack"></div>'
+      + '    <div class="xnight-upgrade-preview" id="xnightUpgradePreview"></div>'
+      + '    <div class="xnight-upgrade-backdrop-strip" id="xnightUpgradeBgStrip"></div>'
+      + '    <div class="xnight-upgrade-models-3d-wrap">'
+      + '       <div class="xnight-upgrade-models-3d-track" id="xnightUpgradeModelsTrack"></div>'
       + '    </div>'
-      + '    <div class="larp-upgrade-result" id="larpUpgradeResult"></div>'
+      + '    <div class="xnight-upgrade-result" id="xnightUpgradeResult"></div>'
       + '  </div>'
-      + '  <div class="larp-upgrade-title" id="larpUpgradeTitle">Улучшение подарка</div>'
-      + '  <div class="larp-upgrade-sub" id="larpUpgradeSub">'
+      + '  <div class="xnight-upgrade-title" id="xnightUpgradeTitle">Улучшение подарка</div>'
+      + '  <div class="xnight-upgrade-sub" id="xnightUpgradeSub">'
       + '    Подарок станет уникальным: получит модель, фон и узор.'
       + '  </div>'
-      + '  <div class="larp-upgrade-attrs" id="larpUpgradeAttrs"></div>'
-      + '  <div class="larp-purchase-error" id="larpUpgradeError"></div>'
-      + '  <div class="larp-purchase-actions">'
-      + '    <button type="button" class="larp-btn-ghost" onclick="LarpUpgrade.close()">Отмена</button>'
-      + '    <button type="button" class="larp-btn-primary" id="larpUpgradeConfirm">Улучшить</button>'
+      + '  <div class="xnight-upgrade-attrs" id="xnightUpgradeAttrs"></div>'
+      + '  <div class="xnight-purchase-error" id="xnightUpgradeError"></div>'
+      + '  <div class="xnight-purchase-actions">'
+      + '    <button type="button" class="xnight-btn-ghost" onclick="XNightUpgrade.close()">Отмена</button>'
+      + '    <button type="button" class="xnight-btn-primary" id="xnightUpgradeConfirm">Улучшить</button>'
       + '  </div>'
       + '</div>';
     document.body.appendChild(el);
@@ -768,7 +768,7 @@
     upgradeState = { opts: opts, busy: false, spinning: false };
 
     
-    var result = document.getElementById('larpUpgradeResult');
+    var result = document.getElementById('xnightUpgradeResult');
     result.innerHTML = '';
     result.classList.remove('revealed');
 
@@ -780,7 +780,7 @@
     // Backdrop: one layer behind everything whose colour is swapped during the
     // roll. Telegram does not scroll backdrops, it flips between them, so this
     // cross-fades rather than translating a strip of slots.
-    var backdrop = document.getElementById('larpUpgradeBackdrop');
+    var backdrop = document.getElementById('xnightUpgradeBackdrop');
 
     var shuffle = function (list) {
       return (list && list.length) ? list.slice().sort(function () { return 0.5 - Math.random(); }) : [];
@@ -791,33 +791,33 @@
 
     backdrop.classList.remove('settled');
     // Drop any pattern left from a previous roll before priming the new one.
-    var stale = backdrop.querySelectorAll('.larp-backdrop-pattern');
+    var stale = backdrop.querySelectorAll('.xnight-backdrop-pattern');
     for (var s = 0; s < stale.length; s += 1) stale[s].remove();
-    backdrop.__larpPatternKey = null;
+    backdrop.__xnightPatternKey = null;
 
 
 
-    document.getElementById('larpUpgradeTitle').textContent = 'Улучшение подарка';
-    document.getElementById('larpUpgradeSub').textContent =
+    document.getElementById('xnightUpgradeTitle').textContent = 'Улучшение подарка';
+    document.getElementById('xnightUpgradeSub').textContent =
       'Подарок станет уникальным: получит модель, фон и узор.';
 
-    var attrs = document.getElementById('larpUpgradeAttrs');
+    var attrs = document.getElementById('xnightUpgradeAttrs');
     attrs.innerHTML = ''
       + row('Стоимость', (opts.price || 0) + ' larps', true)
       + row('Ваш баланс', (opts.balance || 0) + ' larps');
 
-    var err = document.getElementById('larpUpgradeError');
+    var err = document.getElementById('xnightUpgradeError');
     err.style.display = 'none';
     err.textContent = '';
 
-    var confirm = document.getElementById('larpUpgradeConfirm');
+    var confirm = document.getElementById('xnightUpgradeConfirm');
     var enough = Number(opts.balance || 0) >= Number(opts.price || 0);
     confirm.disabled = !enough;
     confirm.style.display = '';
     confirm.textContent = enough ? 'Улучшить за ' + (opts.price || 0) : 'Недостаточно средств';
     confirm.onclick = runUpgrade;
 
-    document.getElementById('larpUpgradeModal').classList.add('visible');
+    document.getElementById('xnightUpgradeModal').classList.add('visible');
 
     startPreviewCycle();
   }
@@ -848,7 +848,7 @@
   }
 
   function startPreviewCycle() {
-    var stage = document.querySelector('#larpUpgradeModal .larp-upgrade-stage');
+    var stage = document.querySelector('#xnightUpgradeModal .xnight-upgrade-stage');
     if (stage) stage.classList.add('previewing-stage');
 
     upgradeState.previewToken = (upgradeState.previewToken || 0) + 1;
@@ -866,10 +866,10 @@
       upgradeState.previewTimer = null;
     }
 
-    var stage = document.querySelector('#larpUpgradeModal .larp-upgrade-stage');
+    var stage = document.querySelector('#xnightUpgradeModal .xnight-upgrade-stage');
     if (stage) stage.classList.remove('previewing-stage');
 
-    var host = document.getElementById('larpUpgradePreview');
+    var host = document.getElementById('xnightUpgradePreview');
     if (host) host.innerHTML = '';
   }
 
@@ -877,8 +877,8 @@
   function advancePreview() {
     if (!upgradeState) return;
 
-    var host = document.getElementById('larpUpgradePreview');
-    var backdrop = document.getElementById('larpUpgradeBackdrop');
+    var host = document.getElementById('xnightUpgradePreview');
+    var backdrop = document.getElementById('xnightUpgradeBackdrop');
     if (!host || !backdrop) return;
 
     var state = upgradeState.preview;
@@ -901,10 +901,10 @@
     var tgs = (model && model.tgs) || '';
     var img = (model && model.img) || (upgradeState.opts.item || {}).img || '';
 
-    if (window.LarpSticker && (json || tgs)) {
+    if (window.XNightSticker && (json || tgs)) {
       // loop:false + onComplete is the cycle's clock: the next model appears
       // when this one has played through, exactly as webk does it.
-      window.LarpSticker.load(host, json, tgs, img, 132, {
+      window.XNightSticker.load(host, json, tgs, img, 132, {
         hoverPlay: false,
         loop: false,
         onComplete: next,
@@ -944,8 +944,8 @@
     var center = bg.centerColor || bg.center || '#1d4ed8';
     var edge = bg.edgeColor || bg.edge || '#0b1e4d';
 
-    el.style.setProperty('--larp-backdrop-center-color', center);
-    el.style.setProperty('--larp-backdrop-edge-color', edge);
+    el.style.setProperty('--xnight-backdrop-center-color', center);
+    el.style.setProperty('--xnight-backdrop-edge-color', edge);
 
     if (pattern) swapPattern(el, bg, pattern);
   }
@@ -958,22 +958,22 @@
    * avoids the flicker of repainting a single canvas in place.
    */
   function swapPattern(el, bg, pattern) {
-    var art = window.LarpGiftArt;
-    // Feature-detected, not just presence-checked: a cached older larp-gifts.js
-    // still defines LarpGiftArt but without paintPattern, and losing the pattern
+    var art = window.XNightGiftArt;
+    // Feature-detected, not just presence-checked: a cached older xnight-gifts.js
+    // still defines XNightGiftArt but without paintPattern, and losing the pattern
     // is far better than throwing out of the middle of the roll.
     if (!art || typeof art.paintPattern !== 'function') return;
 
     // Skip when the pattern has not actually changed: a repaint would restart
     // the transition for no visible reason.
     var key = (pattern && (pattern.id || pattern.name)) || '';
-    if (el.__larpPatternKey === key) return;
-    el.__larpPatternKey = key;
+    if (el.__xnightPatternKey === key) return;
+    el.__xnightPatternKey = key;
 
-    var previous = el.querySelector('.larp-backdrop-pattern:not(.is-leaving)');
+    var previous = el.querySelector('.xnight-backdrop-pattern:not(.is-leaving)');
 
     var canvas = document.createElement('canvas');
-    canvas.className = 'larp-backdrop-pattern is-entering';
+    canvas.className = 'xnight-backdrop-pattern is-entering';
     el.appendChild(canvas);
 
     // The canvas spans the stage, so it is sized from the layer it lives in.
@@ -1005,8 +1005,8 @@
   async function runUpgrade() {
     if (!upgradeState || upgradeState.busy) return;
 
-    var confirm = document.getElementById('larpUpgradeConfirm');
-    var err = document.getElementById('larpUpgradeError');
+    var confirm = document.getElementById('xnightUpgradeConfirm');
+    var err = document.getElementById('xnightUpgradeError');
 
     // Captured up front: closeUpgrade() drops upgradeState, and the dialog can
     // be closed while the request is in flight as well as by the success path
@@ -1048,7 +1048,7 @@
   }
 
   function closeUpgrade() {
-    var el = document.getElementById('larpUpgradeModal');
+    var el = document.getElementById('xnightUpgradeModal');
     if (!el) return;
 
     // Before dropping the state, so the cycle's timer and pending loads stop
@@ -1057,16 +1057,16 @@
 
     el.classList.remove('visible');
 
-    var stage = el.querySelector('.larp-upgrade-stage');
+    var stage = el.querySelector('.xnight-upgrade-stage');
     if (stage) stage.classList.remove('spinning-stage', 'revealed-stage', 'previewing-stage');
 
-    var ghost = el.querySelector('.larp-btn-ghost');
+    var ghost = el.querySelector('.xnight-btn-ghost');
     if (ghost) ghost.textContent = 'Отмена';
 
     upgradeState = null;
   }
 
-  window.LarpUpgrade = { open: openUpgrade, close: closeUpgrade };
+  window.XNightUpgrade = { open: openUpgrade, close: closeUpgrade };
 
   // =========================================================================
   // Shared helpers
@@ -1082,7 +1082,7 @@
       .replace(/'/g, '&#39;');
   }
 
-  window.LarpUI = {
+  window.XNightUI = {
     icon: Icon,
     escapeText: escapeText,
     hydrateIcons: Icon.hydrate,

@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 
-const V9_PREFIX='aeternal_profile_v9:';
+const V9_PREFIX='xnight_profile_v9:';
 let v9FavoriteGiftSelection=[];
 let v9MusicAudioData='';
 let v9MusicCoverData='';
@@ -22,11 +22,11 @@ function displayUser(){
   if(vh&&String(vh).toLowerCase()!==String(me.login).toLowerCase()&&typeof findUserByLogin==='function') return findUserByLogin(vh)||me;
   return me;
 }
-// Larp Premium: avatar decoration, animated gradient and the banner preset are
+// XNight Premium: avatar decoration, animated gradient and the banner preset are
 // stored on the account (premiumCosmetics) and only apply while Premium is on.
 const PREMIUM_EXT_KEYS=['avatarDecoration','animatedGradient','bannerEffect'];
 function premiumExt(u){
-  const P=window.LarpPremium,on=!!(P&&P.isActive(u)),pc=on&&u&&u.premiumCosmetics&&typeof u.premiumCosmetics==='object'?u.premiumCosmetics:{};
+  const P=window.XNightPremium,on=!!(P&&P.isActive(u)),pc=on&&u&&u.premiumCosmetics&&typeof u.premiumCosmetics==='object'?u.premiumCosmetics:{};
   return {avatarDecoration:pc.avatarDecoration==='stars'?'stars':'none',animatedGradient:!!pc.animatedGradient,bannerEffect:['blur','grain','vignette','cinematic'].includes(pc.bannerEffect)?pc.bannerEffect:'none'};
 }
 function mergeExt(u){if(!u||!u.login)return u||{};const x={...readExt(u.login)};PREMIUM_EXT_KEYS.forEach(k=>delete x[k]);return {...u,...x,...premiumExt(u)}}
@@ -94,10 +94,10 @@ function profileMetaHtml(u){
   const views=getViewCount(u.login);
   const cal='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>';
   const eye='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
-  return `<div class="v9-profile-meta">${date?`<span>${cal}В Larp с ${esc(date)}</span>`:''}<span>${eye}${views.toLocaleString('ru-RU')} просмотров</span></div>`;
+  return `<div class="v9-profile-meta">${date?`<span>${cal}В XNight с ${esc(date)}</span>`:''}<span>${eye}${views.toLocaleString('ru-RU')} просмотров</span></div>`;
 }
-function getViewCount(login){try{return Number(localStorage.getItem('aeternal_profile_views_v1:'+key(login))||0)||0}catch(e){return 0}}
-function maybeBumpView(u){const me=currentUser();if(!u||!u.login||!me||key(u.login)===key(me.login)||v9ViewAsOther)return;const once='aeternal_viewed_session:'+key(u.login);try{if(sessionStorage.getItem(once))return;sessionStorage.setItem(once,'1');const k='aeternal_profile_views_v1:'+key(u.login);localStorage.setItem(k,String(getViewCount(u.login)+1))}catch(e){}}
+function getViewCount(login){try{return Number(localStorage.getItem('xnight_profile_views_v1:'+key(login))||0)||0}catch(e){return 0}}
+function maybeBumpView(u){const me=currentUser();if(!u||!u.login||!me||key(u.login)===key(me.login)||v9ViewAsOther)return;const once='xnight_viewed_session:'+key(u.login);try{if(sessionStorage.getItem(once))return;sessionStorage.setItem(once,'1');const k='xnight_profile_views_v1:'+key(u.login);localStorage.setItem(k,String(getViewCount(u.login)+1))}catch(e){}}
 
 function normalizeAvatarDecoration(kind){return String(kind||'none')==='stars'?'stars':'none'}
 function decorationHtml(kind){

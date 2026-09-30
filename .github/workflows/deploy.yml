@@ -1,0 +1,33 @@
+name: Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency: deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: SSH setup
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          echo "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Sync files
+        run: |
+          rsync -az --delete -e "ssh -i ~/.ssh/id_deploy" \
+            --exclude '.git' --exclude '.github' --exclude '.env' --exclude 'data/' \
+            --exclude 'uploads/' --exclude 'node_modules/' --exclude 'database.json*' \
+            ./ xnight@${{ secrets.DEPLOY_HOST }}:/opt/xnight/
+      - name: Install deps and restart
+        run: |
+          ssh -i ~/.ssh/id_deploy xnight@${{ secrets.DEPLOY_HOST }} \
+            'cd /opt/xnight && npm ci --omit=dev && sudo /usr/bin/systemctl restart xnight'
+      - name: Health check
+        run: |
+          for i in $(seq 1 20); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://xnight.online/ || true)
+            [ "$code" = 200 ] && echo "up" && exit 0; sleep 3
+          done
+          echo "health check failed"; exit 1

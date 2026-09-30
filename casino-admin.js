@@ -59,8 +59,8 @@
   // Navigation
   // -------------------------------------------------------------------------
   var TABS = ['overview', 'withdrawals', 'users', 'valuation', 'dupes', 'shop', 'prizes', 'cases', 'promo'];
-  var MOVE_LABEL = { deposit: 'Внесение из xlarp', stake: 'Ставка сожжена', stake_returned: 'Ставка возвращена', payout: 'Выигрыш казино',
-    mint: 'Новый экземпляр', withdraw_request: 'Заявка на вывод', withdraw: 'Вывод в xlarp', withdraw_rejected: 'Вывод отклонён',
+  var MOVE_LABEL = { deposit: 'Внесение из xnight', stake: 'Ставка сожжена', stake_returned: 'Ставка возвращена', payout: 'Выигрыш казино',
+    mint: 'Новый экземпляр', withdraw_request: 'Заявка на вывод', withdraw: 'Вывод в xnight', withdraw_rejected: 'Вывод отклонён',
     freeze: 'Заморозка', unfreeze: 'Разморозка', admin_remove: 'Удалён админом', reprice: 'Смена цены' };
   var loaders = {};
 
@@ -226,7 +226,7 @@
       $('#ud-sub').textContent = 'Баланс ' + fmt(u.points) + ' larps · поставил ' + fmt(u.wagered)
         + ' larps · выиграл ' + fmt(u.returned) + ' larps · ставок ' + fmt(u.bets);
       renderUserCasino(d.inventory);
-      loadUserXlarp(u.login);
+      loadUserXnight(u.login);
       $('#ud-hist').innerHTML = d.history.length ? d.history.map(function (h) { return betRow(h, false); }).join('')
         : '<tr><td colspan="5" class="empty">Ставок нет.</td></tr>';
       $('#u-detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -246,10 +246,10 @@
     }).join('') : '<p class="empty">Пусто.</p>';
   }
 
-  function loadUserXlarp(login) {
-    $('#ud-xlarp').innerHTML = '<p class="empty">Загрузка и оценка…</p>';
+  function loadUserXnight(login) {
+    $('#ud-xnight').innerHTML = '<p class="empty">Загрузка и оценка…</p>';
     K.api('/casino/admin/users/' + encodeURIComponent(login) + '/gifts').then(function (d) {
-      $('#ud-xlarp').innerHTML = d.profile.length ? d.profile.map(function (g) {
+      $('#ud-xnight').innerHTML = d.profile.length ? d.profile.map(function (g) {
         var e = g.estimate;
         var why = g.valueSource === 'override' ? 'цена назначена вручную'
           : g.valueSource === 'stamp' ? 'закреплена при прошлом внесении'
@@ -275,20 +275,20 @@
       K.api('/casino/admin/gifts/remove', { uid: rm.dataset.gremove }).then(function () { openUser(currentUser.login); }).catch(fail);
     }
   });
-  $('#ud-xlarp').addEventListener('change', function (e) {
+  $('#ud-xnight').addEventListener('change', function (e) {
     var id = e.target.dataset.override;
     if (!id) return;
     K.api('/casino/admin/value_override', { giftId: id, value: e.target.value }).then(function (d) {
       K.toast(d.value ? 'Цена для казино: ' + fmt(d.value) + ' larps' : 'Своя цена снята', 'w');
-      loadUserXlarp(currentUser.login);
+      loadUserXnight(currentUser.login);
     }).catch(fail);
   });
-  $('#ud-xlarp').addEventListener('click', function (e) {
+  $('#ud-xnight').addEventListener('click', function (e) {
     var rm = e.target.closest('[data-premove]');
     if (!rm) return;
-    if (!confirm('Удалить подарок из профиля xlarp? Используйте только для дубликатов. Действие попадёт в журнал.')) return;
+    if (!confirm('Удалить подарок из профиля xnight? Используйте только для дубликатов. Действие попадёт в журнал.')) return;
     K.api('/casino/admin/gifts/remove', { login: currentUser.login, giftId: rm.dataset.premove })
-      .then(function () { loadUserXlarp(currentUser.login); }).catch(fail);
+      .then(function () { loadUserXnight(currentUser.login); }).catch(fail);
   });
 
   // -------------------------------------------------------------------------
@@ -316,7 +316,7 @@
   // -------------------------------------------------------------------------
   // Anti-dupe, bank, movements
   // -------------------------------------------------------------------------
-  var WHERE = { profile: 'профиль xlarp', casino: 'казино' };
+  var WHERE = { profile: 'профиль xnight', casino: 'казино' };
   function scanDupes() {
     $('#dup-scan').disabled = true;
     return K.api('/casino/admin/dupes').then(function (d) {
@@ -339,7 +339,7 @@
     var fz = e.target.closest('[data-dup-freeze]');
     var rm = e.target.closest('[data-dup-remove]');
     var req = null;
-    if (pr && confirm('Удалить эту копию из профиля xlarp?')) req = K.api('/casino/admin/gifts/remove', { login: pr.dataset.login, giftId: pr.dataset.dupPremove });
+    if (pr && confirm('Удалить эту копию из профиля xnight?')) req = K.api('/casino/admin/gifts/remove', { login: pr.dataset.login, giftId: pr.dataset.dupPremove });
     else if (fz) req = K.api('/casino/admin/gifts/freeze', { uid: fz.dataset.dupFreeze, frozen: true });
     else if (rm && confirm('Удалить эту копию из казино?')) req = K.api('/casino/admin/gifts/remove', { uid: rm.dataset.dupRemove });
     if (req) req.then(function () { K.toast('Готово', 'w'); scanDupes(); }).catch(fail);
@@ -391,7 +391,7 @@
   });
 
   // -------------------------------------------------------------------------
-  // Site shop: moved to the xlarp admin panel («Магазин» tab).
+  // Site shop: moved to the xnight admin panel («Магазин» tab).
   // -------------------------------------------------------------------------
   loaders.shop = function () { return Promise.resolve(); };
 
@@ -500,7 +500,7 @@
       var last = s.last;
       $('#sync-status').textContent = 'Источник: ' + s.url + '. ' + (last
         ? 'Последняя синхронизация: ' + K.timeAgo(last.at) + ' — новых ' + last.added + ', обновлено ' + last.updated
-          + (last.counters == null ? '. Номера: сайт пока не отдаёт счётчики (нужно обновить сервер xlarp.online).'
+          + (last.counters == null ? '. Номера: сайт пока не отдаёт счётчики (нужно обновить сервер xnight.online).'
             : ', номеров сдвинуто ' + last.counters + '.')
         : 'Ещё не синхронизировалось.');
     }).catch(fail);

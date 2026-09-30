@@ -2,7 +2,7 @@
     'use strict';
 
     const CARD_ID =
-        'xlarpPremiumHeaderPhotoCard';
+        'xnightPremiumHeaderPhotoCard';
 
     function me() {
         try {
@@ -27,9 +27,9 @@
 
             return !!(
                 u &&
-                window.LarpPremium &&
-                typeof window.LarpPremium.isActive === 'function' &&
-                window.LarpPremium.isActive(u)
+                window.XNightPremium &&
+                typeof window.XNightPremium.isActive === 'function' &&
+                window.XNightPremium.isActive(u)
             );
         } catch (_) {
             return false;
@@ -55,7 +55,7 @@
 
         const status =
             card.querySelector(
-                '[data-xlarp-photo-status]'
+                '[data-xnight-photo-status]'
             );
 
         const mode =
@@ -72,7 +72,7 @@
         }
 
         card.querySelectorAll(
-            '[data-xlarp-effect]'
+            '[data-xnight-effect]'
         ).forEach(function (btn) {
             const current =
                 originalValue(
@@ -82,7 +82,7 @@
 
             btn.classList.toggle(
                 'active',
-                btn.dataset.xlarpEffect === current
+                btn.dataset.xnightEffect === current
             );
         });
     }
@@ -136,7 +136,7 @@
                 <button
                     type="button"
                     class="submit-button"
-                    data-xlarp-photo-pick
+                    data-xnight-photo-pick
                     style="
                         margin-top:0;
                         width:100%;
@@ -148,12 +148,12 @@
                 <input
                     type="file"
                     accept="image/*"
-                    data-xlarp-photo-input
+                    data-xnight-photo-input
                     hidden
                 >
 
                 <div
-                    data-xlarp-photo-status
+                    data-xnight-photo-status
                     style="
                         margin-top:8px;
                         font-size:11px;
@@ -184,7 +184,7 @@
                         <button
                             type="button"
                             class="v26-photo-effect-btn"
-                            data-xlarp-effect="none"
+                            data-xnight-effect="none"
                         >
                             Без эффекта
                         </button>
@@ -192,7 +192,7 @@
                         <button
                             type="button"
                             class="v26-photo-effect-btn"
-                            data-xlarp-effect="blur"
+                            data-xnight-effect="blur"
                         >
                             Blur
                         </button>
@@ -200,7 +200,7 @@
                         <button
                             type="button"
                             class="v26-photo-effect-btn"
-                            data-xlarp-effect="grain"
+                            data-xnight-effect="grain"
                         >
                             Grain
                         </button>
@@ -208,7 +208,7 @@
                         <button
                             type="button"
                             class="v26-photo-effect-btn"
-                            data-xlarp-effect="vignette"
+                            data-xnight-effect="vignette"
                         >
                             Vignette
                         </button>
@@ -216,7 +216,7 @@
                         <button
                             type="button"
                             class="v26-photo-effect-btn"
-                            data-xlarp-effect="cinematic"
+                            data-xnight-effect="cinematic"
                         >
                             Cinematic
                         </button>
@@ -225,7 +225,7 @@
 
                 <button
                     type="button"
-                    data-xlarp-photo-remove
+                    data-xnight-photo-remove
                     style="
                         margin-top:12px;
                         border:1px solid var(--border-color);
@@ -261,11 +261,11 @@
 
             const input =
                 card.querySelector(
-                    '[data-xlarp-photo-input]'
+                    '[data-xnight-photo-input]'
                 );
 
             card.querySelector(
-                '[data-xlarp-photo-pick]'
+                '[data-xnight-photo-pick]'
             ).addEventListener(
                 'click',
                 function () {
@@ -306,7 +306,7 @@
             );
 
             card.querySelector(
-                '[data-xlarp-photo-remove]'
+                '[data-xnight-photo-remove]'
             ).addEventListener(
                 'click',
                 function () {
@@ -324,7 +324,7 @@
             );
 
             card.querySelectorAll(
-                '[data-xlarp-effect]'
+                '[data-xnight-effect]'
             ).forEach(function (btn) {
                 btn.addEventListener(
                     'click',
@@ -337,7 +337,7 @@
                             window
                                 .setV26SurfacePhotoEffect(
                                     btn.dataset
-                                        .xlarpEffect
+                                        .xnightEffect
                                 );
                         }
 
@@ -384,7 +384,7 @@
             ) {
                 window.ProfileHooks.on(
                     'editorOpen',
-                    'xlarp-premium-photo-v3',
+                    'xnight-premium-photo-v3',
                     function () {
                         schedule();
 
@@ -423,6 +423,6 @@
         init();
     }
 
-    window.xlarpSyncPremiumHeaderPhoto =
+    window.xnightSyncPremiumHeaderPhoto =
         schedule;
 })();

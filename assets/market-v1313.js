@@ -595,7 +595,7 @@
             !sellControl
             || sellControl
                 .dataset
-                .xlarpMarketSell1313
+                .xnightMarketSell1313
                 === '1'
         ) {
             return;
@@ -604,7 +604,7 @@
 
         sellControl
             .dataset
-            .xlarpMarketSell1313 =
+            .xnightMarketSell1313 =
                 '1';
 
 
@@ -643,7 +643,7 @@
         if (
             window
                 .openGiftDetailsModal
-                .__xlarpMarketSell1313
+                .__xnightMarketSell1313
         ) {
             return;
         }
@@ -696,7 +696,7 @@
             };
 
 
-        wrapped.__xlarpMarketSell1313 =
+        wrapped.__xnightMarketSell1313 =
             true;
 
 

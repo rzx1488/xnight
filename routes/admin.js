@@ -37,7 +37,7 @@ function cleanGrantBadge(raw) {
     .trim()
     .slice(0, 160);
 
-  const desc = String(raw.desc || 'Официальный значок Larp').trim().slice(0, 240);
+  const desc = String(raw.desc || 'Официальный значок XNight').trim().slice(0, 240);
   const colorRaw = String(raw.color || '#1d9bf0').trim();
   const color = /^#[0-9a-f]{6}$/i.test(colorRaw) ? colorRaw : '#1d9bf0';
   const icon = String(raw.icon || '').trim();
@@ -71,7 +71,7 @@ function cleanGrantBadges(raw) {
   return out;
 }
 
-/* XLARP v1.30 Multi Usernames */
+/* XNIGHT v1.30 Multi Usernames */
 function cleanGrantAliases(raw, target) {
   const source = Array.isArray(raw) ? raw : [];
   const targetLogin = helpers.normHandle(target.login);
@@ -169,7 +169,7 @@ router.get('/users', (req, res) => {
 
 
 // ---------------------------------------------------------------------------
-// XLARP v1.31.5 — Admin NFT Gift Grant
+// XNIGHT v1.31.5 — Admin NFT Gift Grant
 // ---------------------------------------------------------------------------
 
 function isAdminGrantNftItem(item) {
@@ -365,7 +365,7 @@ function adminGrantUsedNumbers(
 
 
 // ---------------------------------------------------------------------------
-// Shop management (xlarp admin panel → «Магазин»): visibility, prices, supply.
+// Shop management (xnight admin panel → «Магазин»): visibility, prices, supply.
 // ---------------------------------------------------------------------------
 function shopError(res, e) {
   return res.status(e && e.status ? e.status : 400).json({ error: (e && e.message) || 'Ошибка', code: 'shop_admin' });
@@ -1031,7 +1031,7 @@ router.post('/user_action', (req, res) => {
   if (!target) return notFound(res, 'Целевой пользователь не найден');
 
   /*
-   * XLARP v1.31.8 — protected root administrator.
+   * XNIGHT v1.31.8 — protected root administrator.
    *
    * Protection is based on the canonical login returned
    * by the server. Calling the same account through an alias
@@ -1043,7 +1043,7 @@ router.post('/user_action', (req, res) => {
     );
 
   if (
-    canonicalProtectedLogin === 'aeternal'
+    canonicalProtectedLogin === 'xnight'
     && [
       'toggle_admin',
       'toggle_ban',
@@ -1052,7 +1052,7 @@ router.post('/user_action', (req, res) => {
   ) {
     return badRequest(
       res,
-      '@aeternal — защищённый главный администратор. '
+      '@xnight — защищённый главный администратор. '
       + 'Нельзя снять права, забанить или удалить аккаунт.'
     );
   }
@@ -1076,8 +1076,8 @@ router.post('/user_action', (req, res) => {
         );
 
       /*
-       * XLARP v1.31.7
-       * @aeternal is the protected root administrator.
+       * XNIGHT v1.31.7
+       * @xnight is the protected root administrator.
        *
        * Check the canonical account resolved by the server,
        * not merely targetLogin from the request. This also
@@ -1088,12 +1088,12 @@ router.post('/user_action', (req, res) => {
        * granting admin again remains possible.
        */
       if (
-        canonicalTargetLogin === 'aeternal'
+        canonicalTargetLogin === 'xnight'
         && target.isAdmin
       ) {
         return badRequest(
           res,
-          '@aeternal — защищённый главный администратор'
+          '@xnight — защищённый главный администратор'
         );
       }
 

@@ -1345,7 +1345,7 @@
 
         if (
             original
-                .__xlarpNftGrant1315
+                .__xnightNftGrant1315
         ) {
             return;
         }
@@ -1377,7 +1377,7 @@
 
 
         wrapped
-            .__xlarpNftGrant1315 =
+            .__xnightNftGrant1315 =
                 true;
 
 

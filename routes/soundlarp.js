@@ -1,14 +1,14 @@
 'use strict';
 
 /**
- * xlarp ⇄ Soundlarp account link. Protocol: SOUNDLARP_CONNECT_RU.md.
+ * xnight ⇄ Soundlarp account link. Protocol: SOUNDLARP_CONNECT_RU.md.
  *
- * Browser (xlarp session):
+ * Browser (xnight session):
  *   GET  /api/connect/soundlarp/describe?redirect_uri&state   consent screen data
  *   POST /api/connect/soundlarp/authorize {redirect_uri,state} → { redirect }
  *   POST /api/connect/soundlarp/deny      {redirect_uri,state} → { redirect }
  *   GET  /api/connect/soundlarp/status                         link state for the UI
- *   POST /api/connect/soundlarp/unlink                         unlink from xlarp
+ *   POST /api/connect/soundlarp/unlink                         unlink from xnight
  *
  * Soundlarp server:
  *   POST /api/connect/soundlarp/token   {code, client_secret, redirect_uri}
@@ -41,7 +41,7 @@ function handle(fn) {
   };
 }
 
-// Server-to-server calls carry no cookies or xlarp session, only the link
+// Server-to-server calls carry no cookies or xnight session, only the link
 // token; they must not be cached anywhere.
 function noStore(req, res, next) {
   res.set('Cache-Control', 'no-store');
@@ -67,7 +67,7 @@ router.get('/connect/soundlarp/status', requireAuth, handle((req) => ({ link: li
 
 router.post('/connect/soundlarp/unlink', requireAuth, rateLimit.write(), handle((req) => {
   link.unlinkUser(req.user);
-  helpers.addAuditLog(req.user.login, 'soundlarp_unlink', helpers.normHandle(req.user.login), 'from xlarp');
+  helpers.addAuditLog(req.user.login, 'soundlarp_unlink', helpers.normHandle(req.user.login), 'from xnight');
   touch(req.user);
   return { link: link.status(req.user), user: helpers.sanitizeSelf(req.user) };
 }));
