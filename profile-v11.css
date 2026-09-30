@@ -5,10 +5,10 @@
 @keyframes v10StarTwinkle{0%,100%{opacity:.35;transform:scale(.68) rotate(0deg);filter:drop-shadow(0 0 2px currentColor) drop-shadow(0 0 4px currentColor)}45%{opacity:1;transform:scale(1.18) rotate(18deg);filter:drop-shadow(0 0 4px currentColor) drop-shadow(0 0 10px currentColor) drop-shadow(0 0 16px currentColor)}70%{opacity:.7;transform:scale(.9) rotate(34deg);filter:drop-shadow(0 0 3px currentColor) drop-shadow(0 0 8px currentColor)}}
 @keyframes v10StarsHalo{0%,100%{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--v9-a,#ec4899) 55%,transparent)) drop-shadow(0 0 9px color-mix(in srgb,var(--v9-b,#8b5cf6) 32%,transparent))}50%{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--v9-a,#ec4899) 78%,transparent)) drop-shadow(0 0 15px color-mix(in srgb,var(--v9-b,#8b5cf6) 55%,transparent))}}
 
-.v9-animated-name{background-size:220% 220%!important;animation:v9GradientShift 8s ease-in-out infinite}
+.v9-animated-name{background-size:220% 220%!important;animation:v9GradientShift 5s ease-in-out infinite}
 .v9-avatar-shell{display:inline-flex;position:relative;align-items:center;justify-content:center;overflow:visible!important;isolation:isolate;vertical-align:middle}
 .v9-avatar-shell>.tweet-avatar{position:relative;z-index:3}
-.v9-animated-ring{position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(from 0deg,var(--v9-a,#ec4899),var(--v9-b,#8b5cf6),var(--v9-a,#ec4899));animation:v9RingSpin 9s linear infinite;z-index:1;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--v9-a,#ec4899) 65%,transparent))}
+.v9-animated-ring{position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(from 0deg,var(--v9-a,#ec4899),var(--v9-b,#8b5cf6),var(--v9-a,#ec4899));animation:v9RingSpin 5.5s linear infinite;z-index:1;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--v9-a,#ec4899) 65%,transparent))}
 .v9-avatar-shell.v9-animated>.tweet-avatar{border-color:transparent!important;box-shadow:0 0 16px color-mix(in srgb,var(--v9-a,#ec4899) 45%,transparent)!important}
 .v9-avatar-shell.v9-animated>.v9-animated-ring::after{content:'';position:absolute;inset:3px;border-radius:50%;background:#09090b}
 .v9-avatar-decoration{position:absolute;z-index:6;pointer-events:none;color:#fff}
