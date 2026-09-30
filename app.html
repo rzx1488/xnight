@@ -55,7 +55,7 @@
     <!-- Saved Messages, collectible backdrops, sticker loading. -->
     <script src="/xnight-gifts.js?v=1300"></script>
     <link rel="stylesheet" href="/anon-numbers.css?v=3">
-    <script src="/anon-numbers.js?v=6"></script>
+    <script src="/anon-numbers.js?v=7"></script>
     <link rel="stylesheet" href="/premium.css?v=2">
     <script src="/premium.js?v=1"></script>
     <link rel="stylesheet" href="/soundlarp.css?v=4">
@@ -2578,18 +2578,17 @@
         }
 
         .CryptoCurrency__icon {
-            border-radius: 0;
-            background-color: transparent;
-            background-image: url('/emoji_1.png');
-            background-size: contain;
-            background-repeat: no-repeat;
+            border-radius: 50%;
+            background-color: var(--background_skeleton, transparent);
+            background-image: url('https://getgems.io/_next/static/media/ton.799f4517.png');
+            background-size: cover;
             background-position: center;
             display: inline-block;
             vertical-align: middle;
         }
 
         .CryptoCurrency--ton .CryptoCurrency__icon {
-            background-image: url('/emoji_1.png');
+            background-image: url('https://getgems.io/_next/static/media/ton.799f4517.png');
         }
 
         html.modal-open, body.modal-open {
@@ -7354,7 +7353,7 @@
                     <div style="font-size: 14px; color: var(--text-muted, #a1a9b8); line-height: 1.5; margin-bottom: 26px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px;">
                         <span>Это имя получено на платформе <strong>${escapeHtml(nftMarket)}</strong> ${acqDateStr} за</span>
                         <span style="display: inline-flex; align-items: center; gap: 4px;">
-                            <span class="CryptoCurrency__icon" style="width: 17px; height: 17px; border-radius: 50%; background: url('/emoji_1.png') center/cover no-repeat; display: inline-block; vertical-align: middle; margin: 0 1px 1px 2px;"></span>
+                            <span class="CryptoCurrency__icon" style="width: 17px; height: 17px; border-radius: 50%; background: url('https://getgems.io/_next/static/media/ton.799f4517.png') center/cover no-repeat; display: inline-block; vertical-align: middle; margin: 0 1px 1px 2px;"></span>
                             <strong style="color: var(--text-main, #fff);">${nftPrice} nights</strong>
                         </span>
                     </div>
