@@ -361,7 +361,7 @@
             ['alias', 'nft', 'gift']
                 .includes(typeEl.value)
                 ? typeEl.value
-                : 'alias';
+                : 'nft';
 
         let rows = [];
 
@@ -1165,7 +1165,7 @@
             const type =
                 typeEl
                     ? typeEl.value
-                    : 'alias';
+                    : 'nft';
 
             const asset =
                 assetEl

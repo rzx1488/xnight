@@ -17,6 +17,7 @@ const express = require('express');
 const db = require('../lib/db');
 const helpers = require('../lib/helpers');
 const ws = require('../lib/websocket');
+const config = require('../lib/config');
 
 const { requireAuth } = require('../lib/middleware/auth');
 const rateLimit = require('../lib/middleware/rateLimit');
@@ -458,7 +459,7 @@ function pruneInvalidListings(doc) {
       (listing) =>
         listing
         && listing.id
-        && ['alias', 'nft', 'gift']
+        && ['nft', 'gift']
           .includes(listing.type)
         && cleanPrice(listing.price) != null
         && ownsListedAsset(
@@ -692,6 +693,23 @@ router.post(
         req.body
         && req.body.price,
       );
+
+    // Only NFT usernames and NFT gifts are traded. A plain username can be
+
+    // turned into an NFT first (POST /username-market/mint).
+
+    if (type === 'alias') {
+
+      return badRequest(
+
+        res,
+
+        'Продавать можно только NFT-юзернеймы и NFT-подарки. Сначала преобразуйте юзернейм в NFT.',
+
+      );
+
+    }
+
 
     if (
       !['alias', 'nft', 'gift']
@@ -1091,6 +1109,10 @@ router.post(
       seller,
       listing,
     } = found;
+
+    if (listing.type === 'alias') {
+      return badRequest(res, 'Это объявление больше недоступно: продаются только NFT-юзернеймы');
+    }
 
     if (
       userId(seller)
@@ -1549,5 +1571,62 @@ router.post(
   },
 );
 
+
+// ------------------------------------------------------------
+// MINT: plain username -> NFT username
+// ------------------------------------------------------------
+
+router.get('/username-market/mint', requireAuth, (req, res) => {
+  res.json({
+    success: true,
+    price: config.market.mintPrice,
+    aliases: aliasesOf(req.user),
+    balance: helpers.toInt(req.user.points, 0),
+  });
+});
+
+router.post('/username-market/mint', requireAuth, rateLimit.write(), (req, res) => {
+  const doc = db.get();
+  const user = req.user;
+  const handle = helpers.normHandle(req.body && req.body.handle);
+  const price = config.market.mintPrice;
+
+  if (!handle) return badRequest(res, 'Выберите юзернейм');
+  if (handle === helpers.normHandle(user.login)) {
+    return badRequest(res, 'Основной логин нельзя превратить в NFT');
+  }
+  if (!ownsAlias(user, handle)) return badRequest(res, `Юзернейм @${handle} вам не принадлежит`);
+  if (ownsNft(user, handle)) return badRequest(res, `@${handle} уже NFT`);
+
+  const balance = helpers.toInt(user.points, 0);
+  if (balance < price) {
+    return badRequest(res, `Недостаточно nights. Нужно ${price}, у вас ${balance}`);
+  }
+
+  user.points = balance - price;
+  user.aliases = (Array.isArray(user.aliases) ? user.aliases : [])
+    .filter((a) => helpers.normHandle(a) !== handle);
+  if (!Array.isArray(user.nftUsernames)) user.nftUsernames = [];
+  const minted = {
+    name: handle,
+    price,
+    minted: true,
+    mintedAt: new Date().toISOString(),
+  };
+  user.nftUsernames.push(minted);
+  // A plain-username listing for this handle cannot stay on the market.
+  user.usernameMarketListings = ensureListings(user)
+    .filter((l) => !(l && l.type === 'alias' && helpers.normHandle(l.handle) === handle));
+
+  helpers.addAuditLog(user.login, 'nft_mint', handle, `price=${price}`);
+  db.save();
+  ws.invalidate('users', { login: helpers.normHandle(user.login), action: 'nft_minted' });
+
+  return res.json({
+    success: true,
+    nft: minted,
+    user: helpers.sanitizeSelf(user),
+  });
+});
 
 module.exports = router;

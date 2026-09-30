@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /app
+Disallow: /login
+Disallow: /register
+Disallow: /casino
+Disallow: /connect/
+Disallow: /uploads/
+
+Host: https://xnight.online
+Sitemap: https://xnight.online/sitemap.xml

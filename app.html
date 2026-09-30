@@ -14,6 +14,7 @@
     <meta name="theme-color" content="#07070c">
 
     <meta charset="UTF-8">
+    <meta name="robots" content="noindex, nofollow">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -4739,7 +4740,7 @@
 
 </style>
 
-    <link rel="stylesheet" href="/assets/xnight-redesign.css?v=4">
+    <link rel="stylesheet" href="/assets/xnight-redesign.css?v=5">
 </head>
 
 <body>
@@ -5169,7 +5170,7 @@
                         <div>
                             <div class="market-eyebrow">XNight Market</div>
                             <h2>Маркет</h2>
-                            <p>Юзернеймы, Alias и NFT-подарки — покупайте и продавайте напрямую за nights.</p>
+                            <p>NFT-юзернеймы и NFT-подарки — покупайте и продавайте напрямую за nights.</p>
                             <div class="market-hero-stats" id="marketHeroStats"></div>
                         </div>
 
@@ -5180,11 +5181,27 @@
                     </div>
 
 
+                    <div class="market-sell-card xn-mint-card" id="xnMintCard">
+                        <div class="market-section-heading">
+                            <div>
+                                <strong>Сделать юзернейм NFT</strong>
+                                <span>Обычный юзернейм нельзя продать. Преобразуйте его в NFT — и выставляйте на маркет.</span>
+                            </div>
+                        </div>
+                        <div class="market-sell-grid">
+                            <label>
+                                <span>Юзернейм</span>
+                                <select class="input" id="xnMintSelect"></select>
+                            </label>
+                            <button class="tweet-post-btn market-list-btn" id="xnMintOpenBtn" onclick="XNightMint.open()">Преобразовать</button>
+                        </div>
+                    </div>
+
                     <div class="market-sell-card">
                         <div class="market-section-heading">
                             <div>
                                 <strong>Выставить на продажу</strong>
-                                <span>Alias, NFT Username или NFT-подарок · основной логин не продаётся</span>
+                                <span>NFT Username или NFT-подарок · обычные юзернеймы сначала преобразуйте в NFT</span>
                             </div>
                         </div>
 
@@ -5193,7 +5210,6 @@
                                 <span>Тип</span>
                                 <select class="input" id="marketAssetType"
                                     onchange="marketAssetTypeChanged()">
-                                    <option value="alias">Alias</option>
                                     <option value="nft">NFT Username</option>
                                 </select>
                             </label>
@@ -5248,12 +5264,6 @@
                                 data-market-filter="all"
                                 onclick="marketSetFilter('all')">
                                 Все
-                            </button>
-
-                            <button class="market-filter"
-                                data-market-filter="alias"
-                                onclick="marketSetFilter('alias')">
-                                Alias
                             </button>
 
                             <button class="market-filter"
@@ -24058,8 +24068,9 @@ function showDashboard(user) {
 })();
 </script>
 
-    <script src="/assets/market-v1312.js?v=1321"></script>
+    <script src="/assets/market-v1312.js?v=1322"></script>
     <script src="/assets/market-v1313.js?v=1313"></script>
+    <script src="/assets/nft-mint.js?v=1"></script>
     <script src="/assets/admin-nft-grant-v1315.js?v=1317"></script>
     <script src="/assets/admin-numbers.js?v=2"></script>
     <script src="/assets/admin-shop.js?v=1"></script>
