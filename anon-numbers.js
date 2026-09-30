@@ -5,7 +5,7 @@
  *   - numbers under the profile name, next to NFT usernames;
  *   - the number card (who owns it, where and for how much it was acquired,
  *     copy link / copy number), styled like the NFT username card;
- *   - "bought on <market> for N Larpton" under gifts bought on the market.
+ *   - "bought on <market> for N nights" under gifts bought on the market.
  *
  * Loaded after xnight-gifts.js; app.html calls into window.AnonNumbers.
  */
@@ -45,7 +45,7 @@
       + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
   }
 
-  var TON = '<span style="width:17px;height:17px;border-radius:50%;background:url(\'https://getgems.io/_next/static/media/ton.799f4517.png\') center/cover no-repeat;display:inline-block;vertical-align:middle;margin:0 1px 1px 2px;"></span>';
+  var TON = '<span style="width:17px;height:17px;background:url(\'/emoji_1.png\') center/contain no-repeat;display:inline-block;vertical-align:middle;margin:0 1px 1px 2px;"></span>';
 
   // -------------------------------------------------------------------------
   // Profile: numbers under the name
@@ -151,7 +151,7 @@
       var got = n.source === 'admin' && !n.price
         ? 'Этот номер выдан на платформе <strong>' + esc(n.market) + '</strong> ' + esc(dateStr(n.acquiredAt))
         : 'Этот номер получен на платформе <strong>' + esc(n.market) + '</strong> ' + esc(dateStr(n.acquiredAt)) + ' за</span>'
-          + '<span style="display:inline-flex;align-items:center;gap:4px;">' + TON + '<strong style="color:var(--text-main);">' + fmt(n.price) + ' Larpton</strong>';
+          + '<span style="display:inline-flex;align-items:center;gap:4px;">' + TON + '<strong style="color:var(--text-main);">' + fmt(n.price) + ' nights</strong>';
       var link = location.origin + '/app#number-' + n.number;
       m.innerHTML = '<div class="nft-info-card" style="background:var(--card-bg,#121216);border-radius:28px;width:100%;max-width:400px;padding:30px 24px 24px;box-shadow:0 20px 60px rgba(0,0,0,.4);position:relative;border:1px solid var(--border-color,rgba(255,255,255,.1));text-align:center;color:var(--text-main,#fff);font-family:inherit;">'
         + '<button type="button" data-close style="position:absolute;top:16px;right:18px;width:32px;height:32px;border-radius:50%;border:none;background:transparent;color:var(--text-muted);font-size:22px;cursor:pointer;">&times;</button>'
@@ -319,13 +319,13 @@
     q('sub').textContent = 'Номер появится в профиле. С шансом ' + (Math.round(s.prettyChance * 1000) / 10)
       + '% выпадет красивый — вроде +888 8888 8888 или +888 1234 5678.';
     var enough = balance >= s.price;
-    q('rows').innerHTML = row('Стоимость', fmt(s.price) + ' Larpton', true)
-      + (s.prettyPrice > 0 ? row('Если выпадет красивый', '+' + fmt(s.prettyPrice) + ' Larpton') : '')
-      + row('Ваш баланс', fmt(balance) + ' Larpton')
+    q('rows').innerHTML = row('Стоимость', fmt(s.price) + ' nights', true)
+      + (s.prettyPrice > 0 ? row('Если выпадет красивый', '+' + fmt(s.prettyPrice) + ' nights') : '')
+      + row('Ваш баланс', fmt(balance) + ' nights')
       + (s.stock >= 0 ? row('Осталось номеров', fmt(s.stock)) : '')
-      + row('Останется', enough ? fmt(balance - s.price) + ' Larpton' : '—');
+      + row('Останется', enough ? fmt(balance - s.price) + ' nights' : '—');
     var err = q('error');
-    err.textContent = enough ? '' : 'Недостаточно Larpton';
+    err.textContent = enough ? '' : 'Недостаточно nights';
     err.style.display = enough ? 'none' : 'block';
     var primary = q('primary');
     primary.style.display = '';
@@ -396,7 +396,7 @@
     q('rows').innerHTML = row('Владелец', esc((user && (user.name || user.login)) || ''))
       + row('Номер', esc(n.display))
       + row('Площадка', esc(n.market))
-      + row('Цена', fmt(n.price) + ' Larpton', true)
+      + row('Цена', fmt(n.price) + ' nights', true)
       + row('Дата', esc(dateStr(n.acquiredAt)))
       + (storeState && storeState.stock >= 0 ? row('Осталось номеров', fmt(storeState.stock)) : '');
     var primary = q('primary');
@@ -441,7 +441,7 @@
   function giftProvenance(rec) {
     if (!rec || !rec.marketPrice) return '';
     var where = (storeState && storeState.marketName) || 'XNight';
-    return 'Куплен на маркете ' + where + ' за ' + fmt(rec.marketPrice) + ' Larpton'
+    return 'Куплен на маркете ' + where + ' за ' + fmt(rec.marketPrice) + ' nights'
       + (rec.marketPurchasedAt ? ' · ' + dateStr(rec.marketPurchasedAt) : '')
       + (rec.marketSellerLogin ? ' · у @' + String(rec.marketSellerLogin).replace('@', '') : '');
   }

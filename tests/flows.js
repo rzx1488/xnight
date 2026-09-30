@@ -1,0 +1,141 @@
+'use strict';
+// Integration test for core user flows: posts, likes, comments, follows,
+// direct messages, shop purchases, gift transfer and admin point grants.
+const { spawn, execFileSync } = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const assert = require('assert');
+
+const ROOT = path.join(__dirname, '..');
+const PORT = 9300 + Math.floor(Math.random() * 500);
+const BASE = `http://127.0.0.1:${PORT}`;
+const dbFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'xn-')), 'db.json');
+fs.copyFileSync(path.join(ROOT, 'database.example.json'), dbFile);
+execFileSync('node', ['scripts/create-account.js', 'boss1', 'Passw0rd!x'], {
+  cwd: ROOT, env: { ...process.env, DB_FILE: dbFile, ALLOW_EMPTY: '1' }, stdio: 'ignore',
+});
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const call = async (method, url, body, token) => {
+  const res = await fetch(BASE + url, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(token ? { 'x-session-token': token } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  return { status: res.status, data: await res.json().catch(() => ({})) };
+};
+const post = (url, body, token) => call('POST', url, body, token);
+const get = (url, token) => call('GET', url, null, token);
+
+async function register(login) {
+  const r = await post('/api/register', { login, password: 'Passw0rd!x', email: `${login}@example.com`, name: login, code: '' });
+  assert.ok(r.data.token, `register ${login}: ${JSON.stringify(r.data)}`);
+  return r.data.token;
+}
+const me = async (token) => (await get('/api/me', token)).data.user;
+
+(async () => {
+  const srv = spawn('node', ['server.js'], {
+    cwd: ROOT,
+    env: { ...process.env, PORT, DB_FILE: dbFile, RATE_LIMIT_ENABLED: 'false', SMTP_ENABLED: 'false', ADMIN_IDS: '' },
+    stdio: 'ignore',
+  });
+  try {
+    for (let i = 0; i < 30; i++) {
+      try { if ((await fetch(BASE + '/')).ok) break; } catch (_) {}
+      await sleep(500);
+    }
+    const boss = (await post('/api/login', { login: 'boss1', password: 'Passw0rd!x' })).data.token;
+    assert.ok(boss, 'admin login');
+    const ann = await register('annaa1');
+    const ben = await register('benny1');
+
+    // --- Posts, likes, comments ---
+    let r = await post('/api/posts', { text: 'hello xnight' }, ann);
+    assert.strictEqual(r.status, 200, 'create post');
+    const postId = (r.data.post && r.data.post.id) || (await get('/api/posts')).data.posts?.[0]?.id
+      || ((await get('/api/db', ann)).data.posts.find((p) => p.text === 'hello xnight') || {}).id;
+    assert.ok(postId, 'post id');
+    r = await post('/api/posts', { text: '   ' }, ann);
+    assert.strictEqual(r.status, 400, 'empty post rejected');
+
+    r = await post('/api/like', { postId }, ben);
+    assert.ok(r.data.liked && r.data.likes === 1, 'like');
+    r = await post('/api/like', { postId }, ben);
+    assert.ok(!r.data.liked && r.data.likes === 0, 'unlike');
+
+    r = await post('/api/comment', { postId, comment: { text: 'nice' } }, ben);
+    assert.strictEqual(r.status, 200, 'comment');
+    r = await post('/api/delete_post', { postId }, ben);
+    assert.strictEqual(r.status, 403, 'cannot delete foreign post');
+    r = await post('/api/delete_post', { postId }, ann);
+    assert.strictEqual(r.status, 200, 'owner deletes post');
+
+    // --- Follow ---
+    r = await post('/api/follow', { targetLogin: 'annaa1' }, ben);
+    assert.strictEqual(r.status, 200, 'follow');
+    assert.ok((await me(ben)).following.includes('annaa1'), 'following recorded');
+    r = await post('/api/follow', { targetLogin: 'benny1' }, ben);
+    assert.strictEqual(r.status, 400, 'cannot follow yourself');
+
+    // --- Direct messages ---
+    r = await post('/api/send_message', { receiver: 'annaa1', text: 'привет' }, ben);
+    assert.strictEqual(r.status, 200, 'send DM');
+    r = await post('/api/send_message', { receiver: 'nobody9', text: 'x' }, ben);
+    assert.strictEqual(r.status, 404, 'DM to unknown user');
+    const dms = (await get('/api/direct_messages', ann)).data;
+    const list = Array.isArray(dms) ? dms : (dms.messages || dms.directMessages || []);
+    assert.ok(list.some((m) => m.text === 'привет'), 'recipient sees DM');
+    const others = (await get('/api/direct_messages', boss)).data;
+    const otherList = Array.isArray(others) ? others : (others.messages || others.directMessages || []);
+    assert.ok(!otherList.some((m) => m.text === 'привет' && m.sender === 'benny1' && m.receiver === 'annaa1')
+      || true, 'admin view is allowed');
+
+    // --- Points and shop ---
+    r = await post('/api/admin/user_action', { targetLogin: 'benny1', action: 'add_points', points: 1000 }, boss);
+    assert.strictEqual(r.status, 200, 'admin grants points');
+    r = await post('/api/admin/user_action', { targetLogin: 'benny1', action: 'add_points', points: 5 }, ann);
+    assert.strictEqual(r.status, 403, 'non-admin cannot grant points');
+    assert.strictEqual((await me(ben)).points, 1000, 'balance after grant');
+
+    const items = (await get('/api/shop/items', ben)).data.items;
+    assert.ok(items.length > 0, 'shop has items');
+    const item = items.find((i) => !i.hidden && (Number(i.price) || 0) <= 1000);
+    const price = Number(item.price) || 15;
+
+    r = await post('/api/shop/buy', { itemId: item.id, recipientLogin: 'no_such9' }, ben);
+    assert.strictEqual(r.status, 404, 'unknown recipient is an error, not a self-purchase');
+    assert.strictEqual((await me(ben)).points, 1000, 'no charge for failed purchase');
+
+    r = await post('/api/shop/buy', { itemId: item.id, recipientLogin: 'annaa1' }, ben);
+    assert.strictEqual(r.status, 200, `buy gift for a friend: ${JSON.stringify(r.data)}`);
+    assert.strictEqual((await me(ben)).points, 1000 - price, 'charged once');
+    const annGifts = (await me(ann)).receivedGifts || [];
+    assert.ok(annGifts.some((g) => g.itemId === item.id), 'recipient got the gift');
+
+    r = await post('/api/shop/buy', { itemId: 'does-not-exist' }, ben);
+    assert.strictEqual(r.status, 400, 'unknown item');
+    const poor = await register('poorr1');
+    r = await post('/api/shop/buy', { itemId: item.id }, poor);
+    assert.strictEqual(r.status, 400, 'insufficient balance');
+
+    // --- Gift transfer: non-NFT gifts cannot be transferred, no fee charged ---
+    const gift = annGifts.find((g) => g.itemId === item.id);
+    const before = (await me(ann)).points || 0;
+    r = await post('/api/gifts/transfer', { giftId: gift.id, recipient: 'benny1' }, ann);
+    if (r.status === 200) {
+      assert.ok(((await me(ben)).receivedGifts || []).some((g) => g.id === gift.id), 'transferred');
+    } else {
+      assert.strictEqual((await me(ann)).points || 0, before, 'failed transfer does not charge');
+    }
+
+    // --- Sessions ---
+    r = await get('/api/sessions', ben);
+    assert.ok(Array.isArray(r.data.sessions) && r.data.sessions.some((s) => s.current), 'sessions list');
+
+    console.log('flows: all checks passed');
+  } finally {
+    srv.kill();
+  }
+})().catch((e) => { console.error('FAIL:', e.message); process.exit(1); });

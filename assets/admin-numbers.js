@@ -67,8 +67,8 @@
                 <p class="anum-lead">Как пользователи покупают номера: цена, сколько осталось и шанс выпадения красивого номера.</p>
                 <label class="anum-switch" style="margin-bottom:16px"><input type="checkbox" data-f="enabled"><i></i><span>Продажа открыта</span></label>
                 <div class="anum-grid">
-                    <label class="anum-field"><span>Цена, Larpton</span><input class="num" type="number" min="0" data-f="price"></label>
-                    <label class="anum-field"><span>Доплата за красивый, Larpton</span><input class="num" type="number" min="0" data-f="prettyPrice"></label>
+                    <label class="anum-field"><span>Цена, nights</span><input class="num" type="number" min="0" data-f="price"></label>
+                    <label class="anum-field"><span>Доплата за красивый, nights</span><input class="num" type="number" min="0" data-f="prettyPrice"></label>
                     <label class="anum-field"><span>Сток (−1 — без лимита)</span><input class="num" type="number" min="-1" data-f="stock"></label>
                     <label class="anum-field"><span>Номеров на человека (0 — без лимита)</span><input class="num" type="number" min="0" data-f="maxPerUser"></label>
                     <label class="anum-field"><span>Площадка в карточке номера</span><input type="text" maxlength="32" data-f="marketName" placeholder="XNight"></label>
@@ -85,7 +85,7 @@
                     <div>
                         <div class="anum-grid">
                             <label class="anum-field"><span>Пользователь</span><input type="text" placeholder="@username" autocomplete="off" data-g="login"></label>
-                            <label class="anum-field"><span>Цена в карточке, Larpton (0 — «выдан»)</span><input class="num" type="number" min="0" value="0" data-g="price"></label>
+                            <label class="anum-field"><span>Цена в карточке, nights (0 — «выдан»)</span><input class="num" type="number" min="0" value="0" data-g="price"></label>
                         </div>
                         <label class="anum-field" style="margin-top:12px"><span>Номер</span><input class="num" type="text" placeholder="+888 0000 0001 или +7 999 123-45-67" autocomplete="off" data-g="number"></label>
                         <div class="anum-chips" style="margin-top:10px">${CODES.map((c) => `<button type="button" class="anum-chip" data-code="${c}">${c}</button>`).join('')}</div>
@@ -153,7 +153,7 @@
                 <div class="ico">${PHONE}</div>
                 <div class="main">
                     <div class="n">${esc(n.display)}${n.pretty ? '<span class="anum-badge pretty">★ красивый</span>' : ''}${n.source === 'admin' ? '<span class="anum-badge admin">выдан</span>' : ''}</div>
-                    <div class="meta">${esc(n.name)} · @${esc(n.login)} · ${when(n.acquiredAt)}${n.price ? ' · ' + fmt(n.price) + ' Larpton' : ''} · ${esc(n.market || '')}</div>
+                    <div class="meta">${esc(n.name)} · @${esc(n.login)} · ${when(n.acquiredAt)}${n.price ? ' · ' + fmt(n.price) + ' nights' : ''} · ${esc(n.market || '')}</div>
                 </div>
                 <div class="acts">
                     <button type="button" class="anum-btn is-ghost is-sm" data-edit="${esc(n.number)}">Изменить</button>
@@ -206,7 +206,7 @@
             <h5>Изменить ${esc(n.display)}</h5>
             <label class="anum-field"><span>Номер (можно с другим кодом страны)</span><input class="num" type="text" value="${esc(n.display)}" data-e="number"></label>
             <div class="anum-grid" style="margin-top:12px">
-                <label class="anum-field"><span>Цена в карточке, Larpton</span><input class="num" type="number" min="0" value="${n.price || 0}" data-e="price"></label>
+                <label class="anum-field"><span>Цена в карточке, nights</span><input class="num" type="number" min="0" value="${n.price || 0}" data-e="price"></label>
                 <label class="anum-field"><span>Площадка</span><input type="text" maxlength="32" value="${esc(n.market || '')}" data-e="market"></label>
             </div>
             <div class="anum-row"><button type="button" class="anum-btn is-ghost" data-e="cancel">Отмена</button><button type="button" class="anum-btn" data-e="save">Сохранить</button></div>
