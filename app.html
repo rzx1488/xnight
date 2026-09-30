@@ -607,7 +607,7 @@
         }
 
         .sidebar-credits a {
-            color: #1d9bf0;
+            color: var(--xn-accent);
             text-decoration: none;
             font-weight: 700;
         }
@@ -1205,7 +1205,7 @@
 
         .header-back-btn:hover {
             color: var(--accent-blue);
-            background: rgba(29, 155, 240, 0.12);
+            background: rgba(139, 123, 255, 0.12);
         }
 
         .header-save-btn {
@@ -1528,12 +1528,12 @@
         }
 
         .post-pin-btn:hover {
-            color: #1d9bf0;
-            background: rgba(29, 155, 240, 0.12);
+            color: var(--xn-accent);
+            background: rgba(139, 123, 255, 0.12);
         }
 
         .post-pin-btn.pinned {
-            color: #1d9bf0;
+            color: var(--xn-accent);
         }
 
         @keyframes listSlideFadeIn {
@@ -1729,8 +1729,8 @@
         }
 
         .comment-reply-box:focus-within {
-            border-color: #1d9bf0;
-            box-shadow: 0 12px 32px rgba(29, 155, 240, 0.18);
+            border-color: var(--xn-accent);
+            box-shadow: 0 12px 32px rgba(139, 123, 255, 0.18);
         }
 
         /* БОКСЫ 3+: Каждый комментарий — отдельная карточка */
@@ -2888,10 +2888,10 @@
         }
 
         .add-photo-btn:hover {
-            background: rgba(29, 155, 240, 0.16) !important;
-            color: #1d9bf0 !important;
+            background: rgba(139, 123, 255, 0.16) !important;
+            color: var(--xn-accent) !important;
             transform: scale(1.15) rotate(4deg);
-            box-shadow: 0 0 16px rgba(29, 155, 240, 0.35);
+            box-shadow: 0 0 16px rgba(139, 123, 255, 0.35);
         }
 
         .add-photo-btn:active {
@@ -2948,7 +2948,7 @@
         .post-item:hover {
             transform: translateY(-2px);
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3) !important;
-            border-color: rgba(29, 155, 240, 0.25) !important;
+            border-color: rgba(139, 123, 255, 0.25) !important;
         }
 
         .tweet-post-btn {
@@ -2982,8 +2982,8 @@
 
         .public-card:hover {
             transform: translateY(-3px) scale(1.01);
-            box-shadow: 0 12px 35px rgba(29, 155, 240, 0.18) !important;
-            border-color: rgba(29, 155, 240, 0.3) !important;
+            box-shadow: 0 12px 35px rgba(139, 123, 255, 0.18) !important;
+            border-color: rgba(139, 123, 255, 0.3) !important;
         }
         .mobile-drawer-overlay {
             display: none;
@@ -3110,8 +3110,8 @@
         }
 
         .input:focus, .search-input:focus, .tweet-textarea:focus {
-            border-color: #1d9bf0 !important;
-            box-shadow: 0 0 0 3.5px rgba(29, 155, 240, 0.2) !important;
+            border-color: var(--xn-accent) !important;
+            box-shadow: 0 0 0 3.5px rgba(139, 123, 255, 0.2) !important;
         }
     </style>
 <style>
@@ -4733,6 +4733,7 @@
 
 </style>
 
+    <link rel="stylesheet" href="/assets/xnight-redesign.css?v=1">
 </head>
 
 <body>
@@ -4777,7 +4778,7 @@
             <form id="authForm" onsubmit="handleSubmit(event)" novalidate>
 
                 <div class="box-brand" id="boxBrand">
-                    <img src="/brand-logo-v18.png?v=18" alt="XNight Logo" class="box-logo">
+                    <img src="/xnight-logo.svg?v=1" alt="XNight Logo" class="box-logo">
                     <span class="box-brand-title">XNight</span>
                 </div>
 
@@ -4867,7 +4868,7 @@
     ------------------------------------------------------------- -->
         <aside class="left-sidebar" id="leftSidebar">
             <div class="sidebar-brand" onclick="switchDockTab('feed')">
-                <img src="/brand-logo-v18.png?v=18" alt="XNight" class="sidebar-logo">
+                <img src="/xnight-logo.svg?v=1" alt="XNight" class="sidebar-logo">
                 <span class="sidebar-brand-name">XNight</span>
             </div>
 
@@ -5005,7 +5006,7 @@
                         </svg>
                     </button>
                     <div class="twitter-header-brand" id="headerDefaultBrand">
-                        <img src="/brand-logo-v18.png?v=18" alt="XNight" class="twitter-brand-logo">
+                        <img src="/xnight-logo.svg?v=1" alt="XNight" class="twitter-brand-logo">
                         <span class="twitter-brand-name" id="viewHeaderTitle">Лента</span>
                     </div>
                 </div>
@@ -5126,7 +5127,7 @@
                             <div style="display: flex; flex-direction: column; justify-content: center; gap: 2px;">
                                 <div style="font-size: 13px; color: var(--text-muted); font-weight: 700; line-height: 1.2;" data-i18n="shopBalanceLabel">Ваш баланс larps:</div>
                                 <div style="font-size: 28px; font-weight: 900; color: var(--text-main); line-height: 1.1; margin-top: 2px;" id="shopUserPoints">
-                                    <span id="shopPointsValue">0</span> <span style="font-size: 19px; font-weight: 700; color: #1d9bf0;">larps</span>
+                                    <span id="shopPointsValue">0</span> <span style="font-size: 19px; font-weight: 700; color: var(--xn-accent);">larps</span>
                                 </div>
                             </div>
                         </div>
@@ -5417,7 +5418,7 @@
                                         </button>
                                         <div class="adminCreateBadgePreview" style="margin-top: 5px; display: none; align-items: center; gap: 8px;">
                                             <img class="adminCreateBadgePreviewImg" src="" style="width: 24px; height: 24px; object-fit: contain; border-radius: 4px; border: 1px solid var(--border-color);">
-                                            <span style="font-size: 11px; color: var(--text-accent, #1d9bf0); cursor: pointer;" onclick="clearBadgeFileSelect()">Удалить</span>
+                                            <span style="font-size: 11px; color: var(--text-accent, var(--xn-accent)); cursor: pointer;" onclick="clearBadgeFileSelect()">Удалить</span>
                                         </div>
                                     </div>
                                     <div style="flex: 1;">
@@ -5436,7 +5437,7 @@
                                         <span style="font-size: 13px; font-weight: 700; color: var(--text-muted);">Цвет значка:</span>
                                         <input type="color" id="adminCreateBadgeColor" value="#1d9bf0" style="width: 32px; height: 32px; border: none; border-radius: 50%; background: none; cursor: pointer; padding: 0;">
                                     </div>
-                                    <button class="submit-button" onclick="createAdminSystemBadge()" style="margin-top: 0; padding: 10px 20px; font-weight: 800; background: linear-gradient(135deg, #1d9bf0, #805ad5); border-radius: 12px;">+ Создать значок</button>
+                                    <button class="submit-button" onclick="createAdminSystemBadge()" style="margin-top: 0; padding: 10px 20px; font-weight: 800; background: linear-gradient(135deg, var(--xn-accent), #805ad5); border-radius: 12px;">+ Создать значок</button>
                                 </div>
                             </div>
                         </div>
@@ -5600,7 +5601,7 @@
                                 паблика (@slug)</label>
                             <div
                                 id="newPublicSlugWrapper" style="display: flex; align-items: center; width: 100%; box-sizing: border-box; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 0 14px; transition: border-color 0.2s ease;">
-                                <span style="color: #1d9bf0; font-weight: 800; font-size: 16px; flex-shrink: 0;">@</span>
+                                <span style="color: var(--xn-accent); font-weight: 800; font-size: 16px; flex-shrink: 0;">@</span>
                                 <input type="text" id="newPublicSlug" maxlength="8"
                                     style="background: transparent; border: none; outline: none; color: var(--text-main); font-weight: 700; padding: 12px 6px; flex: 1; min-width: 0; width: 100%; font-size: 15px;"
                                     placeholder="tech_news"
@@ -5716,7 +5717,7 @@
                         <div style="display: flex; gap: 10px; align-items: center;">
                             <div
                                 style="display: flex; align-items: center; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 14px; padding: 0 14px; flex: 1;">
-                                <span style="color: #1d9bf0; font-weight: 800; font-size: 15px;">@</span>
+                                <span style="color: var(--xn-accent); font-weight: 800; font-size: 15px;">@</span>
                                 <input type="text" id="addAdminUsernameInput"
                                     style="background: transparent; border: none; outline: none; color: var(--text-main); font-weight: 700; padding: 12px 6px; width: 100%; font-size: 14.5px;"
                                     placeholder="Логин (например: alex)">
@@ -5966,7 +5967,7 @@
                         <div class="form-label">Цвет ника и NFT-юзернеймов</div>
                         <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; margin-top: 6px;">
                             <button type="button" onclick="selectPageHandleColorPreset('#9ca3af')" title="Серый (Стандартный)" style="width: 28px; height: 28px; border-radius: 50%; background: #9ca3af; border: 2px solid #ffffff; cursor: pointer;"></button>
-                            <button type="button" onclick="selectPageHandleColorPreset('#1d9bf0')" title="Голубой (XNight)" style="width: 28px; height: 28px; border-radius: 50%; background: #1d9bf0; border: 2px solid #ffffff; cursor: pointer;"></button>
+                            <button type="button" onclick="selectPageHandleColorPreset('var(--xn-accent)')" title="Голубой (XNight)" style="width: 28px; height: 28px; border-radius: 50%; background: var(--xn-accent); border: 2px solid #ffffff; cursor: pointer;"></button>
                             <button type="button" onclick="selectPageHandleColorPreset('#ef4444')" title="Красный Рубин" style="width: 28px; height: 28px; border-radius: 50%; background: #ef4444; border: 2px solid #ffffff; cursor: pointer;"></button>
                             <button type="button" onclick="selectPageHandleColorPreset('#f59e0b')" title="Золотой Янтарь" style="width: 28px; height: 28px; border-radius: 50%; background: #f59e0b; border: 2px solid #ffffff; cursor: pointer;"></button>
                             <button type="button" onclick="selectPageHandleColorPreset('#a855f7')" title="Фиолетовый Неон" style="width: 28px; height: 28px; border-radius: 50%; background: #a855f7; border: 2px solid #ffffff; cursor: pointer;"></button>
@@ -6123,7 +6124,7 @@
                                 style="font-size: 13px; color: var(--text-muted); display: flex; align-items: center; gap: 4px;">
                                 <span>В ответ</span>
                                 <span id="replyToUserHandle"
-                                    style="color: #1d9bf0; font-weight: 700; background: rgba(29,155,240,0.1); padding: 2px 8px; border-radius: 10px;">@user</span>
+                                    style="color: var(--xn-accent); font-weight: 700; background: rgba(139, 123, 255,0.1); padding: 2px 8px; border-radius: 10px;">@user</span>
                             </div>
                             <button class="tweet-post-btn" onclick="submitCommentFromPage()"
                                 style="box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);">Ответить</button>
@@ -6425,7 +6426,7 @@
             <button class="modal-close" onclick="closeApple2faLoginModal()">&times;</button>
             
             <div style="text-align: center; margin-bottom: 16px; flex-shrink: 0;">
-                <div style="width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #1d9bf0, #0066cc); color: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(29, 155, 240, 0.3); margin-bottom: 10px;">
+                <div style="width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, var(--xn-accent), #0066cc); color: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(139, 123, 255, 0.3); margin-bottom: 10px;">
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                     </svg>
@@ -6592,7 +6593,7 @@
             </div>
 
             <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border-color);">
-                <label for="modalPostFileInput" class="add-photo-btn" title="Добавить фото или видео" style="display: inline-flex; align-items: center; gap: 6px; color: #1d9bf0; font-weight: 600; font-size: 14px; cursor: pointer;">
+                <label for="modalPostFileInput" class="add-photo-btn" title="Добавить фото или видео" style="display: inline-flex; align-items: center; gap: 6px; color: var(--xn-accent); font-weight: 600; font-size: 14px; cursor: pointer;">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                         <circle cx="8.5" cy="8.5" r="1.5"></circle>
@@ -6602,7 +6603,7 @@
                     <input type="file" id="modalPostFileInput" accept="image/*,video/*" style="display: none;" onchange="handleModalPostMediaSelect(event)">
                 </label>
 
-                <button class="tweet-post-btn" onclick="submitModalPost()" style="padding: 10px 24px; font-weight: 700; background: #1d9bf0; border-radius: 16px;">Опубликовать</button>
+                <button class="tweet-post-btn" onclick="submitModalPost()" style="padding: 10px 24px; font-weight: 700; background: var(--xn-accent); border-radius: 16px;">Опубликовать</button>
             </div>
         </div>
     </div>
@@ -6614,7 +6615,7 @@
             <img id="postImageModalImg" src="" style="max-width: 92vw; max-height: 85vh; border-radius: 12px; object-fit: contain; cursor: zoom-in; transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease; box-shadow: 0 20px 50px rgba(0,0,0,0.6);" onclick="togglePostImageZoom(event)">
             <div style="margin-top: 14px; display: flex; align-items: center; gap: 16px; color: rgba(255,255,255,0.75); font-size: 13.5px; background: rgba(0,0,0,0.5); padding: 8px 18px; border-radius: 20px; backdrop-filter: blur(8px);">
                 <span><svg class="xnight-icon" viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;display:inline-block;vertical-align:middle;flex-shrink:0;margin-right:5px;"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM16 16l5 5"/></svg>Нажмите на фото для зума</span>
-                <a id="postImageModalDownload" href="" download="image.jpg" target="_blank" style="color: #1d9bf0; text-decoration: none; display: flex; align-items: center; gap: 5px; font-weight: 700;" onclick="event.stopPropagation()">
+                <a id="postImageModalDownload" href="" download="image.jpg" target="_blank" style="color: var(--xn-accent); text-decoration: none; display: flex; align-items: center; gap: 5px; font-weight: 700;" onclick="event.stopPropagation()">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                     <span>Скачать</span>
                 </a>
@@ -6645,7 +6646,7 @@
                 </div>
 
                 <!-- Toggle 1: Blue Verified Checkmark -->
-                <label style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; cursor: pointer; transition: all 0.2s ease;" onmouseover="this.style.borderColor='#1d9bf0';" onmouseout="this.style.borderColor='var(--border-color)';">
+                <label style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; cursor: pointer; transition: all 0.2s ease;" onmouseover="this.style.borderColor='var(--xn-accent)';" onmouseout="this.style.borderColor='var(--border-color)';">
                     <div style="display: flex; align-items: center; gap: 12px;">
                         <svg width="24" height="24" viewBox="0 0 24 24" style="flex-shrink: 0;">
                             <path fill="#1d9bf0" d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.79-4-4-4-.495 0-.965.084-1.4.238C14.55 2.475 13.18 1.6 11.6 1.6c-1.58 0-2.95.875-3.6 2.148-.435-.154-.905-.238-1.4-.238-2.21 0-4 1.79-4 4 0 .495.084.965.238 1.4C1.575 9.55.7 10.92.7 12.5c0 1.58.875 2.95 2.148 3.6-.154.435-.238.905-.238 1.4 0 2.21 1.79 4 4 4 .495 0 .965-.084 1.4-.238 1.05 1.273 2.42 2.148 4 2.148 1.58 0 2.95-.875 3.6-2.148.435.154.905.238 1.4.238 2.21 0 4-1.79 4-4 0-.495-.084-.965-.238-1.4 1.273-1.05 2.148-2.42 2.148-4z"/>
@@ -6656,7 +6657,7 @@
                             <div style="font-size: 12.5px; color: var(--text-muted);">Верифицированный профиль XNight</div>
                         </div>
                     </div>
-                    <input type="checkbox" id="grantVerifiedCheckbox" style="width: 20px; height: 20px; accent-color: #1d9bf0; cursor: pointer;">
+                    <input type="checkbox" id="grantVerifiedCheckbox" style="width: 20px; height: 20px; accent-color: var(--xn-accent); cursor: pointer;">
                 </label>
 
                 <!-- Toggle 1.5: Красная галочка (Red Verified) -->
@@ -6703,9 +6704,9 @@
                         </div>
                     </div>
                     <div style="display: flex; gap: 8px; margin-bottom: 10px; align-items: center;">
-                        <input type="text" id="grantNftUsernameInput" placeholder="@username" style="flex: 1; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-main); font-size: 14px; font-family: inherit; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='#1d9bf0'" onblur="this.style.borderColor='var(--border-color)'">
+                        <input type="text" id="grantNftUsernameInput" placeholder="@username" style="flex: 1; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-main); font-size: 14px; font-family: inherit; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--xn-accent)'" onblur="this.style.borderColor='var(--border-color)'">
                         <input type="number" id="grantNftPriceInput" placeholder="Цена" value="10" min="1" style="width: 85px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-main); font-size: 14px; font-family: inherit; outline: none;">
-                        <button onclick="addNftUsernameToGrant()" style="padding: 10px 16px; border-radius: 12px; border: none; background: #1d9bf0; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">+ Добавить</button>
+                        <button onclick="addNftUsernameToGrant()" style="padding: 10px 16px; border-radius: 12px; border: none; background: var(--xn-accent); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">+ Добавить</button>
                     </div>
                     <div id="grantNftUsernamesList" style="display: flex; flex-wrap: wrap; gap: 6px; max-width: 100%;"></div>
                 </div>
@@ -6729,7 +6730,7 @@
 
             <div style="display: flex; gap: 10px;">
                 <button class="profile-edit-btn" onclick="closeGrantBadgesModal()" style="flex: 1; padding: 11px; font-weight: 700; border-radius: 12px;">Отмена</button>
-                <button class="tweet-post-btn" onclick="saveGrantedBadges()" style="flex: 1; padding: 11px; font-weight: 700; background: #1d9bf0; border-color: #1d9bf0; border-radius: 12px;">Выдать и сохранить</button>
+                <button class="tweet-post-btn" onclick="saveGrantedBadges()" style="flex: 1; padding: 11px; font-weight: 700; background: var(--xn-accent); border-color: var(--xn-accent); border-radius: 12px;">Выдать и сохранить</button>
             </div>
         </div>
     </div>
@@ -6897,7 +6898,7 @@
                                     </button>
                                     <div class="adminCreateBadgePreview" style="margin-top: 5px; display: none; align-items: center; gap: 8px;">
                                         <img class="adminCreateBadgePreviewImg" src="" style="width: 24px; height: 24px; object-fit: contain; border-radius: 4px; border: 1px solid var(--border-color);">
-                                        <span style="font-size: 11px; color: var(--text-accent, #1d9bf0); cursor: pointer;" onclick="clearBadgeFileSelect()">Удалить</span>
+                                        <span style="font-size: 11px; color: var(--text-accent, var(--xn-accent)); cursor: pointer;" onclick="clearBadgeFileSelect()">Удалить</span>
                                     </div>
                                 </div>
                                 <div style="flex: 1;">
@@ -6916,7 +6917,7 @@
                                     <span style="font-size: 13px; font-weight: 700; color: var(--text-muted);">Цвет значка:</span>
                                     <input type="color" id="adminCreateBadgeColor" value="#1d9bf0" style="width: 32px; height: 32px; border: none; border-radius: 50%; background: none; cursor: pointer; padding: 0;">
                                 </div>
-                                <button class="submit-button" onclick="createAdminSystemBadge()" style="margin-top: 0; padding: 10px 20px; font-weight: 800; background: linear-gradient(135deg, #1d9bf0, #805ad5); border-radius: 12px;">+ Создать значок</button>
+                                <button class="submit-button" onclick="createAdminSystemBadge()" style="margin-top: 0; padding: 10px 20px; font-weight: 800; background: linear-gradient(135deg, var(--xn-accent), #805ad5); border-radius: 12px;">+ Создать значок</button>
                             </div>
                         </div>
                     </div>
@@ -6985,7 +6986,7 @@
         <div class="mobile-drawer-content" onclick="event.stopPropagation()">
             <div class="mobile-drawer-header">
                 <div style="display: flex; align-items: center; gap: 10px;">
-                    <img src="/brand-logo-v18.png?v=18" alt="XNight" style="width: 32px; height: 32px;">
+                    <img src="/xnight-logo.svg?v=1" alt="XNight" style="width: 32px; height: 32px;">
                     <span class="sidebar-brand-name" style="font-size: 22px;">XNight</span>
                 </div>
                 <button class="modal-close" onclick="closeMobileDrawer()" style="position: static; font-size: 26px;">&times;</button>
@@ -7310,10 +7311,10 @@
                     " onmouseover="this.style.color='var(--text-main, #fff)'" onmouseout="this.style.color='var(--text-muted, #8e95a2)'">&times;</button>
 
                     <div style="
-                        width: 86px; height: 86px; border-radius: 50%; background: #1d9bf0;
+                        width: 86px; height: 86px; border-radius: 50%; background: var(--xn-accent);
                         display: flex; align-items: center; justify-content: center;
                         margin: 10px auto 20px; color: #ffffff;
-                        box-shadow: 0 8px 24px rgba(29, 155, 240, 0.25);
+                        box-shadow: 0 8px 24px rgba(139, 123, 255, 0.25);
                     ">
                         <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
                             <circle cx="12" cy="12" r="4"></circle>
@@ -7330,7 +7331,7 @@
                             display: inline-flex; align-items: center; gap: 8px; background: var(--input-bg, rgba(255, 255, 255, 0.08));
                             padding: 5px 14px 5px 6px; border-radius: 99px; margin-bottom: 22px; cursor: pointer;
                             border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08)); transition: background 0.2s, transform 0.2s;
-                        " onmouseover="this.style.background='rgba(29, 155, 240, 0.12)'; this.style.transform='scale(1.02)'" onmouseout="this.style.background='var(--input-bg, rgba(255, 255, 255, 0.08))'; this.style.transform='scale(1)'">
+                        " onmouseover="this.style.background='rgba(139, 123, 255, 0.12)'; this.style.transform='scale(1.02)'" onmouseout="this.style.background='var(--input-bg, rgba(255, 255, 255, 0.08))'; this.style.transform='scale(1)'">
                             ${ownerAvatarHtml}
                             <span style="font-weight: 700; font-size: 14px; color: var(--text-main, #ffffff);">${getUserDisplayNameHtml(ownerHandleClean, ownerDisplayName, ownerU)}</span>
                         </div>
@@ -7345,11 +7346,11 @@
                     </div>
 
                     <button type="button" onclick="copyNftLink('${escapeHtml(cleanNft)}')" style="
-                        background: #1d9bf0; color: #ffffff; font-size: 15px; font-weight: 700;
+                        background: var(--xn-accent); color: #ffffff; font-size: 15px; font-weight: 700;
                         padding: 13px 20px; border-radius: 16px; border: none; cursor: pointer;
                         width: 100%; margin-bottom: 10px; transition: background 0.2s, transform 0.15s; font-family: inherit; display: block;
-                        box-shadow: 0 4px 16px rgba(29, 155, 240, 0.25);
-                    " onmouseover="this.style.background='#1a8cd8'" onmouseout="this.style.background='#1d9bf0'">Скопировать ссылку</button>
+                        box-shadow: 0 4px 16px rgba(139, 123, 255, 0.25);
+                    " onmouseover="this.style.background='var(--xn-accent-strong)'" onmouseout="this.style.background='var(--xn-accent)'">Скопировать ссылку</button>
 
                     <button type="button" onclick="copyNftTag('${escapeHtml(cleanNft)}')" style="
                         background: transparent; color: var(--text-muted, #cbd5e1); font-size: 14px; font-weight: 700;
@@ -7639,7 +7640,7 @@
             if (!u || !Array.isArray(u.customBadges) || u.customBadges.length === 0) return '';
 
             return u.customBadges.map(b => {
-                const color = b.color || '#1d9bf0';
+                const color = b.color || 'var(--xn-accent)';
                 const icon = b.icon || '';
                 const title = escapeHtml(b.title || 'Значок');
                 const desc = escapeHtml(b.desc || 'Официальный значок профиля');
@@ -8090,7 +8091,7 @@
 
         const COSMETIC_PRESETS = {
             neonPink: { nameStart:'#ff3cac', nameEnd:'#784ba0', frameStyle:'glow', frameStart:'#ff3cac', frameEnd:'#8b5cf6', intensity:'strong', theme:'plum', handle:'#ec4899' },
-            cyberBlue: { nameStart:'#00c6ff', nameEnd:'#0072ff', frameStyle:'glow', frameStart:'#00c6ff', frameEnd:'#2563eb', intensity:'medium', theme:'navy', handle:'#1d9bf0' },
+            cyberBlue: { nameStart:'#00c6ff', nameEnd:'#0072ff', frameStyle:'glow', frameStart:'#00c6ff', frameEnd:'#2563eb', intensity:'medium', theme:'navy', handle:'var(--xn-accent)' },
             toxic: { nameStart:'#c6ff00', nameEnd:'#00d084', frameStyle:'gradient', frameStart:'#a8ff3e', frameEnd:'#00d084', intensity:'strong', theme:'graphite', handle:'#10b981' },
             royal: { nameStart:'#f0abfc', nameEnd:'#6d28d9', frameStyle:'gradient', frameStart:'#c084fc', frameEnd:'#6d28d9', intensity:'medium', theme:'plum', handle:'#a855f7' },
             ice: { nameStart:'#f8fafc', nameEnd:'#38bdf8', frameStyle:'glow', frameStart:'#e0f2fe', frameEnd:'#38bdf8', intensity:'soft', theme:'navy', handle:'#38bdf8' },
@@ -8283,7 +8284,7 @@
                 description: 'Официальное сообщество платформы XNight.',
                 avatarImg: null,
                 bannerImg: null,
-                bannerStyle: 'linear-gradient(135deg, #1d9bf0, #0044ff)',
+                bannerStyle: 'linear-gradient(135deg, var(--xn-accent), #0044ff)',
                 ownerHandle: 'admin',
                 admins: ['admin'],
                 members: ['admin'],
@@ -9928,7 +9929,7 @@
 
         const XNIGHT_SVG_STICKER_MARKUP = `
             <div class="svg-sticker-container" style="display: inline-flex; align-items: center; justify-content: center; width: 120px; height: 120px;">
-                <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 10px 25px rgba(29,155,240,0.4)); animation: floatMascot 3s ease-in-out infinite;">
+                <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 10px 25px rgba(139, 123, 255,0.4)); animation: floatMascot 3s ease-in-out infinite;">
                     <defs>
                         <linearGradient id="mascotGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
                             <stop offset="0%" stop-color="#1d9bf0"/>
@@ -10183,7 +10184,7 @@
             const el = document.createElement('div');
             el.id = 'bootSyncOverlay';
             el.style.cssText = 'position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg-color,#000);color:var(--text-main,#eff3f4);font-family:inherit;transition:opacity .25s ease;';
-            el.innerHTML = '<img src="/brand-logo-v18.png" alt="" style="width:56px;height:56px;object-fit:contain;animation:bootSyncPulse 1.2s ease-in-out infinite">'
+            el.innerHTML = '<img src="/xnight-logo.svg?v=1" alt="" style="width:56px;height:56px;object-fit:contain;animation:bootSyncPulse 1.2s ease-in-out infinite">'
                 + '<div style="font-weight:800;font-size:16px;">Синхронизация…</div>'
                 + '<div style="font-size:13px;color:var(--text-muted,#71767b);">Загружаем свежие данные</div>'
                 + '<style>@keyframes bootSyncPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.9);opacity:.6}}</style>';
@@ -12159,7 +12160,7 @@
                         </div>
                     </div>
                     <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
-                        <button onclick="openGrantBadgesModal('${escapeHtml(u.login)}')" style="padding: 6px 12px; border-radius: 10px; border: none; background: linear-gradient(135deg, #1d9bf0, #805ad5); color: #fff; font-weight: 700; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 8px rgba(29, 155, 240, 0.3);">
+                        <button onclick="openGrantBadgesModal('${escapeHtml(u.login)}')" style="padding: 6px 12px; border-radius: 10px; border: none; background: linear-gradient(135deg, var(--xn-accent), #805ad5); color: #fff; font-weight: 700; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 8px rgba(139, 123, 255, 0.3);">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
                             Выдать значки
                         </button>
@@ -13497,7 +13498,7 @@
             }
 
             const toast = document.createElement('div');
-            const bg = type === 'error' ? 'rgba(239, 68, 68, 0.95)' : (type === 'success' ? 'rgba(34, 197, 94, 0.95)' : 'rgba(29, 155, 240, 0.95)');
+            const bg = type === 'error' ? 'rgba(239, 68, 68, 0.95)' : (type === 'success' ? 'rgba(34, 197, 94, 0.95)' : 'rgba(139, 123, 255, 0.95)');
             toast.style.cssText = `background: ${bg}; color: #fff; padding: 10px 22px; border-radius: 16px; font-weight: 700; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); backdrop-filter: blur(12px); opacity: 0; transform: translateY(-12px); transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: auto;`;
             toast.textContent = msg;
 
@@ -13961,7 +13962,7 @@
                 }
             } catch(e) {}
             return [
-                { id: 'sb_dev', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzFkOWJmMCI+PHBhdGggZD0iTTEyIDJDNi40OCAyIDIgNi40OCAyIDEyczQuNDggMTAgMTAgMTAgMTAtNC40OCAxMC0xMFMxNy41MiAyIDYyIDJ6bTEgMTVoLTJ2LTZoMnY2em0wLThoLTJWN2gydjJ6Ii8+PC9zdmc+', title: 'Dev', desc: 'Официальный Разработчик XNight', color: '#1d9bf0' },
+                { id: 'sb_dev', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzFkOWJmMCI+PHBhdGggZD0iTTEyIDJDNi40OCAyIDIgNi40OCAyIDEyczQuNDggMTAgMTAgMTAgMTAtNC40OCAxMC0xMFMxNy41MiAyIDYyIDJ6bTEgMTVoLTJ2LTZoMnY2em0wLThoLTJWN2gydjJ6Ii8+PC9zdmc+', title: 'Dev', desc: 'Официальный Разработчик XNight', color: 'var(--xn-accent)' },
                 { id: 'sb_vip', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2Y1OWUwYiI+PHBhdGggZD0iTTIgNGwzIDEyaDE0bDMtMTItNiA3LTQtNy00IDctNi03eiIvPjwvc3ZnPg==', title: 'VIP', desc: 'Премиальный VIP статус XNight', color: '#f59e0b' },
                 { id: 'sb_mod', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzEwYjk4MSI+PHBhdGggZD0iTTEyIDFMMyA1djZjMCA1LjU1IDMuODQgMTAuNzQgOSAxMiB1LjE2LTEuMjYgOS02LjQ1IDktMTJWNWwtOS00em0wIDIuMThsNyAzLjEydjQuN2MwIDQuMTktMi45MiA4LjEzLTcgOS4xNC00LjA4LTEuMDEtNy00Ljk0LTctOS4xNHYtNC43bDctMy4xMnoiLz48L3N2Zz4=', title: 'Модератор', desc: 'Модератор платформы XNight', color: '#10b981' },
                 { id: 'sb_pro', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzgiNWNmNiI+PHBhdGggZD0iTTEyIDE3LjI3TDE4LjE4IDIxbC0xLjY0LTcuMDNMMjIgOS4yNGwtNy4xOS0uNjFMMTIgMkw5LjE5IDguNjMgMiA5LjI0bDUuNDYgNC43M0w1LjgyIDIxeiIvPjwvc3ZnPg==', title: 'PRO', desc: 'Официальный PRO аккаунт', color: '#8b5cf6' }
@@ -13985,7 +13986,7 @@
             let desc = '';
             descInputs.forEach(i => { if (i.value.trim()) desc = i.value.trim(); });
 
-            let color = '#1d9bf0';
+            let color = 'var(--xn-accent)';
             colorInputs.forEach(i => { if (i.value) color = i.value; });
 
             const icon = uploadedBadgePngBase64 || '';
@@ -14081,7 +14082,7 @@
             }
 
             container.innerHTML = systemBadges.map(b => {
-                const color = b.color || '#1d9bf0';
+                const color = b.color || 'var(--xn-accent)';
 
                 const assignedUsers = allUsers.filter(u => Array.isArray(u.customBadges) && u.customBadges.some(cb => cb.title === b.title || cb.id === b.id));
 
@@ -14113,7 +14114,7 @@
                         <!-- Assign badge section -->
                         <div style="display: flex; align-items: center; gap: 8px; pt-2; border-top: 1px solid var(--border-color); padding-top: 10px;">
                             <input type="text" id="${assignInputId}" placeholder="Выдать пользователю (@username)..." style="flex: 1; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); font-size: 13px; outline: none;">
-                            <button onclick="assignBadgeToUserFromAdmin('${b.id}', '${assignInputId}')" style="padding: 8px 14px; border-radius: 10px; border: none; background: #1d9bf0; color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;">+ Выдать</button>
+                            <button onclick="assignBadgeToUserFromAdmin('${b.id}', '${assignInputId}')" style="padding: 8px 14px; border-radius: 10px; border: none; background: var(--xn-accent); color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;">+ Выдать</button>
                         </div>
 
                         ${assignedUsers.length > 0 ? `
@@ -14670,7 +14671,7 @@
                                 <div style="font-size: 12.5px; color: var(--text-muted);">@${escapeHtml(p.slug || p.handle || '')} • Автор: @${escapeHtml(p.ownerHandle || 'системный')}</div>
                             </div>
                         </div>
-                        <button type="button" onclick="toggleAdminPublicFeatured('${p.id}', ${!isFeatured})" style="padding: 8px 14px; border-radius: 10px; border: none; font-size: 13px; font-weight: 800; cursor: pointer; background: ${isFeatured ? 'rgba(239, 68, 68, 0.15)' : '#1d9bf0'}; color: ${isFeatured ? '#ef4444' : '#ffffff'}; transition: opacity 0.2s;">
+                        <button type="button" onclick="toggleAdminPublicFeatured('${p.id}', ${!isFeatured})" style="padding: 8px 14px; border-radius: 10px; border: none; font-size: 13px; font-weight: 800; cursor: pointer; background: ${isFeatured ? 'rgba(239, 68, 68, 0.15)' : 'var(--xn-accent)'}; color: ${isFeatured ? '#ef4444' : '#ffffff'}; transition: opacity 0.2s;">
                             ${isFeatured ? '<svg class="xnight-icon" viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;display:inline-block;vertical-align:middle;flex-shrink:0;margin-right:4px;"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>Убрать из топа' : '<svg class="xnight-icon" viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;display:inline-block;vertical-align:middle;flex-shrink:0;margin-right:4px;"><path fill="currentColor" d="M12 2.5l2.9 6.05 6.6.86-4.85 4.6 1.2 6.54L12 17.4l-5.85 3.15 1.2-6.54L2.5 9.41l6.6-.86L12 2.5z"/></svg>Добавить в Топ'}
                         </button>
                     </div>
@@ -15474,7 +15475,7 @@ function showDashboard(user) {
             if (actionBtnArea) {
                 const recipientLabel = isMyProfile ? 'себе' : (displayUser.name || displayUser.login);
                 const giftBtnHtml = canSendGift ? `
-                    <button class="profile-gift-icon-btn" onclick="openGiftStoreModal('${displayUser.login}', '${escapeHtml(recipientLabel)}')" style="width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; flex-shrink: 0;" onmouseover="this.style.background='rgba(29, 155, 240, 0.12)'; this.style.borderColor='#1d9bf0'; this.style.color='#1d9bf0';" onmouseout="this.style.background='var(--card-bg)'; this.style.borderColor='var(--border-color)'; this.style.color='var(--text-main)';" title="${isMyProfile ? 'Подарок себе' : 'Подарить подарок'}">
+                    <button class="profile-gift-icon-btn" onclick="openGiftStoreModal('${displayUser.login}', '${escapeHtml(recipientLabel)}')" style="width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; flex-shrink: 0;" onmouseover="this.style.background='rgba(139, 123, 255, 0.12)'; this.style.borderColor='var(--xn-accent)'; this.style.color='var(--xn-accent)';" onmouseout="this.style.background='var(--card-bg)'; this.style.borderColor='var(--border-color)'; this.style.color='var(--text-main)';" title="${isMyProfile ? 'Подарок себе' : 'Подарить подарок'}">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="20 12 20 22 4 22 4 12"></polyline>
                             <rect x="2" y="7" width="20" height="5"></rect>
@@ -15720,7 +15721,7 @@ function showDashboard(user) {
                     </div>
                     <div style="display: flex; align-items: center; gap: 4px;">
                         ${isMyProfile ? `<button class="post-pin-btn ${isPinned ? 'pinned' : ''}" onclick="event.stopPropagation(); togglePinPost('${post.id}')" title="${isPinned ? 'Открепить публикацию' : 'Закрепить публикацию'}">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="${isPinned ? '#1d9bf0' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="${isPinned ? 'var(--xn-accent)' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="12" y1="17" x2="12" y2="22"></line>
                                 <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a1 1 0 0 0 0-2H8a1 1 0 0 0 0 2h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/>
                             </svg>
@@ -18426,7 +18427,7 @@ function showDashboard(user) {
                 </div>
 
                 <div class="tweet-detail-actions-bar">
-                    <button class="post-action-btn comment-btn active" style="color: #1d9bf0;">
+                    <button class="post-action-btn comment-btn active" style="color: var(--xn-accent);">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                         </svg>
@@ -18487,7 +18488,7 @@ function showDashboard(user) {
                     <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                         <span class="post-author-name clickable-user" onclick="openUserProfile('${handle}')" style="font-weight: 700; color: var(--text-main); font-size: 15px;">
                             ${getAdminBadgeHtml(handle)}${getUserDisplayNameHtml(handle, name)}${getVerifiedBadgeHtml(handle)}
-                            ${isPostAuthorComment ? '<span style="margin-left: 6px; font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 12px; background: rgba(29, 155, 240, 0.15); color: #1d9bf0;">Автор</span>' : ''}
+                            ${isPostAuthorComment ? '<span style="margin-left: 6px; font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 12px; background: rgba(139, 123, 255, 0.15); color: var(--xn-accent);">Автор</span>' : ''}
                         </span>
                         <span class="post-time" style="color: var(--text-muted); font-size: 14px;">· ${displayTime}</span>
                     </div>
@@ -18500,7 +18501,7 @@ function showDashboard(user) {
                         </button>
                     ` : ''}
                 </div>
-                <div class="reply-to-tag">В ответ <span style="color: #1d9bf0; font-weight: 600;">@${escapeHtml(authorHandle)}</span></div>
+                <div class="reply-to-tag">В ответ <span style="color: var(--xn-accent); font-weight: 600;">@${escapeHtml(authorHandle)}</span></div>
                 <div class="post-text" style="margin-top: 4px;">${xnightRichText(c.text)}</div>
                 <div class="post-footer-actions" style="margin-top: 8px;">
                     <button class="post-action-btn like-btn ${isCLiked ? 'liked' : ''}" onclick="toggleCommentLike('${post.id}', '${c.id}', this)">
@@ -19115,7 +19116,7 @@ function showDashboard(user) {
                 description: bio,
                 avatarImg: avatar || null,
                 bannerImg: banner.startsWith('http') || banner.startsWith('data:') || banner.startsWith('/uploads/') ? banner : null,
-                bannerStyle: banner && !banner.startsWith('http') && !banner.startsWith('data:') && !banner.startsWith('/uploads/') ? banner : 'linear-gradient(135deg, #1d9bf0, #0044ff)',
+                bannerStyle: banner && !banner.startsWith('http') && !banner.startsWith('data:') && !banner.startsWith('/uploads/') ? banner : 'linear-gradient(135deg, var(--xn-accent), #0044ff)',
                 ownerHandle: me.login.toLowerCase(),
                 admins: [me.login.toLowerCase()],
                 members: [me.login.toLowerCase()],
@@ -19169,7 +19170,7 @@ function showDashboard(user) {
 
             document.getElementById('publicDetailHeaderTitle').textContent = `${pub.name} (@${pub.slug})`;
 
-            const bannerBg = pub.bannerImg ? `url(${pub.bannerImg}) center/cover` : (pub.bannerStyle || 'linear-gradient(135deg, #1d9bf0, #0044ff)');
+            const bannerBg = pub.bannerImg ? `url(${pub.bannerImg}) center/cover` : (pub.bannerStyle || 'linear-gradient(135deg, var(--xn-accent), #0044ff)');
             const avatarContent = pub.avatarImg ? `<img src="${pub.avatarImg}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">` : (pub.name || 'P')[0].toUpperCase();
 
             let postCreationHtml = '';
@@ -19887,7 +19888,7 @@ function showDashboard(user) {
         function getMessageStatusSvg(m) {
             if (!m) return '';
             if (m.read) {
-                return `<svg width="19" height="15" viewBox="0 0 24 24" fill="none" stroke="#1d9bf0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-left: 4px; filter: drop-shadow(0 1px 3px rgba(29,155,240,0.6));" title="Прочитано">
+                return `<svg width="19" height="15" viewBox="0 0 24 24" fill="none" stroke="#1d9bf0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-left: 4px; filter: drop-shadow(0 1px 3px rgba(139, 123, 255,0.6));" title="Прочитано">
                     <path d="M18 6L7 17l-5-5"></path>
                     <path d="M22 6l-11 11-2.5-2.5"></path>
                 </svg>`;
@@ -19918,7 +19919,7 @@ function showDashboard(user) {
             msgEl.style.cssText = `display: flex; flex-direction: column; align-items: ${isMine ? 'flex-end' : 'flex-start'}; margin-bottom: 8px; width: 100%;`;
             msgEl.innerHTML = `
                 <div class="chat-bubble" style="
-                    background: ${isMine ? 'linear-gradient(135deg, #1d9bf0, #1a8cd8)' : 'var(--input-bg)'};
+                    background: ${isMine ? 'var(--xn-bubble-out)' : 'var(--input-bg)'};
                     color: ${isMine ? '#ffffff' : 'var(--text-main)'};
                     border: ${isMine ? 'none' : '1px solid var(--border-color)'};
                     border-radius: ${isMine ? '16px 16px 4px 16px' : '16px 16px 16px 4px'};
@@ -20033,7 +20034,7 @@ function showDashboard(user) {
                             msgEl.style.cssText = `display: flex; flex-direction: column; align-items: ${isMine ? 'flex-end' : 'flex-start'}; margin-bottom: 8px; width: 100%;`;
                             msgEl.innerHTML = `
                                 <div class="chat-bubble" style="
-                                    background: ${isMine ? 'linear-gradient(135deg, #1d9bf0, #1a8cd8)' : 'var(--input-bg)'};
+                                    background: ${isMine ? 'var(--xn-bubble-out)' : 'var(--input-bg)'};
                                     color: ${isMine ? '#ffffff' : 'var(--text-main)'};
                                     border: ${isMine ? 'none' : '1px solid var(--border-color)'};
                                     border-radius: ${isMine ? '16px 16px 4px 16px' : '16px 16px 16px 4px'};
@@ -20091,7 +20092,7 @@ function showDashboard(user) {
                         return `
                             <div class="chat-msg-row" data-msg-id="${m.id}" style="display: flex; flex-direction: column; align-items: ${isMine ? 'flex-end' : 'flex-start'}; margin-bottom: 8px; width: 100%;">
                                 <div class="chat-bubble" style="
-                                    background: ${isMine ? 'linear-gradient(135deg, #1d9bf0, #1a8cd8)' : 'var(--input-bg)'};
+                                    background: ${isMine ? 'var(--xn-bubble-out)' : 'var(--input-bg)'};
                                     color: ${isMine ? '#ffffff' : 'var(--text-main)'};
                                     border: ${isMine ? 'none' : '1px solid var(--border-color)'};
                                     border-radius: ${isMine ? '16px 16px 4px 16px' : '16px 16px 16px 4px'};
@@ -20155,7 +20156,7 @@ function showDashboard(user) {
 
                         <div class="chat-input-bar" style="padding: 10px 14px; border-top: 1px solid var(--border-color); background: var(--bg-color); display: flex; gap: 8px; align-items: center;">
                             <input type="file" id="directMessageImageInput" accept="image/*" style="display: none;" onchange="handleDirectMessageImageSelected(this)">
-                            <button type="button" onclick="triggerDirectMessageImageUpload()" style="width: 36px; height: 36px; border: none; background: transparent; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 0; transition: color 0.2s, transform 0.2s;" onmouseover="this.style.color='#1d9bf0'; this.style.transform='scale(1.1)';" onmouseout="this.style.color='var(--text-muted)'; this.style.transform='scale(1)';" title="Прикрепить фото">
+                            <button type="button" onclick="triggerDirectMessageImageUpload()" style="width: 36px; height: 36px; border: none; background: transparent; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 0; transition: color 0.2s, transform 0.2s;" onmouseover="this.style.color='var(--xn-accent)'; this.style.transform='scale(1.1)';" onmouseout="this.style.color='var(--text-muted)'; this.style.transform='scale(1)';" title="Прикрепить фото">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                                     <circle cx="8.5" cy="8.5" r="1.5"></circle>
@@ -20163,7 +20164,7 @@ function showDashboard(user) {
                                 </svg>
                             </button>
                             <textarea id="directMessageInput" class="search-input" placeholder="${savedOpen ? 'Заметка для себя...' : 'Напишите сообщение...'}" onkeydown="handleChatKeydown(event)" oninput="this.style.height = '42px'; if (this.scrollHeight > 42) this.style.height = Math.min(this.scrollHeight, 120) + 'px';" style="flex: 1; height: 42px; min-height: 42px; max-height: 120px; border-radius: 20px; padding: 10px 16px; font-size: 14px; background: var(--input-bg); border: 1px solid var(--border-color); color: var(--text-main); outline: none; box-sizing: border-box; resize: none; font-family: inherit; line-height: 1.4;"></textarea>
-                            <button class="tweet-post-btn" onclick="sendDirectMessage()" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault()" style="width: 38px; height: 38px; padding: 0; border-radius: 50%; border: none; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: #1d9bf0; color: #fff; box-shadow: 0 2px 8px rgba(29, 155, 240, 0.35);" title="Отправить">
+                            <button class="tweet-post-btn" onclick="sendDirectMessage()" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault()" style="width: 38px; height: 38px; padding: 0; border-radius: 50%; border: none; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--xn-accent); color: #fff; box-shadow: 0 2px 8px rgba(139, 123, 255, 0.35);" title="Отправить">
                                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-left: -1px;">
                                     <line x1="22" y1="2" x2="11" y2="13"></line>
                                     <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
@@ -20257,7 +20258,7 @@ function showDashboard(user) {
                                 </div>
                                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
                                     <div style="font-size: 13.5px; color: ${partnerUnread > 0 ? 'var(--text-main)' : 'var(--text-muted)'}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; font-weight: ${partnerUnread > 0 ? '700' : '400'}; flex: 1;">
-                                        ${isMine ? '<span style="color: #1d9bf0; font-weight: 700;">Вы: </span>' : ''}${lastMsg.system ? (lastMsg.kind === 'gift_upgraded' ? 'Подарок улучшен' : 'Подарок') : escapeHtml(lastMsg.text || (lastMsg.image ? 'Фотография' : ''))}
+                                        ${isMine ? '<span style="color: var(--xn-accent); font-weight: 700;">Вы: </span>' : ''}${lastMsg.system ? (lastMsg.kind === 'gift_upgraded' ? 'Подарок улучшен' : 'Подарок') : escapeHtml(lastMsg.text || (lastMsg.image ? 'Фотография' : ''))}
                                     </div>
                                     ${partnerUnread > 0 ? `<span class="unread-count-badge" style="flex-shrink: 0; padding: 0 8px !important; height: 20px !important; font-size: 11px !important; font-weight: 800 !important;">${partnerBadgeStr} новых</span>` : ''}
                                 </div>
@@ -20271,7 +20272,7 @@ function showDashboard(user) {
                 <div class="messages-outer-wrap" style="padding: 16px 20px 0;">
                     <div style="font-size: 20px; font-weight: 800; color: var(--text-main); margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;">
                         <span>Сообщения</span>
-                        <button type="button" onclick="markAllDirectMessagesAsRead()" style="font-size: 13px; font-weight: 700; color: #1d9bf0; padding: 5px 12px; border-radius: 14px; background: rgba(29, 155, 240, 0.12); border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s ease;" onmouseover="this.style.background='rgba(29, 155, 240, 0.22)'" onmouseout="this.style.background='rgba(29, 155, 240, 0.12)'" title="Отметить все сообщения как прочитанные">
+                        <button type="button" onclick="markAllDirectMessagesAsRead()" style="font-size: 13px; font-weight: 700; color: var(--xn-accent); padding: 5px 12px; border-radius: 14px; background: rgba(139, 123, 255, 0.12); border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s ease;" onmouseover="this.style.background='rgba(139, 123, 255, 0.22)'" onmouseout="this.style.background='rgba(139, 123, 255, 0.12)'" title="Отметить все сообщения как прочитанные">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="20 6 9 17 4 12"></polyline>
                             </svg>
@@ -20694,11 +20695,11 @@ function showDashboard(user) {
                 if (bannerEl) bannerEl.value = pub.bannerImg || pub.bannerStyle || '';
                 if (avatarStatus) {
                     avatarStatus.textContent = pub.avatarImg ? 'Файл загружен' : 'Файл не выбран';
-                    avatarStatus.style.color = pub.avatarImg ? '#1d9bf0' : 'var(--text-muted)';
+                    avatarStatus.style.color = pub.avatarImg ? 'var(--xn-accent)' : 'var(--text-muted)';
                 }
                 if (bannerStatus) {
                     bannerStatus.textContent = (pub.bannerImg || pub.bannerStyle) ? 'Файл загружен' : 'Файл не выбран';
-                    bannerStatus.style.color = (pub.bannerImg || pub.bannerStyle) ? '#1d9bf0' : 'var(--text-muted)';
+                    bannerStatus.style.color = (pub.bannerImg || pub.bannerStyle) ? 'var(--xn-accent)' : 'var(--text-muted)';
                 }
             }
 
@@ -20822,7 +20823,7 @@ function showDashboard(user) {
                     if (currentAdminTabType === 'members') {
                         actionBtns = `
                             <div style="display:flex; gap:6px;">
-                                ${isOwner ? `<button onclick="togglePublicAdmin('${handle}')" style="background:${isTargetAdmin ? 'rgba(239,68,68,0.15)' : 'rgba(29,155,240,0.15)'}; color:${isTargetAdmin ? '#ef4444' : '#1d9bf0'}; border:none; padding:6px 12px; border-radius:10px; font-size:12.5px; font-weight:700; cursor:pointer;">
+                                ${isOwner ? `<button onclick="togglePublicAdmin('${handle}')" style="background:${isTargetAdmin ? 'rgba(239,68,68,0.15)' : 'rgba(139, 123, 255,0.15)'}; color:${isTargetAdmin ? '#ef4444' : 'var(--xn-accent)'}; border:none; padding:6px 12px; border-radius:10px; font-size:12.5px; font-weight:700; cursor:pointer;">
                                     ${isTargetAdmin ? 'Снять админа' : '+ Админ'}
                                 </button>` : ''}
                                 <button onclick="togglePublicBan('${handle}')" style="background:rgba(239,68,68,0.15); color:#ef4444; border:none; padding:6px 12px; border-radius:10px; font-size:12.5px; font-weight:700; cursor:pointer;">
@@ -20846,12 +20847,12 @@ function showDashboard(user) {
                         `;
                     }
                 } else {
-                    actionBtns = `<span style="font-size:12px; font-weight:800; color:#1d9bf0; background:rgba(29,155,240,0.15); padding:3px 8px; border-radius:8px;">Создатель</span>`;
+                    actionBtns = `<span style="font-size:12px; font-weight:800; color:var(--xn-accent); background:rgba(139, 123, 255,0.15); padding:3px 8px; border-radius:8px;">Создатель</span>`;
                 }
 
                 item.innerHTML = `
                     <div style="display:flex; align-items:center; gap:10px;">
-                        ${targetU ? getUserAvatarHtml(targetU, 38) : `<div style="width:38px; height:38px; border-radius:50%; background:#1d9bf0; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800;">${handle[0].toUpperCase()}</div>`}
+                        ${targetU ? getUserAvatarHtml(targetU, 38) : `<div style="width:38px; height:38px; border-radius:50%; background:var(--xn-accent); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800;">${handle[0].toUpperCase()}</div>`}
                         <div>
                             <div style="font-weight:800; font-size:14.5px; color:var(--text-main);">${escapeHtml(name)}</div>
                             <div style="font-size:12.5px;">${getHandleHtml(handle)}</div>
@@ -21041,7 +21042,7 @@ function showDashboard(user) {
                 const name = typeof item === 'object' ? item.name : item;
                 const price = typeof item === 'object' && item.price ? item.price : 10;
                 return `
-                    <div style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 10px; background: rgba(29, 155, 240, 0.1); border: 1px solid rgba(29, 155, 240, 0.25); font-size: 13px; font-weight: 600; color: #1d9bf0; font-family: inherit; transition: all 0.2s;">
+                    <div style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 10px; background: rgba(139, 123, 255, 0.1); border: 1px solid rgba(139, 123, 255, 0.25); font-size: 13px; font-weight: 600; color: var(--xn-accent); font-family: inherit; transition: all 0.2s;">
                         <span>@${escapeHtml(name)} — ${price} Larpton</span>
                         <span onclick="removeNftUsernameFromGrant(${idx})" style="cursor: pointer; opacity: 0.6; font-size: 16px; line-height: 1; transition: opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.6'">&times;</span>
                     </div>
@@ -21111,7 +21112,7 @@ function showDashboard(user) {
             const icon = (iconInput ? iconInput.value : '').trim() || '';
             const title = (titleInput ? titleInput.value : '').trim();
             const desc = (descInput ? descInput.value : '').trim();
-            const color = colorInput ? colorInput.value : '#1d9bf0';
+            const color = colorInput ? colorInput.value : 'var(--xn-accent)';
 
             if (!title) {
                 alert('Укажите название значка!');
@@ -21148,7 +21149,7 @@ function showDashboard(user) {
                 return;
             }
             tempCustomBadges.forEach(b => {
-                const color = b.color || '#1d9bf0';
+                const color = b.color || 'var(--xn-accent)';
                 const badgeIdentifier = b.id || b.title;
                 const item = document.createElement('div');
                 item.style.cssText = `background: ${color}20; color: ${color}; border: 1px solid ${color}50; padding: 5px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;`;
@@ -21478,8 +21479,8 @@ function showDashboard(user) {
                 const bLang = btn.getAttribute('data-lang');
                 const check = btn.querySelector('.lang-check-icon');
                 if (bLang === lang) {
-                    btn.style.borderColor = '#1d9bf0';
-                    btn.style.background = 'rgba(29, 155, 240, 0.08)';
+                    btn.style.borderColor = 'var(--xn-accent)';
+                    btn.style.background = 'rgba(139, 123, 255, 0.08)';
                     if (check) check.style.display = 'block';
                 } else {
                     btn.style.borderColor = 'var(--border-color)';
