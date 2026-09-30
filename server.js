@@ -327,7 +327,7 @@ app.use(errorHandler);
 // Boot
 // ---------------------------------------------------------------------------
 const server = http.createServer(app);
-ws.setup(server);
+const wss = ws.setup(server);
 
 db.load();
 require('./lib/sanitizeDb').run();
@@ -391,6 +391,11 @@ function shutdown(signal) {
     log.info('server closed');
     process.exit(0);
   });
+  // Open websockets and keep-alive sockets would hold server.close() open
+  // until the 8s timeout (8s of downtime on every deploy).
+  try { for (const client of wss.clients) client.terminate(); wss.close(); } catch (e) { /* ignore */ }
+  if (typeof server.closeIdleConnections === 'function') server.closeIdleConnections();
+  setTimeout(() => { if (typeof server.closeAllConnections === 'function') server.closeAllConnections(); }, 1500).unref();
 
   // Do not hang forever on lingering keep-alive sockets.
   setTimeout(() => {
