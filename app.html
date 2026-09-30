@@ -55,7 +55,7 @@
     <!-- Saved Messages, collectible backdrops, sticker loading. -->
     <script src="/xnight-gifts.js?v=1300"></script>
     <link rel="stylesheet" href="/anon-numbers.css?v=3">
-    <script src="/anon-numbers.js?v=5"></script>
+    <script src="/anon-numbers.js?v=6"></script>
     <link rel="stylesheet" href="/premium.css?v=2">
     <script src="/premium.js?v=1"></script>
     <link rel="stylesheet" href="/soundlarp.css?v=4">
@@ -2578,17 +2578,18 @@
         }
 
         .CryptoCurrency__icon {
-            border-radius: 50%;
-            background-color: var(--background_skeleton, transparent);
-            background-image: url('https://getgems.io/_next/static/media/ton.799f4517.png');
-            background-size: cover;
+            border-radius: 0;
+            background-color: transparent;
+            background-image: url('/emoji_1.png');
+            background-size: contain;
+            background-repeat: no-repeat;
             background-position: center;
             display: inline-block;
             vertical-align: middle;
         }
 
         .CryptoCurrency--ton .CryptoCurrency__icon {
-            background-image: url('https://getgems.io/_next/static/media/ton.799f4517.png');
+            background-image: url('/emoji_1.png');
         }
 
         html.modal-open, body.modal-open {
@@ -7353,8 +7354,8 @@
                     <div style="font-size: 14px; color: var(--text-muted, #a1a9b8); line-height: 1.5; margin-bottom: 26px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px;">
                         <span>Это имя получено на платформе <strong>${escapeHtml(nftMarket)}</strong> ${acqDateStr} за</span>
                         <span style="display: inline-flex; align-items: center; gap: 4px;">
-                            <span class="CryptoCurrency__icon" style="width: 17px; height: 17px; border-radius: 50%; background: url('https://getgems.io/_next/static/media/ton.799f4517.png') center/cover no-repeat; display: inline-block; vertical-align: middle; margin: 0 1px 1px 2px;"></span>
-                            <strong style="color: var(--text-main, #fff);">${nftPrice} Larpton</strong>
+                            <span class="CryptoCurrency__icon" style="width: 17px; height: 17px; border-radius: 50%; background: url('/emoji_1.png') center/cover no-repeat; display: inline-block; vertical-align: middle; margin: 0 1px 1px 2px;"></span>
+                            <strong style="color: var(--text-main, #fff);">${nftPrice} nights</strong>
                         </span>
                     </div>
 
@@ -10170,7 +10171,8 @@
                     if (document.visibilityState !== 'visible' || !getActiveSession()) return;
                     // Do not start JSON parsing in the middle of a click/scroll burst.
                     if (window.lastLocalUserActivity && Date.now() - window.lastLocalUserActivity < 900) return;
-                    await checkRealtimeRevisions(true);
+                    // Offline or server restarting: the next tick retries.
+                    try { await checkRealtimeRevisions(true); } catch (e) { /* retry later */ }
                 };
                 if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 1800 });
                 else setTimeout(run, 120);
@@ -20450,8 +20452,7 @@ function showDashboard(user) {
                         wsConnection.send(JSON.stringify({ type: 'user_presence', userHandle: me.login }));
                     }
                     // Anything that changed while the socket was down is fetched now.
-                    if (me && typeof checkRealtimeRevisions === 'function') checkRealtimeRevisions(true).catch(() => {});
-                    checkRealtimeRevisions(true).catch(() => {});
+                    if (typeof checkRealtimeRevisions === 'function') checkRealtimeRevisions(true).catch(() => {});
                 };
 
                 wsConnection.onmessage = (event) => {
@@ -21130,7 +21131,7 @@ function showDashboard(user) {
                 const price = typeof item === 'object' && item.price ? item.price : 10;
                 return `
                     <div style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 10px; background: rgba(139, 123, 255, 0.1); border: 1px solid rgba(139, 123, 255, 0.25); font-size: 13px; font-weight: 600; color: var(--xn-accent); font-family: inherit; transition: all 0.2s;">
-                        <span>@${escapeHtml(name)} — ${price} Larpton</span>
+                        <span>@${escapeHtml(name)} — ${price} nights</span>
                         <span onclick="removeNftUsernameFromGrant(${idx})" style="cursor: pointer; opacity: 0.6; font-size: 16px; line-height: 1; transition: opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.6'">&times;</span>
                     </div>
                 `;
@@ -21416,6 +21417,66 @@ function showDashboard(user) {
 
     <script>
         // Settings & Sessions Logic
+        /* --- Settings → Sessions: devices signed in to this account --- */
+        function describeUserAgent(ua) {
+            ua = String(ua || '');
+            const os = /iPhone|iPad/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : /Mac OS X|Macintosh/.test(ua) ? 'macOS'
+                : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : '';
+            const br = /Edg\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /YaBrowser/.test(ua) ? 'Яндекс Браузер'
+                : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : /XNight|Electron/.test(ua) ? 'XNight Desktop' : '';
+            return [br, os].filter(Boolean).join(' · ') || 'Неизвестное устройство';
+        }
+
+        async function renderSessionsList() {
+            const box = document.getElementById('sessionsListContainer');
+            if (!box) return;
+            box.innerHTML = '<div style="color: var(--text-muted); font-size: 13.5px;">Загрузка…</div>';
+            let list = [];
+            try {
+                const res = await fetch('/api/sessions');
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Ошибка');
+                list = Array.isArray(data.sessions) ? data.sessions : [];
+            } catch (e) {
+                box.innerHTML = '<div style="color: #ef4444; font-size: 13.5px;">Не удалось загрузить сессии</div>';
+                return;
+            }
+            const fmt = (t) => t ? new Date(t).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
+            const rows = list.map(s => `
+                <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--input-bg);">
+                    <div style="flex: 1; min-width: 0;">
+                        <div style="font-weight: 700; font-size: 14px; color: var(--text-main);">${escapeHtml(describeUserAgent(s.userAgent))}${s.current ? ' <span style="font-size: 11.5px; font-weight: 700; color: #22c55e; margin-left: 6px;">это устройство</span>' : ''}</div>
+                        <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">${escapeHtml(s.ip || 'IP скрыт')} · активность ${escapeHtml(fmt(s.lastSeenAt))}</div>
+                    </div>
+                    ${s.current ? '' : `<button type="button" class="profile-edit-btn" style="padding: 8px 12px; font-size: 13px; color: #ef4444;" onclick="revokeSessionFromSettings('${escapeHtml(s.id)}')">Завершить</button>`}
+                </div>`).join('');
+            const others = list.filter(s => !s.current).length;
+            box.innerHTML = (rows || '<div style="color: var(--text-muted); font-size: 13.5px;">Нет активных сессий</div>')
+                + (others ? `<button type="button" class="submit-button" style="margin-top: 6px; background: rgba(239, 68, 68, 0.12); color: #ef4444;" onclick="revokeOtherSessionsFromSettings()">Завершить все другие сессии (${others})</button>` : '');
+        }
+
+        async function revokeSessionFromSettings(id) {
+            try {
+                const res = await fetch('/api/sessions/revoke', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+                if (!res.ok) throw new Error();
+                showCustomMessage('Сессия завершена');
+            } catch (e) {
+                showCustomMessage('Не удалось завершить сессию', true);
+            }
+            renderSessionsList();
+        }
+
+        async function revokeOtherSessionsFromSettings() {
+            try {
+                const res = await fetch('/api/sessions/revoke_others', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+                if (!res.ok) throw new Error();
+                showCustomMessage('Все другие сессии завершены');
+            } catch (e) {
+                showCustomMessage('Не удалось завершить сессии', true);
+            }
+            renderSessionsList();
+        }
+
         function openSettingsModal() {
             const modal = document.getElementById('settingsModal');
             if (modal) {
@@ -21430,7 +21491,7 @@ function showDashboard(user) {
                     const currentColor = me.handleColor || '#9ca3af';
                     const picker = document.getElementById('handleColorPicker');
                     if (picker) picker.value = currentColor;
-                    updateHandleColorPreview(currentColor);
+                    if (typeof updateHandleColorPreview === 'function') updateHandleColorPreview(currentColor);
                     const avatar = document.getElementById('settingsUserAvatar');
                     if (avatar) avatar.textContent = (me.name || me.login || 'U')[0].toUpperCase();
                     const name = document.getElementById('settingsUserName');
@@ -21481,7 +21542,7 @@ function showDashboard(user) {
                 loadPrivacySettingsIntoUI();
             }
             if (tab === 'security') { paneId = 'settingsPaneSecurity'; refreshTotpStatus(); }
-            if (tab === 'sessions') paneId = 'settingsPaneSessions';
+            if (tab === 'sessions') { paneId = 'settingsPaneSessions'; renderSessionsList(); }
             if (tab === 'language') paneId = 'settingsPaneLanguage';
             const pane = document.getElementById(paneId);
             if (pane) pane.style.display = 'block';
@@ -23998,10 +24059,10 @@ function showDashboard(user) {
 })();
 </script>
 
-    <script src="/assets/market-v1312.js?v=1320"></script>
+    <script src="/assets/market-v1312.js?v=1321"></script>
     <script src="/assets/market-v1313.js?v=1313"></script>
     <script src="/assets/admin-nft-grant-v1315.js?v=1317"></script>
-    <script src="/assets/admin-numbers.js?v=1"></script>
+    <script src="/assets/admin-numbers.js?v=2"></script>
     <script src="/assets/admin-shop.js?v=1"></script>
     <script src="/assets/admin-premium.js?v=2"></script>
     <script src="/assets/admin-theme.js?v=2"></script>

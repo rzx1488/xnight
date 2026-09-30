@@ -73,10 +73,11 @@ router.post('/shop/buy', requireAuth, rateLimit.write(), (req, res) => {
 
   if (!itemId) return badRequest(res, 'Укажите товар');
 
-  const recipientHandle = helpers.normHandle(
-    req.body.recipientLogin || req.body.targetLogin || buyer.login,
-  );
-  const recipient = helpers.findUserByLogin(recipientHandle) || buyer;
+  const requested = req.body.recipientLogin || req.body.targetLogin;
+  const recipientHandle = helpers.normHandle(requested || buyer.login);
+  const recipient = helpers.findUserByLogin(recipientHandle);
+  // A typo in the recipient's handle must not turn into a purchase for yourself.
+  if (!recipient) return notFound(res, 'Получатель не найден');
 
   if (helpers.normHandle(recipient.login) !== helpers.normHandle(buyer.login) && !buyer.isAdmin) {
     const privacy = helpers.getUserPrivacy(recipient);
