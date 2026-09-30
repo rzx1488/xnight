@@ -264,3 +264,8 @@ body.light-theme .adm-filter button.is-on { color: #fff; }
 
 @keyframes adm-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .adm-pane { animation: none; } }
+
+/* Hide the legacy admin header and user cards until admin-theme.js has
+   replaced them, so the old panel never flashes on load. */
+#adminTabContent .twitter-brand-name:not([data-adm-decorated]),
+#adminUserList:not(.adm-user-list) { visibility: hidden; }
