@@ -276,3 +276,30 @@ html body.light-theme #mobileDrawerBtnPremium svg path {
     fill: var(--text-main) !important;
     stroke: var(--text-main) !important;
 }
+
+/* ---------- Balance chip (header) ---------- */
+.xn-balance {
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px 0 6px;
+    margin-right: 6px;
+    border-radius: 999px;
+    border: 1px solid var(--xn-accent-line);
+    background: var(--xn-accent-soft);
+    color: var(--text-main);
+    font: 700 14px/1 'Inter', system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background-color .15s ease, transform .12s ease;
+    white-space: nowrap;
+}
+.xn-balance:hover { background: rgba(139, 123, 255, 0.24); }
+.xn-balance:active { transform: scale(0.97); }
+.xn-balance img { width: 22px; height: 22px; border-radius: 50%; }
+.xn-balance small { font-size: 12px; font-weight: 600; color: var(--xn-accent-text); }
+.twitter-user-actions { display: flex; align-items: center; }
+@media (max-width: 420px) {
+    .xn-balance { padding: 0 10px 0 5px; margin-right: 2px; }
+    .xn-balance small { display: none; }
+}

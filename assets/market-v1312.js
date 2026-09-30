@@ -736,7 +736,7 @@
 
                             <strong>
                                 ${points1312(listing.price)}
-                                larps
+                                nights
                             </strong>
                         </div>
 
@@ -822,7 +822,7 @@
 
                         <strong>
                             ${points1312(listing.price)}
-                            larps
+                            nights
                         </strong>
                     </div>
 
@@ -947,7 +947,7 @@
         const floor = prices.length ? Math.min.apply(null, prices) : 0;
         box.innerHTML = [
             ['Лотов', points1312(all.length)],
-            ['От', floor ? points1312(floor) + ' larps' : '—'],
+            ['От', floor ? points1312(floor) + ' nights' : '—'],
             ['Мои', points1312(all.filter((l) => l.isMine).length)],
         ].map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
     }
@@ -1203,7 +1203,7 @@
                 || price > 1000000000
             ) {
                 notify1312(
-                    'Укажите целую цену от 1 до 1 000 000 000 larps',
+                    'Укажите целую цену от 1 до 1 000 000 000 nights',
                     true
                 );
 
@@ -1331,7 +1331,7 @@
 
             if (
                 !window.confirm(
-                    `Купить ${title} за ${points1312(listing.price)} larps?`
+                    `Купить ${title} за ${points1312(listing.price)} nights?`
                 )
             ) {
                 return;

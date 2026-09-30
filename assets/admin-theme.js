@@ -140,11 +140,11 @@
                 <div class="adm-user-ava">${avatar}</div>
                 <div class="adm-user-who">
                     <div class="adm-user-name">${name}${badge}${chips}</div>
-                    <div class="adm-user-sub"><span>@${esc(login)}</span>${u.email ? `<span>${esc(u.email)}</span>` : ''}<span class="adm-points">${fmt(u.points)} larps</span></div>
+                    <div class="adm-user-sub"><span>@${esc(login)}</span>${u.email ? `<span>${esc(u.email)}</span>` : ''}<span class="adm-points">${fmt(u.points)} nights</span></div>
                 </div>
             </div>
             <div class="adm-user-actions">
-                <button type="button" class="adm-act" onclick="adminAddPointsPrompt('${safe}')">${svg('<path d="M12 5v14M5 12h14"/>', 14)}Поинты</button>
+                <button type="button" class="adm-act" onclick="adminAddPointsPrompt('${safe}')">${svg('<path d="M12 5v14M5 12h14"/>', 14)}Nights</button>
                 <button type="button" class="adm-act" onclick="openGrantBadgesModal('${safe}')">${svg('<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>', 14)}Значки</button>
                 <button type="button" class="adm-act" onclick="admOpenPremium('${safe}')">${svg('<path d="M12 3l2.4 5.6L20 9.3l-4.3 3.9 1.2 5.8L12 16l-4.9 3 1.2-5.8L4 9.3l5.6-.7z"/>', 14)}Premium</button>
                 ${owner && u.isAdmin ? '<span class="adm-act is-locked">Главный админ</span>'

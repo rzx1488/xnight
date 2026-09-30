@@ -76,11 +76,11 @@
             <div class="field"><label for="rtp-slots">Отдача слот, %</label><input class="inp num" id="rtp-slots" type="number" min="50" max="99" step="0.5"></div>
           </div>
           <div class="two">
-            <div class="field"><label for="set-sell">Продажа подарков за larps</label><select class="inp" id="set-sell"><option value="1">Включена</option><option value="0">Отключена</option></select></div>
+            <div class="field"><label for="set-sell">Продажа подарков за nights</label><select class="inp" id="set-sell"><option value="1">Включена</option><option value="0">Отключена</option></select></div>
             <div class="field"><label for="set-sellrate">Курс продажи, % от оценки</label><input class="inp num" id="set-sellrate" type="number" min="0" max="100" step="1"></div>
           </div>
           <p class="hint">Отдача — какую долю ставки игра в среднем возвращает. Коэффициенты и шансы, которые видят игроки, считаются из неё, поэтому всегда совпадают с тем, что игра реально платит.</p>
-          <p class="hint">Ставка — суммарная цена подарков, которые игрок ставит. Выигрыш всегда выдаётся подарками, звёзды казино не начисляет. Слот ставится в larps: выигрыши копятся в банке слота, игрок ставит их снова или забирает подарками.</p>
+          <p class="hint">Ставка — суммарная цена подарков, которые игрок ставит. Выигрыш всегда выдаётся подарками, звёзды казино не начисляет. Слот ставится в nights: выигрыши копятся в банке слота, игрок ставит их снова или забирает подарками.</p>
           <div><button class="btn-gold" type="submit">Сохранить</button></div>
         </form>
       </section>
@@ -172,7 +172,7 @@
             <div class="field"><label for="pz-pattern">Узор</label><select class="inp" id="pz-pattern"></select></div>
           </div>
           <div class="two">
-            <div class="field"><label for="pz-price">Своя цена, larps (пусто — из магазина)</label><input class="inp num" id="pz-price" type="number" min="1" placeholder="из магазина"><p class="hint" id="pz-price-hint"></p></div>
+            <div class="field"><label for="pz-price">Своя цена, nights (пусто — из магазина)</label><input class="inp num" id="pz-price" type="number" min="1" placeholder="из магазина"><p class="hint" id="pz-price-hint"></p></div>
             <div class="field"><span class="lbl">Превью</span><div style="width:120px" id="pz-preview"></div></div>
           </div>
           <p class="hint" id="pz-left"></p>
@@ -212,7 +212,7 @@
           </div>
           <div class="three">
             <div class="field"><label for="v-rarityCap">Макс. «во сколько раз реже» на атрибут</label><input class="inp num" id="v-rarityCap" type="number" step="0.5" min="1"></div>
-            <div class="field"><label for="v-roundTo">Округлять до, larps</label><input class="inp num" id="v-roundTo" type="number" step="1" min="1"></div>
+            <div class="field"><label for="v-roundTo">Округлять до, nights</label><input class="inp num" id="v-roundTo" type="number" step="1" min="1"></div>
           </div>
           <p class="hint">Редкость: для каждого атрибута берётся «во сколько раз он реже», чем порог (не больше максимума), и прибавляется с весом. Пример при весе 0,35: модель 0,5% (×3 от порога 2%) и фон 1% (×2) дают 1 + 0,35 × (2 + 1) = ×2,05.</p>
           <div style="display:flex;gap:8px"><button class="btn-gold" type="submit">Сохранить</button><button class="btn" type="button" id="val-reset">Вернуть по умолчанию</button></div>
@@ -239,7 +239,7 @@
         <form class="form" id="cs-form">
           <div class="three">
             <div class="field"><label for="cs-name">Название</label><input class="inp" id="cs-name" required placeholder="Стартовый"></div>
-            <div class="field"><label for="cs-price">Цена, larps</label><input class="inp num" id="cs-price" type="number" min="1" required placeholder="500"></div>
+            <div class="field"><label for="cs-price">Цена, nights</label><input class="inp num" id="cs-price" type="number" min="1" required placeholder="500"></div>
             <div class="field"><label for="cs-cover">Обложка</label><select class="inp" id="cs-cover"></select></div>
           </div>
           <div class="field"><span class="lbl">Картинка кейса</span>

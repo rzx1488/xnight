@@ -126,7 +126,7 @@
                         placeholder="100">
 
                     <span>
-                        larps
+                        nights
                     </span>
                 </div>
 
@@ -248,7 +248,7 @@
                             === 'function'
                         ) {
                             showCustomMessage(
-                                'Укажите целую цену от 1 до 1 000 000 000 larps',
+                                'Укажите целую цену от 1 до 1 000 000 000 nights',
                                 true
                             );
                         }

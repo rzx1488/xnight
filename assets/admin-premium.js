@@ -61,7 +61,7 @@
             <div class="aprem-grid">
                 <section class="aprem-card">
                     <div class="aprem-head"><h5>Тарифы и цены</h5><button type="button" class="aprem-btn is-ghost is-sm" data-a="add">+ Тариф</button></div>
-                    <div class="aprem-plan-head"><span>Название</span><span>Дней</span><span>Цена, larps</span><span></span></div>
+                    <div class="aprem-plan-head"><span>Название</span><span>Дней</span><span>Цена, nights</span><span></span></div>
                     <div class="aprem-plans" data-r="plans"></div>
                     <div class="aprem-row-end">
                         <span class="aprem-hint" data-r="dirty"></span>
@@ -172,7 +172,7 @@
 
     function logRow(e) {
         const plan = e.title || ((state.data.settings.plans.find((p) => p.id === e.plan) || {}).title) || e.plan;
-        const what = e.kind === 'buy' ? `купил «${esc(plan)}» за ${fmt(e.price)} larps`
+        const what = e.kind === 'buy' ? `купил «${esc(plan)}» за ${fmt(e.price)} nights`
             : e.kind === 'grant' ? `получил от @${esc(e.by)} ${e.forever ? 'бессрочный Premium' : esc(e.days) + ' дн.'}`
                 : e.kind === 'revoke' ? `лишён Premium (@${esc(e.by)})` : esc(e.kind);
         const t = Date.parse(e.at);
