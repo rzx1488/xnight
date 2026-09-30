@@ -19,5 +19,7 @@ jobs:
           PORT=8123 DB_FILE=/tmp/db.json node server.js > /tmp/server.log 2>&1 &
           for i in $(seq 1 20); do curl -fs localhost:8123/ >/dev/null && break; sleep 1; done
           for p in / /app /casino; do curl -fsS -o /dev/null -w "$p %{http_code}\n" "localhost:8123$p"; done
+      - name: Auth flow test
+        run: npm test
       - name: Audit dependencies
         run: npm audit --omit=dev --audit-level=high

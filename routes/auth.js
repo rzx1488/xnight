@@ -23,6 +23,8 @@ const { requireAuth } = require('../lib/middleware/auth');
 const rateLimit = require('../lib/middleware/rateLimit');
 const { asyncRoute, badRequest } = require('../lib/middleware/errors');
 
+const QRCode = require('qrcode');
+
 const router = express.Router();
 
 // In-memory, short-lived stores.
@@ -123,7 +125,7 @@ router.post('/login', rateLimit.login(), asyncRoute(async (req, res) => {
 
   // Step 1: e-mail code, when the account has an address on file.
   const email = String(user.email || '').trim();
-  if (email) {
+  if (email && config.auth.emailCodes) {
     if (!emailCode) {
       const issued = await mailer.issueCode({
         email, purpose: 'входа', keys: [login, email],
@@ -152,6 +154,7 @@ router.post('/login', rateLimit.login(), asyncRoute(async (req, res) => {
     return res.json({
       requires2FA: true,
       pending2fa: issuePending2fa(user),
+      totp: Boolean(user.twoFactorEnabled && user.twoFactorCode),
       questions: hasQuestions ? user.secQuestions.map((q) => q.q || '') : [],
       user: helpers.sanitizeUser(user, user),
     });
@@ -201,7 +204,7 @@ router.post('/register', rateLimit.register(), asyncRoute(async (req, res) => {
   if (email && doc.users.some((u) => String(u.email || '').toLowerCase() === email)) {
     return badRequest(res, 'Email уже используется');
   }
-  if (email && !mailer.checkCode(email, code, login)) {
+  if (email && config.auth.emailCodes && !mailer.checkCode(email, code, login)) {
     return badRequest(res, 'Неверный или просроченный код из e-mail');
   }
 
@@ -263,6 +266,9 @@ router.post('/send_email_code', rateLimit.email(), asyncRoute(async (req, res) =
     return badRequest(res, 'Email уже используется');
   }
 
+  // Codes are switched off: tell the client to register straight away.
+  if (!config.auth.emailCodes) return res.json({ success: true, skipCode: true });
+
   const issued = await mailer.issueCode({
     email, purpose: 'регистрации', keys: [email, login],
   });
@@ -274,6 +280,7 @@ router.post('/send_email_code', rateLimit.email(), asyncRoute(async (req, res) =
 }));
 
 router.post('/resend_email_code', rateLimit.email(), asyncRoute(async (req, res) => {
+  if (!config.auth.emailCodes) return res.json({ success: true, skipCode: true });
   const doc = db.get();
   const login = helpers.normHandle(req.body.login);
   const email = String(req.body.email || '').trim().toLowerCase();
@@ -325,9 +332,14 @@ router.post('/resend_email_code', rateLimit.email(), asyncRoute(async (req, res)
 // ---------------------------------------------------------------------------
 // TOTP (authenticator app)
 // ---------------------------------------------------------------------------
-router.post('/generate_totp_secret', requireAuth, (req, res) => {
-  res.json({ success: true, secret: cryptoUtil.generateTotpSecret() });
-});
+router.post('/generate_totp_secret', requireAuth, asyncRoute(async (req, res) => {
+  const secret = cryptoUtil.generateTotpSecret();
+  const label = encodeURIComponent(`XNight:${req.user.login}`);
+  const otpauth = `otpauth://totp/${label}?secret=${secret}&issuer=XNight&algorithm=SHA1&digits=6&period=30`;
+  // Rendered on the server so the secret never goes to a third-party QR service.
+  const qr = await QRCode.toString(otpauth, { type: 'svg', margin: 1, width: 220 });
+  res.json({ success: true, secret, otpauth, qr });
+}));
 
 router.post('/verify_2fa', rateLimit.login(), (req, res) => {
   const login = helpers.normHandle(req.body.login);
@@ -361,6 +373,10 @@ router.post('/save_2fa', requireAuth, (req, res) => {
   const code = String(req.body.code || req.body.pin || '').trim();
 
   if (disable) {
+    const current = String(user.twoFactorCode || '');
+    if (user.twoFactorEnabled && current && !cryptoUtil.verifyTotp(current, code)) {
+      return badRequest(res, 'Invalid 2FA code');
+    }
     user.twoFactorEnabled = false;
     user.twoFactorCode = null;
   } else {
