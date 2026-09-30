@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>xlarp casino — админ-панель</title>
+<link rel="icon" href="/brand-logo-v18.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/casino.css">
+<script src="/auth-client.js"></script>
+<script src="/casino-common.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="/casino/admin"><img src="/brand-logo-v18.png" alt="">xlarp casino<small>АДМИН</small></a>
+    <a class="hlink" href="/casino">К играм</a>
+    <a class="hlink" href="/app">В мессенджер</a>
+  </header>
+
+  <div class="gate" id="gate" hidden>
+    <h1>Нет доступа</h1>
+    <p class="muted" id="gate-msg">Эта страница доступна только администраторам.</p>
+    <p><a class="btn-gold" href="/app" style="display:inline-block;text-decoration:none">В мессенджер</a></p>
+  </div>
+
+  <div class="app" id="app" hidden>
+    <nav class="side" aria-label="Разделы">
+      <button data-tab="overview" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Обзор</button>
+      <button data-tab="withdrawals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>Заявки на вывод<span class="count" id="pendingCount" hidden>0</span></button>
+      <button data-tab="users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M23 21v-2a4 4 0 0 0-3-3.87"/></svg>Пользователи</button>
+      <button data-tab="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></svg>Магазин сайта</button>
+      <button data-tab="prizes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18"/></svg>Подарки-призы</button>
+      <button data-tab="valuation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Оценка</button>
+      <button data-tab="dupes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Антидюп</button>
+      <button data-tab="cases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 11h18M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M11 11v3h2v-3"/></svg>Кейсы</button>
+      <button data-tab="promo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12v8H4v-8M2 7h20v5H2zM12 22V7"/></svg>Промокоды</button>
+    </nav>
+
+    <main class="stack">
+      <!-- OVERVIEW -->
+      <section class="panel" data-panel="overview">
+        <h2>Обзор</h2>
+        <p class="lead">Сводка по всем ставкам с момента запуска казино.</p>
+        <div class="stats" id="ov-stats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div>
+      </section>
+      <section class="panel" data-panel="overview">
+        <h3>Настройки</h3>
+        <form class="form" id="set-form">
+          <div class="three">
+            <div class="field"><label for="set-min">Мин. ставка</label><input class="inp num" id="set-min" type="number" min="1"></div>
+            <div class="field"><label for="set-max">Макс. ставка</label><input class="inp num" id="set-max" type="number" min="1"></div>
+            <div class="field"><label for="set-on">Казино</label><select class="inp" id="set-on"><option value="1">Открыто</option><option value="0">Закрыто</option></select></div>
+          </div>
+          <div class="two">
+            <div class="field"><label for="set-maint">Техобслуживание</label><select class="inp" id="set-maint"><option value="0">Выключено</option><option value="1">Включено — только админы</option></select></div>
+            <div class="field"><label for="set-maint-msg">Текст для игроков</label><input class="inp" id="set-maint-msg" maxlength="300" placeholder="Казино на техническом обслуживании. Скоро вернёмся!"></div>
+          </div>
+          <div class="two">
+            <div class="field"><label for="set-dep">Внесение подарков из xlarp</label><select class="inp" id="set-dep"><option value="1">Включено</option><option value="0">Отключено</option></select></div>
+            <div class="field"><label for="set-inst">Вывод на свой аккаунт</label><select class="inp" id="set-inst"><option value="0">Через заявку</option><option value="1">Сразу, без заявки</option></select></div>
+          </div>
+          <div class="three">
+            <div class="field"><label for="rtp-crash">Отдача краш, %</label><input class="inp num" id="rtp-crash" type="number" min="50" max="99" step="0.5"></div>
+            <div class="field"><label for="rtp-dice">Отдача кубики, %</label><input class="inp num" id="rtp-dice" type="number" min="50" max="99" step="0.5"></div>
+            <div class="field"><label for="rtp-plinko">Отдача плинко, %</label><input class="inp num" id="rtp-plinko" type="number" min="50" max="99" step="0.5"></div>
+          </div>
+          <div class="three">
+            <div class="field"><label for="rtp-mines">Отдача мины, %</label><input class="inp num" id="rtp-mines" type="number" min="50" max="99" step="0.5"></div>
+            <div class="field"><label for="rtp-upgrade">Отдача апгрейд, %</label><input class="inp num" id="rtp-upgrade" type="number" min="50" max="99" step="0.5"></div>
+            <div class="field"><label for="set-minmines">Мин. количество мин</label><input class="inp num" id="set-minmines" type="number" min="1" max="24"></div>
+          </div>
+          <div class="three">
+            <div class="field"><label for="rtp-slots">Отдача слот, %</label><input class="inp num" id="rtp-slots" type="number" min="50" max="99" step="0.5"></div>
+          </div>
+          <div class="two">
+            <div class="field"><label for="set-sell">Продажа подарков за larps</label><select class="inp" id="set-sell"><option value="1">Включена</option><option value="0">Отключена</option></select></div>
+            <div class="field"><label for="set-sellrate">Курс продажи, % от оценки</label><input class="inp num" id="set-sellrate" type="number" min="0" max="100" step="1"></div>
+          </div>
+          <p class="hint">Отдача — какую долю ставки игра в среднем возвращает. Коэффициенты и шансы, которые видят игроки, считаются из неё, поэтому всегда совпадают с тем, что игра реально платит.</p>
+          <p class="hint">Ставка — суммарная цена подарков, которые игрок ставит. Выигрыш всегда выдаётся подарками, звёзды казино не начисляет. Слот ставится в larps: выигрыши копятся в банке слота, игрок ставит их снова или забирает подарками.</p>
+          <div><button class="btn-gold" type="submit">Сохранить</button></div>
+        </form>
+      </section>
+      <section class="panel" data-panel="overview">
+        <h3>Последние ставки</h3>
+        <div class="tscroll"><table><thead><tr><th>Игрок</th><th>Игра</th><th>Ставка</th><th>Коэфф.</th><th>Выигрыш</th><th>Время</th></tr></thead><tbody id="ov-recent"></tbody></table></div>
+      </section>
+
+      <!-- WITHDRAWALS -->
+      <section class="panel" data-panel="withdrawals" hidden>
+        <h2>Заявки на вывод</h2>
+        <p class="lead">Одобрение отправляет подарок в профиль указанного получателя с сервисным сообщением. Отклонение возвращает подарок в инвентарь игрока.</p>
+        <div class="seg" id="wd-filter" style="max-width:460px;margin-bottom:14px">
+          <button aria-pressed="true" data-v="pending">Новые</button><button aria-pressed="false" data-v="approved">Одобренные</button><button aria-pressed="false" data-v="rejected">Отклонённые</button><button aria-pressed="false" data-v="all">Все</button>
+        </div>
+        <div class="tscroll"><table><thead><tr><th>Подарок</th><th>Игрок</th><th>Получатель</th><th>Цена</th><th>Создана</th><th>Действие</th></tr></thead><tbody id="wd-list"></tbody></table></div>
+      </section>
+
+      <!-- USERS -->
+      <section class="panel" data-panel="users" hidden>
+        <h2>Пользователи</h2>
+        <p class="lead">Найдите игрока, чтобы изменить баланс, выдать подарок или посмотреть его историю.</p>
+        <div class="field" style="max-width:420px;margin-bottom:14px"><label for="u-q">Поиск по логину или имени</label><input class="inp" id="u-q" placeholder="username" autocomplete="off"></div>
+        <div class="tscroll"><table><thead><tr><th>Пользователь</th><th>Баланс</th><th>Подарков</th><th>Ставок</th><th>Поставил</th><th>Выиграл</th><th></th></tr></thead><tbody id="u-list"></tbody></table></div>
+      </section>
+      <section class="panel" data-panel="users" id="u-detail" hidden>
+        <h2 id="ud-title"></h2>
+        <p class="lead" id="ud-sub"></p>
+        <div class="form">
+          <form class="form" id="bal-form">
+            <h3>Баланс</h3>
+            <div class="three">
+              <div class="field"><label for="bal-delta">Сумма (минус — списать)</label><input class="inp num" id="bal-delta" type="number" required placeholder="1000"></div>
+              <div class="field" style="grid-column:span 2"><label for="bal-reason">Комментарий</label><input class="inp" id="bal-reason" placeholder="Пополнение, компенсация…"></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-gold" type="submit">Применить</button>
+              <button class="btn" type="button" data-quick="100">+100</button><button class="btn" type="button" data-quick="1000">+1 000</button><button class="btn" type="button" data-quick="10000">+10 000</button></div>
+          </form>
+          <form class="form" id="grant-form">
+            <h3>Выдать подарок</h3>
+            <div class="two">
+              <div class="field"><label for="grant-prize">Приз</label><select class="inp" id="grant-prize"></select></div>
+              <div class="field" style="justify-content:flex-end"><button class="btn-gold" type="submit">Выдать в инвентарь</button></div>
+            </div>
+          </form>
+        </div>
+      </section>
+      <section class="panel" data-panel="users" id="u-inv" hidden>
+        <h3>Подарки в казино</h3>
+        <p class="lead">Цену подарка в казино можно поправить. «Заморозить» — подарок нельзя поставить или вывести, пока его не разморозят.</p>
+        <div class="ggrid" id="ud-inv"></div>
+      </section>
+      <section class="panel" data-panel="users" id="u-xlarp" hidden>
+        <h3>Подарки в профиле xlarp</h3>
+        <p class="lead">Оценка каждого подарка и откуда она взялась. Можно назначить подарку свою цену для казино — она применится при внесении.</p>
+        <div class="ggrid" id="ud-xlarp"><p class="empty">Загрузка…</p></div>
+      </section>
+      <section class="panel" data-panel="users" id="u-hist" hidden>
+        <h3>История ставок</h3>
+        <div class="tscroll"><table><thead><tr><th>Игра</th><th>Ставка</th><th>Коэфф.</th><th>Выигрыш</th><th>Время</th></tr></thead><tbody id="ud-hist"></tbody></table></div>
+      </section>
+
+      <!-- SITE SHOP -->
+      <section class="panel" data-panel="shop" hidden>
+        <h2>Магазин сайта переехал в xlarp</h2>
+        <p class="lead">Цены, цены улучшения, тираж, продажи, показ и скрытие подарков и импорт из api.changes.tg теперь в админке мессенджера: вкладка «Магазин». Изменения там сразу действуют и в казино.</p>
+        <div><a class="btn-gold" href="/app#admin" id="shop-moved-link">Открыть «Магазин» в админке xlarp</a></div>
+      </section>
+      <!-- PRIZES -->
+      <section class="panel" data-panel="prizes" hidden>
+        <h2>Синхронизация с xlarp.online</h2>
+        <p class="lead" id="sync-status">Цены, тираж и номера подарков берутся из каталога магазина сайта.</p>
+        <button class="btn" id="sync-go" type="button">Синхронизировать сейчас</button>
+      </section>
+      <section class="panel" data-panel="prizes" hidden>
+        <h2 id="pz-title">Новый приз</h2>
+        <p class="lead">Призы — подарки из магазина xlarp. Цена берётся из магазина: обычный подарок стоит как в магазине, улучшенный — цена + цена улучшения. Номера улучшенных подарков идут общим счётчиком с сайтом, тираж тоже общий.</p>
+        <form class="form" id="pz-form">
+          <div class="two">
+            <div class="field"><label for="pz-item">Подарок из магазина</label><select class="inp" id="pz-item" required></select></div>
+            <div class="field"><label for="pz-name">Название в казино</label><input class="inp" id="pz-name" placeholder="по умолчанию — как в магазине"></div>
+          </div>
+          <div class="field"><span class="lbl">Тип</span>
+            <div class="seg" id="pz-type"><button type="button" aria-pressed="true" data-v="plain">Обычный</button><button type="button" aria-pressed="false" data-v="random">Улучшенный (рандом)</button><button type="button" aria-pressed="false" data-v="black">Улучшенный Black</button></div>
+            <p class="hint" id="pz-type-hint"></p>
+          </div>
+          <div class="two" id="pz-black" hidden>
+            <div class="field"><label for="pz-model">Модель</label><select class="inp" id="pz-model"></select></div>
+            <div class="field"><label for="pz-pattern">Узор</label><select class="inp" id="pz-pattern"></select></div>
+          </div>
+          <div class="two">
+            <div class="field"><label for="pz-price">Своя цена, larps (пусто — из магазина)</label><input class="inp num" id="pz-price" type="number" min="1" placeholder="из магазина"><p class="hint" id="pz-price-hint"></p></div>
+            <div class="field"><span class="lbl">Превью</span><div style="width:120px" id="pz-preview"></div></div>
+          </div>
+          <p class="hint" id="pz-left"></p>
+          <div style="display:flex;gap:8px"><button class="btn-gold" type="submit" id="pz-save">Добавить приз</button><button class="btn" type="button" id="pz-cancel" hidden>Отмена</button></div>
+        </form>
+      </section>
+      <section class="panel" data-panel="prizes" hidden>
+        <h3>Импорт всего магазина</h3>
+        <p class="lead">Добавляет все подарки из магазина сайта как призы: обычные и улучшенные (рандом), с ценами из магазина. Уже добавленные пропускаются. Black не добавляется — для него цену ставите сами в форме выше.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <label class="muted" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="imp-plain" checked> Обычные</label>
+          <label class="muted" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="imp-random" checked> Улучшенные (рандом)</label>
+          <label class="muted" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="imp-hidden"> И скрытые в магазине</label>
+          <button class="btn-gold" type="button" id="imp-go">Импортировать все</button>
+        </div>
+        <p class="hint" id="imp-result"></p>
+      </section>
+      <section class="panel" data-panel="prizes" hidden>
+        <h3>Все призы</h3>
+        <div class="ggrid" id="pz-list"></div>
+      </section>
+
+      <!-- VALUATION -->
+      <section class="panel" data-panel="valuation" hidden>
+        <h2>Оценка подарков</h2>
+        <p class="lead">Цена подарка из xlarp в казино = цена в магазине (+ цена улучшения для улучшенных) × редкость × совпадение цвета × чёрный фон. Цвет модели измеряется по её картинке. Оценка закрепляется за подарком при первом внесении — повторное внесение её не меняет.</p>
+        <form class="form" id="val-form">
+          <div class="three">
+            <div class="field"><label for="v-blackMult">Чёрный фон, ×</label><input class="inp num" id="v-blackMult" type="number" step="0.05" min="1"></div>
+            <div class="field"><label for="v-blackDarkMult">Тёмная модель на чёрном, ещё ×</label><input class="inp num" id="v-blackDarkMult" type="number" step="0.05" min="1"></div>
+            <div class="field"><label for="v-matchMult">Цвет модели в тон фону, ×</label><input class="inp num" id="v-matchMult" type="number" step="0.05" min="1"></div>
+          </div>
+          <div class="three">
+            <div class="field"><label for="v-hueTolerance">Допуск совпадения цвета, °</label><input class="inp num" id="v-hueTolerance" type="number" step="1" min="1" max="90"></div>
+            <div class="field"><label for="v-rarityRef">Редкость считается от, %</label><input class="inp num" id="v-rarityRef" type="number" step="0.1" min="0.1"></div>
+            <div class="field"><label for="v-rarityWeight">Вес редкости</label><input class="inp num" id="v-rarityWeight" type="number" step="0.05" min="0"></div>
+          </div>
+          <div class="three">
+            <div class="field"><label for="v-rarityCap">Макс. «во сколько раз реже» на атрибут</label><input class="inp num" id="v-rarityCap" type="number" step="0.5" min="1"></div>
+            <div class="field"><label for="v-roundTo">Округлять до, larps</label><input class="inp num" id="v-roundTo" type="number" step="1" min="1"></div>
+          </div>
+          <p class="hint">Редкость: для каждого атрибута берётся «во сколько раз он реже», чем порог (не больше максимума), и прибавляется с весом. Пример при весе 0,35: модель 0,5% (×3 от порога 2%) и фон 1% (×2) дают 1 + 0,35 × (2 + 1) = ×2,05.</p>
+          <div style="display:flex;gap:8px"><button class="btn-gold" type="submit">Сохранить</button><button class="btn" type="button" id="val-reset">Вернуть по умолчанию</button></div>
+        </form>
+      </section>
+
+      <!-- ANTI-DUPE -->
+      <section class="panel" data-panel="dupes" hidden>
+        <h2>Антидюп</h2>
+        <p class="lead">Подарки в инвентаре казино изолированы от основного сайта до вывода. Проверка ищет дубли на границах внесения и вывода.</p>
+        <button class="btn-gold" id="dup-scan" type="button">Проверить сейчас</button>
+        <div id="dup-list" style="margin-top:14px"></div>
+      </section>
+      <section class="panel" data-panel="dupes" hidden>
+        <h3>Журнал перемещений</h3>
+        <div class="field" style="max-width:420px;margin-bottom:12px"><label for="mv-q">Фильтр: логин, подарок, id</label><input class="inp" id="mv-q" placeholder="@username или Plush Pepe #12" autocomplete="off"></div>
+        <div class="tscroll"><table><thead><tr><th>Когда</th><th>Действие</th><th>Подарок</th><th>Откуда</th><th>Куда</th><th>Кто</th></tr></thead><tbody id="mv-list"></tbody></table></div>
+      </section>
+
+      <!-- CASES -->
+      <section class="panel" data-panel="cases" hidden>
+        <h2 id="cs-title">Новый кейс</h2>
+        <p class="lead">Кейс открывается за звёзды и выдаёт один подарок из списка (сначала из банка казино, иначе новый экземпляр в пределах тиража). Вес задаёт шанс: шанс = вес / сумма весов. Подарки берутся из «Подарков-призов». Распроданные и скрытые подарки в розыгрыше не участвуют.</p>
+        <form class="form" id="cs-form">
+          <div class="three">
+            <div class="field"><label for="cs-name">Название</label><input class="inp" id="cs-name" required placeholder="Стартовый"></div>
+            <div class="field"><label for="cs-price">Цена, larps</label><input class="inp num" id="cs-price" type="number" min="1" required placeholder="500"></div>
+            <div class="field"><label for="cs-cover">Обложка</label><select class="inp" id="cs-cover"></select></div>
+          </div>
+          <div class="field"><span class="lbl">Картинка кейса</span>
+            <div class="cs-image">
+              <div class="case-art" id="cs-image-preview"></div>
+              <div class="cs-image-side">
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button class="btn sm" type="button" id="cs-image-pick">Загрузить PNG</button>
+                  <input type="file" id="cs-image-file" accept="image/png,image/webp" hidden>
+                  <button class="btn sm" type="button" id="cs-image-clear">Убрать</button>
+                </div>
+                <p class="hint">PNG или WebP без фона, до 2 МБ, лучше квадрат 512×512. Без картинки на карточке показывается подарок-обложка. Или выберите готовую:</p>
+                <div class="cs-presets" id="cs-presets"></div>
+              </div>
+            </div>
+          </div>
+          <div class="field"><span class="lbl">Содержимое</span>
+            <div class="tscroll"><table><thead><tr><th>Подарок</th><th>Цена</th><th>Вес</th><th>Шанс</th><th></th></tr></thead><tbody id="cs-items"></tbody></table></div>
+            <div><button class="btn sm" type="button" id="cs-add">+ Добавить подарок</button></div>
+          </div>
+          <p class="hint" id="cs-ev">Средний выигрыш: —</p>
+          <div style="display:flex;gap:8px"><button class="btn-gold" type="submit" id="cs-save">Создать кейс</button><button class="btn" type="button" id="cs-cancel" hidden>Отмена</button></div>
+        </form>
+      </section>
+      <section class="panel" data-panel="cases" hidden>
+        <h3>Все кейсы</h3>
+        <div class="ggrid" id="cs-list"></div>
+      </section>
+
+      <!-- PROMO -->
+      <section class="panel" data-panel="promo" hidden>
+        <h2>Новый промокод</h2>
+        <p class="lead">Промокод даёт подарок, бесплатное открытие кейса или и то и другое. Звёзды промокоды не начисляют. Один аккаунт активирует код один раз.</p>
+        <form class="form" id="pr-form">
+          <div class="three">
+            <div class="field"><label for="pr-code">Код</label><input class="inp num" id="pr-code" placeholder="авто" style="text-transform:uppercase" autocomplete="off"></div>
+            <div class="field"><label for="pr-prize">Подарок</label><select class="inp" id="pr-prize"></select></div>
+            <div class="field"><label for="pr-case">Бесплатный кейс</label><select class="inp" id="pr-case"></select></div>
+          </div>
+          <div class="three">
+            <div class="field"><label for="pr-uses">Активаций (0 — без лимита)</label><input class="inp num" id="pr-uses" type="number" min="0" value="100"></div>
+            <div class="field"><label for="pr-hours">Срок, часов (пусто — бессрочно)</label><input class="inp num" id="pr-hours" type="number" min="1"></div>
+          </div>
+          <div><button class="btn-gold" type="submit">Создать</button></div>
+        </form>
+      </section>
+      <section class="panel" data-panel="promo" hidden>
+        <h3>Промокоды</h3>
+        <div class="tscroll"><table><thead><tr><th>Код</th><th>Награда</th><th>Активации</th><th>Истекает</th><th>Статус</th><th></th></tr></thead><tbody id="pr-list"></tbody></table></div>
+      </section>
+    </main>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+<script src="/casino-admin.js"></script>
+</body>
+</html>

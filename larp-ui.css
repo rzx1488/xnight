@@ -1,0 +1,1939 @@
+/* ===========================================================================
+   LarpSpace UI kit styles.
+
+   Companion to larp-ui.js: icons, confetti canvas, the purchase-confirmation
+   dialog and the gift-upgrade sequence. Uses the same custom properties as
+   app.html so light and dark themes are inherited rather than duplicated.
+   =========================================================================== */
+
+/* ===========================================================================
+   Scrollbars.
+
+   The app previously styled only #giftModalItemsGrid, so everywhere else fell
+   back to the platform default — a wide grey bar on Windows that clashed with
+   the dark theme and, on light backgrounds, did not read as part of the UI.
+
+   Approach follows Telegram WebK: the bar is invisible until the container is
+   hovered, sits inside the padding box so nothing reflows, and picks up its
+   colour from a custom property that follows the theme.
+   =========================================================================== */
+:root {
+    --scrollbar-color: rgba(255, 255, 255, 0.18);
+    --scrollbar-color-hover: rgba(255, 255, 255, 0.32);
+    --scrollbar-size: 6px;
+}
+
+body.light-theme {
+    --scrollbar-color: rgba(15, 20, 25, 0.18);
+    --scrollbar-color-hover: rgba(15, 20, 25, 0.34);
+}
+
+/* Firefox */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-color) transparent;
+}
+
+/* WebKit / Blink */
+::-webkit-scrollbar {
+    width: var(--scrollbar-size);
+    height: var(--scrollbar-size);
+    background: transparent;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+    border: none;
+}
+
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+::-webkit-scrollbar-button {
+    width: 0;
+    height: 0;
+    display: none;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: transparent;
+    border-radius: 999px;
+    /* Inset the thumb without changing the track width, so content does not
+       shift when the thumb appears. */
+    border: 1px solid transparent;
+    background-clip: padding-box;
+    transition: background-color 0.2s ease;
+    min-height: 40px;
+}
+
+/* Reveal on hover over the scrolling container, and while actively dragging. */
+:hover::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-color);
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+    background-color: var(--scrollbar-color-hover);
+}
+
+/* The page itself keeps a permanently visible thumb — a document-level bar that
+   only appears on hover is disorienting. */
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-color);
+}
+
+/* Horizontal strips (gift rows, tab bars) scroll by drag and swipe, so the bar
+   is pure noise there. */
+.larp-no-scrollbar,
+.larp-hscroll {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.larp-no-scrollbar::-webkit-scrollbar,
+.larp-hscroll::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+}
+
+/* --- icons --------------------------------------------------------------- */
+.larp-icon {
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+    line-height: 1;
+}
+
+/* An icon sitting next to a label in a button or heading. */
+.larp-icon-inline {
+    margin-right: 6px;
+    transform: translateY(-1px);
+}
+
+/* --- confetti ------------------------------------------------------------ */
+.larp-confetti-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2147483600;
+}
+
+/* --- shared modal shell -------------------------------------------------- */
+.larp-modal-overlay {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 2147483500;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+}
+
+.larp-modal-overlay.visible {
+    display: flex;
+    opacity: 1;
+}
+
+.larp-modal-card {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    box-sizing: border-box;
+    background: var(--card-bg, #0c0c0e);
+    border: 1px solid var(--border-color, #161616);
+    border-radius: 26px;
+    padding: 26px 24px 22px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+    text-align: center;
+    transform: translateY(14px) scale(0.97);
+    opacity: 0;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+}
+
+.larp-modal-overlay.visible .larp-modal-card {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+}
+
+.larp-modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: rgba(128, 128, 128, 0.12);
+    color: var(--text-muted, #8b8b8b);
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+    padding: 0;
+}
+
+.larp-modal-close:hover {
+    background: rgba(128, 128, 128, 0.22);
+    color: var(--text-main, #fff);
+}
+
+/* --- purchase confirmation ---------------------------------------------- */
+.larp-purchase-art {
+    position: relative;
+    width: 128px;
+    height: 128px;
+    margin: 6px auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.larp-purchase-art img,
+.larp-purchase-art lottie-player,
+.larp-purchase-art .larp-purchase-anim {
+    position: relative;
+    z-index: 1;
+    width: 112px;
+    height: 112px;
+    object-fit: contain;
+    filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.35));
+}
+
+/* The animation is mounted into this host once the player exists, so the box
+   must not add layout of its own beyond centring what lands inside it. */
+.larp-purchase-art .larp-purchase-anim {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.larp-purchase-art .larp-purchase-anim lottie-player {
+    filter: none;
+}
+
+.larp-purchase-glow {
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    background: radial-gradient(circle,
+            rgba(29, 155, 240, 0.32) 0%,
+            rgba(139, 92, 246, 0.16) 45%,
+            transparent 72%);
+    animation: larpGlowPulse 3.2s ease-in-out infinite;
+}
+
+@keyframes larpGlowPulse {
+    0%, 100% { transform: scale(1);    opacity: 0.85; }
+    50%      { transform: scale(1.09); opacity: 1;    }
+}
+
+.larp-purchase-art.art-pop {
+    animation: larpArtPop 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes larpArtPop {
+    0%   { transform: scale(1);    }
+    35%  { transform: scale(1.16); }
+    100% { transform: scale(1);    }
+}
+
+.larp-purchase-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text-main, #fff);
+    letter-spacing: -0.3px;
+}
+
+.larp-purchase-sub {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--text-muted, #8b8b8b);
+    margin-top: 4px;
+}
+
+.larp-purchase-rows {
+    margin: 18px 0 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-align: left;
+}
+
+.larp-purchase-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 13px;
+    background: rgba(128, 128, 128, 0.07);
+    font-size: 14px;
+}
+
+.larp-purchase-row span {
+    color: var(--text-muted, #8b8b8b);
+    font-weight: 600;
+}
+
+.larp-purchase-row strong {
+    color: var(--text-main, #fff);
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.larp-purchase-row strong.accent {
+    color: #1d9bf0;
+}
+
+.larp-purchase-success {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px 14px;
+    border-radius: 14px;
+    background: rgba(16, 185, 129, 0.12);
+    color: #10b981;
+    font-weight: 800;
+    font-size: 15px;
+    animation: larpFadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes larpFadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0);   }
+}
+
+.larp-purchase-comment-wrap {
+    margin-top: 14px;
+}
+
+.larp-purchase-comment-wrap textarea {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 62px;
+    max-height: 140px;
+    resize: vertical;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border-color, #161616);
+    background: var(--input-bg, #121216);
+    color: var(--text-main, #fff);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.larp-purchase-comment-wrap textarea:focus {
+    border-color: #1d9bf0;
+    box-shadow: 0 0 0 3px rgba(29, 155, 240, 0.18);
+}
+
+.larp-purchase-error {
+    display: none;
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(239, 68, 68, 0.12);
+    color: #ef4444;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-align: left;
+}
+
+.larp-purchase-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.larp-btn-primary,
+.larp-btn-ghost {
+    flex: 1;
+    padding: 13px 18px;
+    border-radius: 15px;
+    font-size: 15px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.18s ease, opacity 0.2s ease, background 0.2s ease;
+}
+
+.larp-btn-primary {
+    background: linear-gradient(135deg, #1d9bf0, #0044ff);
+    color: #fff;
+    box-shadow: 0 8px 22px rgba(29, 155, 240, 0.28);
+}
+
+.larp-btn-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.larp-btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.larp-btn-ghost {
+    flex: 0 0 auto;
+    padding: 13px 22px;
+    background: rgba(128, 128, 128, 0.12);
+    color: var(--text-main, #fff);
+}
+
+.larp-btn-ghost:hover {
+    background: rgba(128, 128, 128, 0.2);
+}
+
+/* --- gift transfer -------------------------------------------------------
+   After transferStarGift.module.scss in webk: the collectible, an arrow, and
+   the recipient's avatar, then a sentence and the attribute table. */
+.larp-transfer-card {
+    max-width: 360px;
+    text-align: center;
+}
+
+.larp-transfer-graph {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+/* Clips the painted backdrop, which is a canvas and would otherwise square off
+   the corners. */
+.larp-transfer-gift {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.larp-transfer-gift-backdrop {
+    position: absolute;
+    inset: 0;
+}
+
+.larp-transfer-gift-backdrop .larp-gift-backdrop {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* The model sits inside the 60px box with a 6px margin, so the backdrop stays
+   visible around it. */
+.larp-transfer-gift-art {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    width: 48px;
+    height: 48px;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.larp-transfer-gift-art img,
+.larp-transfer-gift-art lottie-player {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+}
+
+.larp-transfer-arrow {
+    display: flex;
+    align-items: center;
+    color: var(--text-muted, #8b8b8b);
+    opacity: 0.4;
+}
+
+.larp-transfer-peer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.larp-transfer-text {
+    margin-top: 20px;
+    padding: 0 6px;
+    font-size: 15px;
+    line-height: 21px;
+    color: var(--text-muted, #8b8b8b);
+    text-align: center;
+    text-wrap: balance;
+}
+
+.larp-transfer-text strong {
+    color: var(--text-main, #fff);
+    font-weight: 700;
+}
+
+.larp-transfer-table {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-align: left;
+}
+
+.larp-transfer-table:empty {
+    display: none;
+}
+
+/* --- gift upgrade ------------------------------------------------------- */
+.larp-upgrade-card {
+    max-width: 440px;
+}
+
+.larp-upgrade-stage {
+    position: relative;
+    height: 180px;
+    margin: 8px auto 20px;
+    width: 100%;
+    max-width: 360px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.18);
+    background: rgba(15, 23, 42, 0.6);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.larp-upgrade-stage.revealed-stage {
+    border-color: rgba(255, 255, 255, 0.32);
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.45), 0 0 24px rgba(29, 155, 240, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+}
+
+/* Registered so the browser interpolates the colours instead of swapping them.
+   Unregistered custom properties are strings and cannot be transitioned. */
+@property --larp-backdrop-center-color {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #1d4ed8;
+}
+
+@property --larp-backdrop-edge-color {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #0b1e4d;
+}
+
+.larp-upgrade-backdrop {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    opacity: 0;
+    border-radius: inherit;
+    background-color: var(--larp-backdrop-edge-color);
+    transition: background-color 0.5s ease-in-out, opacity 0.35s ease;
+    pointer-events: none;
+}
+
+.larp-upgrade-stage.previewing-stage .larp-upgrade-backdrop,
+.larp-upgrade-stage.spinning-stage .larp-upgrade-backdrop,
+.larp-upgrade-stage.revealed-stage .larp-upgrade-backdrop {
+    opacity: 1;
+}
+
+/* The bright core of the backdrop: an oversized radial gradient anchored above
+   centre, so the falloff reaches the edges of a wide stage. */
+.larp-backdrop-halo {
+    position: absolute;
+    left: 50%;
+    top: -100px;
+    width: 400px;
+    height: 400px;
+    transform: translateX(-50%);
+    background: radial-gradient(var(--larp-backdrop-center-color) 0%,
+            var(--larp-backdrop-edge-color) 50%);
+    transition: --larp-backdrop-center-color 0.5s ease-in-out,
+        --larp-backdrop-edge-color 0.5s ease-in-out;
+}
+
+.larp-backdrop-halo.is-small {
+    width: 200px;
+    height: 200px;
+}
+
+/* The tiled pattern sits over the gradient and cross-fades when it changes. */
+.larp-backdrop-pattern {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 1;
+    transform: translateX(-50%) scale(1);
+    opacity: 1;
+    transition: opacity 0.25s ease-in-out, transform 0.25s ease-in-out;
+    will-change: transform, opacity;
+    pointer-events: none;
+}
+
+/* Entering and leaving states for the cross-fade. */
+.larp-backdrop-pattern.is-entering,
+.larp-backdrop-pattern.is-leaving {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.9);
+}
+
+/* The preview shown before confirming: one random model at a time over its
+   random backdrop, cycling when the animation ends. Ported from webk's
+   createStarGiftUpgradePopup, where this stands in for a reel entirely. */
+.larp-upgrade-preview {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.larp-upgrade-stage.previewing-stage .larp-upgrade-preview {
+    display: flex;
+}
+
+.larp-upgrade-preview img,
+.larp-upgrade-preview lottie-player {
+    width: 132px;
+    height: 132px;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.4));
+}
+
+.larp-upgrade-preview .larp-sticker-skeleton {
+    width: 132px;
+    height: 132px;
+}
+
+/* While previewing, the reel is out of the way; it belongs to the roll. */
+.larp-upgrade-stage.previewing-stage .larp-upgrade-reel-mask {
+    opacity: 0;
+}
+
+/* The reel is masked to a viewport with a soft edge, so slots fade in and out
+   instead of popping at the boundary. */
+.larp-upgrade-reel-mask {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 132px;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right,
+            transparent 0%, #000 18%, #000 82%, transparent 100%);
+    mask-image: linear-gradient(to right,
+            transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+
+.larp-upgrade-reel {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    will-change: transform;
+}
+
+.larp-upgrade-slot {
+    width: 132px;
+    height: 132px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.larp-upgrade-slot img {
+    width: 104px;
+    height: 104px;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35));
+}
+
+/* Centre marker, visible only while spinning. */
+.larp-upgrade-reel-mask::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 118px;
+    height: 118px;
+    transform: translate(-50%, -50%);
+    border-radius: 24px;
+    border: 2px solid rgba(29, 155, 240, 0);
+    transition: border-color 0.3s ease;
+    pointer-events: none;
+}
+
+.larp-upgrade-stage.spinning-stage .larp-upgrade-reel-mask::after {
+    border-color: rgba(29, 155, 240, 0.4);
+}
+
+.larp-upgrade-result {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    /* Above the backdrop layer so the collectible is shown on its own colour. */
+    z-index: 2;
+}
+
+.larp-upgrade-result.revealed {
+    display: flex;
+    animation: larpRevealPop 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.larp-upgrade-result img {
+    width: 132px;
+    height: 132px;
+    object-fit: contain;
+    filter: drop-shadow(0 14px 30px rgba(29, 155, 240, 0.35));
+}
+
+/* The reveal shows the model's Lottie animation, so the player needs the same
+   footprint as the static fallback. */
+.larp-upgrade-result lottie-player {
+    width: 132px;
+    height: 132px;
+    filter: drop-shadow(0 14px 30px rgba(29, 155, 240, 0.35));
+}
+
+.larp-upgrade-result .larp-sticker-skeleton {
+    width: 132px;
+    height: 132px;
+}
+
+@keyframes larpRevealPop {
+    0%   { opacity: 0; transform: scale(0.55) rotate(-12deg); }
+    55%  { opacity: 1; transform: scale(1.14) rotate(3deg);   }
+    100% { opacity: 1; transform: scale(1) rotate(0);         }
+}
+
+/* Once revealed, the reel is hidden so the two do not overlap. */
+.larp-upgrade-stage.revealed-stage .larp-upgrade-reel-mask {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.larp-upgrade-title {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--text-main, #fff);
+    letter-spacing: -0.3px;
+}
+
+.larp-upgrade-sub {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted, #8b8b8b);
+    margin-top: 6px;
+    line-height: 1.45;
+}
+
+.larp-upgrade-attrs {
+    margin-top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-align: left;
+}
+
+.larp-upgrade-attrs .larp-purchase-row {
+    animation: larpFadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.larp-upgrade-attrs .larp-purchase-row:nth-child(1) { animation-delay: 0.05s; }
+.larp-upgrade-attrs .larp-purchase-row:nth-child(2) { animation-delay: 0.12s; }
+.larp-upgrade-attrs .larp-purchase-row:nth-child(3) { animation-delay: 0.19s; }
+.larp-upgrade-attrs .larp-purchase-row:nth-child(4) { animation-delay: 0.26s; }
+
+/* Corner tick on an already-owned shop card. Replaces the old behaviour of
+   overwriting the price with a checkmark, which looked like a price change. */
+.gift-owned-mark {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #10b981;
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(16, 185, 129, 0.4);
+    z-index: 3;
+}
+
+/* --- collectible gift card (profile grid) ------------------------------- */
+/* An upgraded gift is drawn over its own painted backdrop, so it reads as a
+   collectible at a glance rather than looking like the original item. */
+.larp-collectible-card {
+    position: relative;
+    flex-shrink: 0;
+    border-radius: 22px;
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.larp-collectible-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.26);
+}
+
+/* The rarest backdrops get a coloured rim, matching the attribute tiers. */
+.larp-collectible-card.larp-tier-epic {
+    border-color: rgba(168, 85, 247, 0.55);
+}
+
+.larp-collectible-card.larp-tier-legendary {
+    border-color: rgba(245, 158, 11, 0.65);
+    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.22);
+}
+
+/* The backdrop canvas sits behind everything; `backdropHtml` emits it. */
+.larp-collectible-card .larp-gift-backdrop {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+.larp-collectible-inner {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.larp-collectible-number {
+    position: absolute;
+    top: 9px;
+    right: 10px;
+    z-index: 3;
+    padding: 2px 7px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.34);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+}
+
+.larp-collectible-art {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 12px;
+}
+
+.larp-collectible-art img,
+.larp-collectible-art lottie-player {
+    width: 88px;
+    height: 88px;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.32));
+}
+
+.larp-collectible-art .larp-sticker-skeleton {
+    width: 88px;
+    height: 88px;
+    /* Lighter than the default so it reads against a dark backdrop. */
+    background: linear-gradient(100deg,
+            rgba(255, 255, 255, 0.08) 20%,
+            rgba(255, 255, 255, 0.2) 42%,
+            rgba(255, 255, 255, 0.08) 64%);
+    background-size: 240% 100%;
+}
+
+.larp-collectible-name {
+    width: 100%;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #fff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* --- saved messages ("Избранное") -------------------------------------- */
+.larp-saved-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1d9bf0, #0044ff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    flex-shrink: 0;
+}
+
+/* The self-chat is pinned above the real conversations. */
+.larp-saved-row {
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    border-radius: 20px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+/* --- sticker skeleton --------------------------------------------------- */
+.larp-sticker-skeleton {
+    border-radius: 18px;
+    background: linear-gradient(100deg,
+            rgba(128, 128, 128, 0.08) 20%,
+            rgba(128, 128, 128, 0.18) 42%,
+            rgba(128, 128, 128, 0.08) 64%);
+    background-size: 240% 100%;
+    animation: larpShimmer 1.25s linear infinite;
+}
+
+@keyframes larpShimmer {
+    from { background-position: 130% 0; }
+    to   { background-position: -130% 0; }
+}
+
+/* --- gift service message ---------------------------------------------- */
+.larp-gift-message {
+    position: relative;
+    max-width: 280px;
+    margin: 10px auto;
+    border-radius: 20px;
+    overflow: hidden;
+    background: linear-gradient(160deg, rgba(29, 155, 240, 0.14), rgba(139, 92, 246, 0.12));
+    border: 1px solid rgba(29, 155, 240, 0.22);
+    text-align: center;
+}
+
+/* An upgraded gift is drawn over its own backdrop, so the flat tint is dropped
+   and the text switches to white for contrast. */
+.larp-gift-message.is-unique {
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.14);
+    max-width: 300px;
+}
+
+.larp-gift-backdrop {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+.larp-gift-message-inner {
+    position: relative;
+    z-index: 1;
+    padding: 18px 20px 16px;
+}
+
+.larp-gift-message.is-unique .larp-gift-message-title,
+.larp-gift-message.is-unique .larp-gift-message-sub {
+    color: #fff;
+}
+
+.larp-gift-message.is-unique .larp-gift-message-sub {
+    opacity: 0.72;
+}
+
+.larp-gift-message-art {
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.larp-gift-message-art img,
+.larp-gift-message-art lottie-player {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.3));
+}
+
+.larp-gift-message-title {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--text-main);
+}
+
+.larp-gift-message-sub {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-top: 3px;
+    line-height: 1.4;
+}
+
+.larp-gift-message-comment {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.22);
+    font-size: 13.5px;
+    color: var(--text-main);
+    word-break: break-word;
+}
+
+.larp-gift-message.is-unique .larp-gift-message-comment {
+    color: #fff;
+}
+
+.larp-gift-message-btn {
+    margin-top: 12px;
+    width: 100%;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 13px;
+    background: rgba(29, 155, 240, 0.18);
+    color: #1d9bf0;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.larp-gift-message-btn:hover {
+    background: rgba(29, 155, 240, 0.3);
+}
+
+/* --- collectible attributes -------------------------------------------- */
+.larp-gift-attrs {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.larp-gift-attr-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 11px;
+    border-radius: 11px;
+    background: rgba(0, 0, 0, 0.22);
+    font-size: 12.5px;
+    text-align: left;
+}
+
+.larp-gift-attr-row span {
+    color: rgba(255, 255, 255, 0.6);
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.larp-gift-attr-row strong {
+    color: #fff;
+    font-weight: 800;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Rarity is shown as a percentage, coloured by tier — the rarer the attribute,
+   the warmer the colour, matching how Telegram surfaces it. */
+.larp-gift-attr-row em {
+    font-style: normal;
+    font-weight: 800;
+    font-size: 11.5px;
+    padding: 2px 6px;
+    border-radius: 7px;
+    flex-shrink: 0;
+}
+
+.larp-tier-common em   { background: rgba(148, 163, 184, 0.25); color: #cbd5e1; }
+.larp-tier-rare em     { background: rgba(56, 189, 248, 0.25);  color: #7dd3fc; }
+.larp-tier-epic em     { background: rgba(168, 85, 247, 0.28);  color: #d8b4fe; }
+.larp-tier-legendary em{ background: rgba(245, 158, 11, 0.3);   color: #fcd34d; }
+
+/* ===========================================================================
+   Gift info dialog
+   =========================================================================== */
+.larp-gift-info-card {
+    /* Shared so the card, the header and the backdrop cannot drift apart.
+       28px matches .modal-card in app.html. */
+    --larp-gift-info-radius: 28px;
+    max-width: 420px;
+    width: 92%;
+    padding: 0;
+    border-radius: var(--larp-gift-info-radius);
+    /* The header's backdrop reaches the edges, so nothing may spill out. */
+    overflow: hidden;
+    text-align: center;
+}
+
+.larp-gift-info-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.larp-gift-info-header {
+    position: relative;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 26px 16px 16px;
+    /* Rounded here as well as on the card: a canvas child is not clipped by an
+       ancestor's radius as dependably as a plain box is. */
+    border-top-left-radius: var(--larp-gift-info-radius, 28px);
+    border-top-right-radius: var(--larp-gift-info-radius, 28px);
+    overflow: hidden;
+}
+
+/* The painted backdrop, behind everything in the header. */
+.larp-gift-info-backdrop {
+    position: absolute;
+    inset: 0;
+    display: none;
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+    overflow: hidden;
+}
+
+/* The canvas itself, so the painted gradient follows the same corners. */
+.larp-gift-info-backdrop .larp-gift-backdrop {
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+}
+
+.larp-gift-info-container.is-collectible .larp-gift-info-backdrop {
+    display: block;
+}
+
+.larp-gift-info-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 10;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    margin: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: var(--text-muted, #8b8b8b);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.larp-gift-info-close svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    pointer-events: none;
+}
+
+.larp-gift-info-close:hover {
+    background: rgba(0, 0, 0, 0.35);
+    color: var(--text-main, #fff);
+    transform: scale(1.06);
+}
+
+/* Over a backdrop the control has to be light to stay legible. */
+.larp-gift-info-container.is-collectible .larp-gift-info-close {
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.larp-gift-info-container.is-collectible .larp-gift-info-close:hover {
+    background: rgba(255, 255, 255, 0.32);
+    color: #ffffff;
+    transform: scale(1.06);
+}
+
+.larp-gift-info-sticker {
+    position: relative;
+    z-index: 1;
+    width: 120px;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.larp-gift-info-sticker img,
+.larp-gift-info-sticker lottie-player {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+}
+
+.larp-gift-info-container.is-collectible .larp-gift-info-sticker img,
+.larp-gift-info-container.is-collectible .larp-gift-info-sticker lottie-player {
+    filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.4));
+}
+
+.larp-gift-info-sticker .larp-sticker-skeleton {
+    width: 120px;
+    height: 120px;
+}
+
+.larp-gift-info-title {
+    position: relative;
+    z-index: 1;
+    margin-top: 16px;
+    font-size: 24px;
+    line-height: 28px;
+    font-weight: 700;
+    color: var(--text-main, #fff);
+}
+
+.larp-gift-info-container.is-collectible .larp-gift-info-title {
+    color: #fff;
+}
+
+.larp-gift-info-subtitle {
+    position: relative;
+    z-index: 1;
+    margin-top: 6px;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 500;
+    color: var(--text-muted, #8b8b8b);
+}
+
+.larp-gift-info-container.is-collectible .larp-gift-info-subtitle {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.larp-gift-info-subtitle:empty {
+    display: none;
+}
+
+/* --- collectible actions (Wear / Transfer / Sell) ------------------------
+   Three equal tiles on the header, over the painted backdrop, each an icon
+   above its label — the layout webk uses in PopupStarGiftInfo. */
+.larp-gift-info-actions {
+    position: relative;
+    z-index: 1;
+    margin-top: 16px;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    width: 100%;
+}
+
+.larp-gift-info-action {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 4px 8px;
+    border: none;
+    border-radius: 10px;
+    /* Translucent white rather than a solid colour: the tiles sit on a rolled
+       backdrop whose colours are not known ahead of time. */
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.larp-gift-info-action:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.larp-gift-info-action svg {
+    padding: 4px;
+    box-sizing: content-box;
+}
+
+.larp-gift-info-action > span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* --- attribute table ---------------------------------------------------- */
+.larp-gift-info-table {
+    width: 100%;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-align: left;
+}
+
+.larp-gift-info-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: rgba(128, 128, 128, 0.1);
+    font-size: 14px;
+}
+
+.larp-gift-info-row-label {
+    flex-shrink: 0;
+    min-width: 92px;
+    color: var(--text-muted, #8b8b8b);
+    font-weight: 600;
+}
+
+.larp-gift-info-row-value {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-main, #fff);
+    font-weight: 600;
+}
+
+.larp-gift-info-row-value > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Rarity badge, coloured by tier: the rarer the attribute the warmer the
+   colour, following how Telegram surfaces it. */
+.larp-gift-info-rarity {
+    flex-shrink: 0;
+    padding: 2px 6px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.larp-gift-info-row.larp-tier-common .larp-gift-info-rarity {
+    background: rgba(148, 163, 184, 0.22);
+    color: #94a3b8;
+}
+
+.larp-gift-info-row.larp-tier-rare .larp-gift-info-rarity {
+    background: rgba(37, 163, 185, 0.22);
+    color: #25a3b9;
+}
+
+.larp-gift-info-row.larp-tier-epic .larp-gift-info-rarity {
+    background: rgba(175, 82, 222, 0.22);
+    color: #af52de;
+}
+
+.larp-gift-info-row.larp-tier-legendary .larp-gift-info-rarity {
+    background: rgba(213, 126, 50, 0.22);
+    color: #d57e32;
+}
+
+/* The sender's avatar inside a row. */
+.larp-gift-info-peer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.larp-gift-info-peer-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+}
+
+/* The comment, shown as the table's footer the way webk does. */
+.larp-gift-info-note {
+    width: 100%;
+    padding: 10px 12px;
+    margin: 0 16px 4px;
+    border-radius: 10px;
+    background: rgba(128, 128, 128, 0.1);
+    font-size: 14px;
+    line-height: 19px;
+    font-style: italic;
+    color: var(--text-main, #fff);
+    text-align: center;
+    box-sizing: border-box;
+    width: calc(100% - 32px);
+    word-break: break-word;
+}
+
+/* --- footer ------------------------------------------------------------- */
+.larp-gift-info-footer {
+    width: 100%;
+    padding: 0 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.larp-gift-info-btn {
+    width: 100%;
+    height: 48px;
+    border: none;
+    border-radius: 12px;
+    background: var(--button-bg, #1d9bf0);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.larp-gift-info-btn:hover {
+    opacity: 0.88;
+}
+
+.larp-gift-info-btn.is-upgrade {
+    background: linear-gradient(135deg, #8b5cf6, #ec4899);
+}
+
+@media (max-width: 640px) {
+    .larp-gift-info-title {
+        font-size: 21px;
+        line-height: 25px;
+    }
+
+    .larp-gift-info-row-label {
+        min-width: 78px;
+    }
+
+    /* Three tiles on a narrow screen: the labels have to shrink before they
+       start eating the icons. */
+    .larp-gift-info-actions {
+        gap: 6px;
+    }
+
+    .larp-gift-info-action {
+        font-size: 11px;
+        padding: 5px 2px 7px;
+    }
+}
+
+/* --- responsive -------------------------------------------------------- */
+@media (max-width: 640px) {
+    .larp-modal-card {
+        max-width: 100%;
+        padding: 22px 18px 18px;
+        border-radius: 22px;
+    }
+
+    .larp-upgrade-stage {
+        margin: 6px auto 16px;
+        height: 156px;
+        max-width: 100%;
+        border-radius: 20px;
+    }
+
+    .larp-upgrade-slot {
+        width: 112px;
+        height: 112px;
+    }
+
+    .larp-upgrade-slot img {
+        width: 92px;
+        height: 92px;
+    }
+
+    .larp-purchase-actions {
+        flex-direction: column-reverse;
+    }
+
+    .larp-btn-ghost {
+        flex: 1 1 auto;
+    }
+}
+
+/* Users who prefer reduced motion get the outcome without the theatrics. */
+@media (prefers-reduced-motion: reduce) {
+    .larp-upgrade-rays,
+    .larp-purchase-glow {
+        animation: none;
+    }
+
+    .larp-upgrade-reel {
+        transition: none !important;
+    }
+
+    .larp-upgrade-result.revealed,
+    .larp-purchase-success,
+    .larp-upgrade-attrs .larp-purchase-row {
+        animation: none;
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   Hover-to-play stickers
+
+   A .tgs holds on its first frame and only animates while the pointer is over
+   it, so a long list of gifts is not running dozens of Lottie loops at once.
+   The player itself paints frame 0, so it stays visible at all times; only the
+   cursor and a subtle lift signal that it is interactive.
+   --------------------------------------------------------------------------- */
+.larp-sticker-hover {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.larp-sticker-hover lottie-player {
+    display: block;
+    transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.larp-sticker-hover:hover lottie-player {
+    transform: scale(1.06);
+}
+
+/* The reveal inside the upgrade dialog animates on its own, so it must not
+   pick up the hover affordance. */
+.larp-upgrade-result .larp-sticker-hover,
+.larp-upgrade-result.larp-sticker-hover {
+    cursor: default;
+}
+
+.larp-upgrade-result .larp-sticker-hover:hover lottie-player,
+.larp-upgrade-result.larp-sticker-hover:hover lottie-player {
+    transform: none;
+}
+
+/* --- WebK-style Animated Attribute Roller --- */
+.larp-attr-roller {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+    height: 19px;
+    overflow: hidden;
+}
+
+.larp-attr-roller-track {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    /* Transformation and timing applied inline from JS */
+    will-change: transform;
+}
+
+.larp-attr-roller-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 19px;
+    line-height: 19px;
+    opacity: 0;
+    transform: translateY(14px) scaleY(0.5);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.larp-attr-roller-item.is-entering {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+    transition: opacity 0.15s ease, transform 0.25s cubic-bezier(0.12, 0.72, 0.05, 1);
+}
+
+.larp-attr-roller-item.is-leaving {
+    opacity: 0;
+    transform: translateY(-14px) scaleY(0.5);
+    transition: opacity 0.15s ease, transform 0.25s cubic-bezier(0.12, 0.72, 0.05, 1);
+}
+
+/* Collectible Number Animation */
+.larp-number-roller-digit {
+    display: inline-block;
+    vertical-align: top;
+    text-align: center;
+    position: relative;
+    height: 1.4em;
+    overflow: hidden;
+}
+
+.larp-number-roller-track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    will-change: transform;
+    transition: transform 0.1s linear;
+}
+
+.larp-number-roller-val {
+    height: 1.4em;
+    line-height: 1.4em;
+}
+
+/* WebK-style 3D Model Roll */
+.larp-upgrade-models-3d-wrap {
+    position: absolute;
+    inset: 0;
+    display: none;
+    z-index: 1;
+    overflow: hidden;
+}
+.larp-upgrade-stage.spinning-stage .larp-upgrade-models-3d-wrap {
+    display: block;
+}
+
+.larp-upgrade-models-3d-track {
+    display: flex;
+    flex-direction: row;
+    gap: 100px;
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+}
+
+.larp-upgrade-models-3d-item {
+    width: 120px;
+    height: 120px;
+    flex-shrink: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 1;
+    transition: opacity 0.2s ease-in;
+}
+
+.larp-upgrade-models-3d-item img,
+.larp-upgrade-models-3d-item lottie-player {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.4));
+}
+
+.larp-upgrade-models-3d-track.finishing .larp-upgrade-models-3d-item:not(.last) {
+    opacity: 0 !important;
+}
+
+/* WebK-style Scrolling Backdrop Strip */
+.larp-upgrade-backdrop-strip {
+    position: absolute;
+    inset: 0;
+    display: none;
+    z-index: 0;
+    opacity: 1;
+    transition: opacity 0.2s ease-in;
+}
+.larp-upgrade-stage.spinning-stage .larp-upgrade-backdrop-strip {
+    display: block;
+}
+
+.larp-upgrade-backdrop-strip.finishing {
+    opacity: 0;
+}
+
+/* ===========================================================================
+   Gift Info Upgrade 3D Animation Roll
+   =========================================================================== */
+.larp-gift-info-upgrade-backdrops {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    opacity: 1;
+    transition: opacity 0.2s ease-in;
+    will-change: background-position, opacity;
+}
+
+.larp-gift-info-upgrade-backdrops.finishing {
+    opacity: 0;
+}
+
+/* Mounted on .larp-gift-info-header, not on the 120px sticker box: the reel is
+   thousands of pixels wide and has to span the full dialog to be visible at
+   all. Absolute so it overlays the sticker slot without disturbing layout.
+
+   The box is taller than a model on purpose. Clipping is needed horizontally, to
+   hide the slots waiting off-screen, but `overflow-x: hidden` with a visible Y
+   is not expressible in CSS — the visible axis computes to auto. So the box
+   clips both axes and is given room above and below instead, or the models'
+   drop-shadow would be sliced off top and bottom.
+
+   Centred on the sticker slot it covers: 26px of header padding + half a model,
+   minus half of this box's own height. */
+.larp-gift-info-upgrade-models-container {
+    --larp-reel-model: 120px;
+    --larp-reel-bleed: 20px;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(26px - var(--larp-reel-bleed));
+    height: calc(var(--larp-reel-model) + var(--larp-reel-bleed) * 2);
+    overflow: hidden;
+    z-index: 2;
+}
+
+.larp-gift-info-upgrade-models {
+    display: flex;
+    flex-direction: row;
+    /* Centred in the padded box, so the bleed sits evenly above and below. */
+    align-items: center;
+    gap: 100px;
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    will-change: transform;
+    /* Hidden until every slot has loaded. Half-loaded slots sliding past is
+       what made the reveal look abrupt, so the reel only appears once it can
+       actually move — mirroring webk's preloader gate. */
+    opacity: 0;
+}
+
+.larp-gift-info-upgrade-models-container.is-ready .larp-gift-info-upgrade-models {
+    opacity: 1;
+    transition: opacity 0.2s ease-out;
+}
+
+.larp-gift-info-upgrade-model {
+    width: var(--larp-reel-model, 120px);
+    height: var(--larp-reel-model, 120px);
+    flex-shrink: 0;
+    position: relative;
+    opacity: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.larp-gift-info-upgrade-model img,
+.larp-gift-info-upgrade-model lottie-player {
+    width: var(--larp-reel-model, 120px);
+    height: var(--larp-reel-model, 120px);
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transform-origin: center center;
+    filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.4));
+}
+
+.larp-gift-info-upgrade-models.finishing .larp-gift-info-upgrade-model:not(.last) {
+    transition: opacity 0.2s ease-in;
+    opacity: 0 !important;
+}
+
+/* Attributes slot machine.
+
+   The rolling value is clipped vertically so an arriving name slides in from
+   below and the outgoing one leaves upwards. The box therefore has to be as tall
+   as the tallest thing in a row — the rarity badge, which is 12px text plus 2px
+   of padding either side — or the badge and the descenders of the name are
+   sliced off. 24px also matches the avatar in the owner row, so an animated row
+   is exactly as tall as a static one. */
+.larp-animated-attr-val {
+    --larp-attr-roll-h: 24px;
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: var(--larp-attr-roll-h);
+    overflow: hidden;
+}
+
+/* Stacked, not laid out in a row.
+
+   The outgoing and the incoming value are both in the box during a step. As flex
+   children they would sit side by side, so each step shoved the text further
+   right — and the settled value stayed pushed over by the invisible one it
+   replaced. Absolute positioning puts them on top of each other, which is what
+   makes the vertical slide read as one value being swapped for the next. */
+.larp-animated-attr-item {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    /* Fills the clip box, so a translate of 100% moves exactly one row. */
+    height: 100%;
+    opacity: 0;
+    transform: translateY(100%) scaleY(0.5);
+}
+
+.larp-animated-attr-item.active {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+    transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.12,0.72,0.05,1);
+}
+
+.larp-animated-attr-item.leaving {
+    opacity: 0;
+    transform: translateY(-100%) scaleY(0.5);
+    transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.12,0.72,0.05,1);
+}
+
+/* The name itself, so a long model name is cut with an ellipsis rather than
+   pushing the rarity badge out of the clipped box. */
+.larp-animated-attr-item > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Number slot machine */
+.larp-animated-num-digit {
+    display: inline-block;
+    vertical-align: top;
+    text-align: center;
+    position: relative;
+    height: 1.2em;
+    overflow: hidden;
+    width: 0.6em; 
+}
+
+.larp-animated-num-mover {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    will-change: transform;
+    transition: transform 0.1s linear;
+}
+
+.larp-animated-num-val {
+    height: 1.2em;
+    line-height: 1.2em;
+}
+
+/* ===========================================================================
+   High Performance Rendering & GPU Acceleration Optimizations.
+   =========================================================================== */
+
+/* Hardware accelerated smooth scroll across containers */
+html, body {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: auto;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Scrollable containers GPU promotion & boundary containment */
+.modal-card,
+.larp-modal-card,
+.modal-body,
+.larp-gift-info-table,
+.larp-hscroll,
+#myGiftsTimeline,
+#giftModalItemsGrid,
+.feed-container,
+.direct-messages-list {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}
+
+/* GPU promotion for animated cards, stickers, & interactive hover elements */
+.telegram-gift-card-box,
+.larp-collectible-card,
+.larp-purchase-art,
+.larp-upgrade-stage,
+.larp-purchase-glow,
+.gift-card-img,
+.gift-rose-tgs-container,
+.larp-collectible-art,
+lottie-player,
+.larp-modal-overlay,
+.modal-overlay,
+.post-card,
+.public-card,
+.user-card {
+    transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
+}
+
+/* Contain layout paint reflows on repetitive grid cards */
+.telegram-gift-card-box,
+.larp-collectible-card,
+.post-card {
+    contain: layout paint;
+}
+
+/* Optimize backdrop blur GPU layer */
+.larp-modal-overlay,
+.modal-overlay,
+.glass-header,
+.glass-panel {
+    transform: translateZ(0);
+}
+
+/* Optimize hover transitions: target hardware properties */
+.telegram-gift-card-box,
+.larp-collectible-card,
+.larp-btn-primary,
+.larp-gift-info-btn {
+    will-change: transform, opacity;
+}
+

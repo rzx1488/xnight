@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Политика конфиденциальности — Larp Social Network</title>
+  <meta name="description" content="Официальная Политика конфиденциальности социальной сети Larp. Информационная безопасность, шифрование данных, 2FA и принципы приватностей.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="/brand-logo-v18.png?v=18">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Header / Navigation -->
+  <header class="navbar" id="navbar">
+    <div class="container navbar-container">
+      <a href="index.html" class="brand-logo">
+        <img src="/brand-logo-v18.png?v=18" alt="Larp Logo" class="brand-icon">
+        <span class="brand-title">Larp</span>
+      </a>
+
+      <nav aria-label="Навигация">
+        <ul class="nav-links">
+          <li><a href="index.html#hero" class="nav-link">Главная</a></li>
+          <li><a href="index.html#features" class="nav-link">Возможности</a></li>
+          <li><a href="index.html#security" class="nav-link">Безопасность 2FA</a></li>
+          <li><a href="index.html#faq" class="nav-link">FAQ</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <!-- Theme Switcher Pill -->
+        <div class="theme-switch-pill" id="theme-toggle" role="button" tabindex="0" title="Переключить тему" aria-label="Toggle Theme">
+          <div class="theme-slider-thumb"></div>
+          <div class="theme-icon-option theme-icon-dark active" id="icon-dark">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </div>
+          <div class="theme-icon-option theme-icon-light" id="icon-light">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </div>
+        </div>
+
+        <a href="index.html#cta" class="btn btn-outline">Войти</a>
+        <a href="index.html#cta" class="btn btn-primary">Присоединиться</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" style="padding-top: 140px; padding-bottom: 90px;">
+    <div class="container" style="max-width: 860px;">
+      <div style="margin-bottom: 36px; text-align: left;">
+        <span class="section-tag">Защита информации</span>
+        <h1 style="font-family: var(--font-heading); font-size: 3rem; font-weight: 800; margin-top: 8px; margin-bottom: 12px;">Политика конфиденциальности</h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">Редакция от 17 августа 2026 года • Порядок сбора, хранения и защиты данных в Larp</p>
+      </div>
+
+      <div style="background: var(--bg-card); border: 1px solid var(--border-medium); border-radius: var(--radius-lg); padding: 44px; font-size: 1rem; color: var(--text-secondary); line-height: 1.75; box-shadow: var(--shadow-card);">
+        
+        <h2 style="font-family: var(--font-heading); color: var(--text-primary); font-size: 1.45rem; margin-bottom: 14px;">1. Принципы обработки данных (Privacy by Design)</h2>
+        <p style="margin-bottom: 14px;">
+          1.1. В социальной сети Larp конфиденциальность Пользователя является основным приоритетом. Архитектура нашей платформы спроектирована по принципу «Privacy by Design» — мы запрашиваем и обрабатываем только минимальный набор данных, необходимый для предоставления сервиса.
+        </p>
+        <p style="margin-bottom: 16px;">
+          1.2. Настоящая Политика описывает, какие именно категории информации мы собираем, как они защищены и как Пользователь может управлять своими персональными данными.
+        </p>
+
+        <h2 style="font-family: var(--font-heading); color: var(--text-primary); font-size: 1.45rem; margin-top: 32px; margin-bottom: 14px;">2. Категории собираемых данных</h2>
+        <p style="margin-bottom: 14px;">Мы обрабатываем следующие виды информации:</p>
+        <ul style="margin-left: 24px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px;">
+          <li><strong>Данные учетной записи:</strong> выбранное имя пользователя (@handle), имя профиля, зашифрованный хэш пароля и адрес электронной почты;</li>
+          <li><strong>Параметры безопасности 2FA:</strong> системные маркеры двухфакторной аутентификации и статус активности 2FA защиты;</li>
+          <li><strong>Пользовательский контент:</strong> дописи, фотографии, комментарии и материалы, опубликованные в открытых профилях или пабликах;</li>
+          <li><strong>Технические журналы (Log-файлы):</strong> хэшированные IP-адреса сессий, тип браузера и отметки времени входа для предотвращения брутфорс-атак и защиты аккаунтов.</li>
+        </ul>
+
+        <h2 style="font-family: var(--font-heading); color: var(--text-primary); font-size: 1.45rem; margin-top: 32px; margin-bottom: 14px;">3. Отсутствие трекинга и рекламной профилировки</h2>
+        <p style="margin-bottom: 14px;">
+          3.1. Larp <strong>НЕ продает</strong>, не передает и не предоставляет доступ к вашим персональным данным брокерам данных, маркетплейсам или рекламным агентствам.
+        </p>
+        <p style="margin-bottom: 16px;">
+          3.2. На Платформе отсутствуют сторонние рекламные пиксели (Facebook Pixel, Google AdSense и др.) и отслеживающие скрипты, определяющие ваше поведение за пределами нашего сайта.
+        </p>
+
+        <h2 style="font-family: var(--font-heading); color: var(--text-primary); font-size: 1.45rem; margin-top: 32px; margin-bottom: 14px;">4. Защита информации и криптографические стандарты</h2>
+        <p style="margin-bottom: 14px;">
+          4.1. Все данные, передаваемые между вашим устройством и серверами Larp, защищены современным протоколом TLS/SSL.
+        </p>
+        <p style="margin-bottom: 16px;">
+          4.2. Пароли пользователей и секретные ключи двухфакторной защиты 2FA хранятся исключительно с использованием стойких хэш-функций. Даже администраторы сервера не имеют прямого доступа к вашему открытому паролю.
+        </p>
+
+        <h2 style="font-family: var(--font-heading); color: var(--text-primary); font-size: 1.45rem; margin-top: 32px; margin-bottom: 14px;">5. Файлы Cookie и локальное хранилище (Local Storage)</h2>
+        <p style="margin-bottom: 16px;">
+          Мы используем локальное хранилище вашего браузера (Local Storage) исключительно в служебных целях: для сохранения выбранного цветового режима оформления (темная/светлая тема) и токена текущей активной сессии.
+        </p>
+
+        <h2 style="font-family: var(--font-heading); color: var(--text-primary); font-size: 1.45rem; margin-top: 32px; margin-bottom: 14px;">6. Права пользователя и служба поддержки</h2>
+        <p style="margin-bottom: 14px;">
+          Вы имеете право запросить выгрузку ваших персональных данных или полное удаление учетной записи из баз данных Larp.
+        </p>
+        <p style="margin-bottom: 16px;">
+          По любым вопросам конфиденциальности и безопасности обращайтесь к сотруднику по защите данных в Telegram: 
+          <a href="https://t.me/dukeVersace" target="_blank" style="color: var(--text-primary); font-weight: 700; text-decoration: underline;">@dukeVersace</a>.
+        </p>
+      </div>
+
+      <div style="margin-top: 32px; text-align: center;">
+        <a href="index.html" class="btn btn-outline">← Вернуться на главную Larp</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="index.html" class="brand-logo" style="margin-bottom: 12px;">
+            <img src="/brand-logo-v18.png?v=18" alt="Larp Logo" class="brand-icon">
+            <span class="brand-title">Larp</span>
+          </a>
+          <p class="footer-brand-desc">
+            Современная социальная сеть в стиле классического микроблогинга с поддержкой 2FA.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="footer-col-title">Навигация</h4>
+          <ul class="footer-links">
+            <li><a href="index.html#hero" class="footer-link">Главная</a></li>
+            <li><a href="index.html#features" class="footer-link">Возможности</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-col-title">Документы</h4>
+          <ul class="footer-links">
+            <li><a href="terms.html" class="footer-link">Пользовательское соглашение</a></li>
+            <li><a href="privacy.html" class="footer-link">Политика конфиденциальности</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-col-title">Контакты</h4>
+          <ul class="footer-links">
+            <li><a href="https://t.me/dukeVersace" target="_blank" class="footer-link">Поддержка @dukeVersace</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© 2026 Социальная сеть Larp. Все права защищены. • <a href="terms.html" style="color: var(--text-muted); text-decoration: underline;">Пользовательское соглашение</a></div>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <span style="width: 6px; height: 6px; background: var(--text-primary); border-radius: 50%; display: inline-block;"></span>
+          <span>Сеть работает штатно</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

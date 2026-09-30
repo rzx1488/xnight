@@ -1,0 +1,408 @@
+'use strict';
+
+// .env must load before lib/config is required.
+require('./lib/env').load();
+
+const express = require('express');
+const cors = require('cors');
+const http = require('http');
+const path = require('path');
+const fs = require('fs');
+
+const config = require('./lib/config');
+const log = require('./lib/log');
+const db = require('./lib/db');
+const helpers = require('./lib/helpers');
+const sessions = require('./lib/sessions');
+const mailer = require('./lib/mailer');
+const ws = require('./lib/websocket');
+const media = require('./lib/media');
+const giftsApi = require('./lib/giftsApi');
+
+const auth = require('./lib/middleware/auth');
+const staticGuard = require('./lib/middleware/staticGuard');
+const fastStatic = require('./lib/middleware/fastStatic');
+const { errorHandler } = require('./lib/middleware/errors');
+
+const authRoutes = require('./routes/auth');
+const socialRoutes = require('./routes/social');
+const shopRoutes = require('./routes/shop');
+const marketRoutes = require('./routes/market');
+const adminRoutes = require('./routes/admin');
+const aeternalRoutes = require('./routes/aeternal');
+const casinoRoutes = require('./routes/casino');
+const numbersRoutes = require('./routes/numbers');
+const premiumRoutes = require('./routes/premium');
+const soundlarpRoutes = require('./routes/soundlarp');
+
+const ROOT = config.root;
+const APP_HTML = path.join(ROOT, 'app.html');
+
+const app = express();
+
+// Correct client IPs behind nginx — the rate limiter depends on this.
+// Only a proxy on this machine (nginx) may set the client address. With
+// `true`, the left-most X-Forwarded-For entry — which the client writes —
+// became req.ip, so rate limits could be dodged with a made-up header.
+app.set('trust proxy', config.trustProxy);
+app.disable('x-powered-by');
+
+// ---------------------------------------------------------------------------
+// Global middleware
+// ---------------------------------------------------------------------------
+
+// The API is only ever called by our own front-end, so the allow-list is the
+// site's own origins. `*` was worse than it looks: a copy of the front-end
+// hosted anywhere could drive the real API with a token it had obtained,
+// because the browser would hand it the response.
+app.use(cors({
+  origin: (origin, callback) => {
+    // No Origin header: same-origin navigation, curl, a native app. CORS has
+    // nothing to decide here.
+    if (!origin) return callback(null, true);
+    if (config.cors.allowAll) return callback(null, true);
+    if (config.cors.origins.includes(origin)) return callback(null, true);
+
+    log.warn(`cors: refused origin ${origin}`);
+    // Refuse by omitting the header rather than raising: an error here becomes
+    // a 500, which reads as a server fault instead of a blocked origin.
+    return callback(null, false);
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', config.auth.headerName, 'Authorization'],
+  exposedHeaders: ['Retry-After'],
+}));
+
+app.use(express.json({ limit: config.uploads.bodyLimit }));
+app.use(express.urlencoded({ extended: true, limit: config.uploads.bodyLimit }));
+
+// sendBeacon posts text/plain; parse it so /heartbeat_offline receives a body.
+app.use(express.text({ type: ['text/plain'], limit: '64kb' }));
+app.use((req, res, next) => {
+  if (typeof req.body === 'string' && req.body.length) {
+    try {
+      req.body = JSON.parse(req.body);
+    } catch (e) {
+      req.body = {};
+    }
+  }
+  next();
+});
+
+app.use((req, res, next) => {
+  res.set('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
+  res.set('Pragma', 'no-cache');
+  res.set('Expires', '0');
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('Referrer-Policy', 'same-origin');
+  res.set('X-Frame-Options', 'SAMEORIGIN');
+  // The front-end relies on inline scripts and handlers, so scripts cannot be
+  // locked down yet; this still blocks plugins, <base> hijacking and framing.
+  res.set('Content-Security-Policy', "object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'");
+  next();
+});
+
+// Resolve the session token into req.user for every request.
+app.use(auth.attachUser);
+
+// Compress larger JSON responses (/api/db is the big one).
+app.use('/api', fastStatic.compressJson());
+
+if (config.log.requests) {
+  app.use((req, res, next) => {
+    if (!req.path.startsWith('/api/')) return next();
+    const started = Date.now();
+    res.on('finish', () => {
+      const who = req.user ? helpers.normHandle(req.user.login) : '-';
+      log.debug(`${req.method} ${req.path} ${res.statusCode} ${Date.now() - started}ms user=${who}`);
+    });
+    return next();
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Read-only API
+// ---------------------------------------------------------------------------
+app.get('/api/db', (req, res) => {
+  const payload = helpers.buildDbResponse(req.user);
+
+  // Reflect live presence without waiting for the next DB write.
+  const now = Date.now();
+  for (const u of payload.users) {
+    if (ws.isOnline(u.login)) u.lastSeen = now;
+  }
+
+  // Lets the client establish its realtime baseline during the one initial
+  // full load. Later visibility/reconnect checks use /api/revisions instead of
+  // downloading this document again.
+  payload.revisions = ws.revisionSnapshot();
+  res.json(payload);
+});
+
+app.get('/api/revisions', (req, res) => {
+  res.json(ws.revisionSnapshot());
+});
+
+app.get('/api/users/:handle', (req, res) => {
+  const user = helpers.findUserByAnyHandle(req.params.handle);
+  if (!user) return res.status(404).json({ error: 'Пользователь не найден', code: 'not_found' });
+
+  const viewerLogin = req.user ? helpers.normHandle(req.user.login) : '';
+  const targetLogin = helpers.normHandle(user.login);
+  const payload = viewerLogin && viewerLogin === targetLogin
+    ? helpers.sanitizeSelf(user)
+    : helpers.sanitizeUser(user, req.user);
+
+  if (ws.isOnline(user.login)) payload.lastSeen = Date.now();
+  return res.json({ user: payload, revision: ws.revisionSnapshot().users });
+});
+
+app.get('/api/posts/:id', (req, res) => {
+  const post = db.get().posts.find((p) => String(p.id) === String(req.params.id));
+  if (!post) return res.status(404).json({ error: 'Пост не найден', code: 'not_found' });
+  return res.json({ post, revision: ws.revisionSnapshot().posts });
+});
+
+app.get('/api/publics/:id', (req, res) => {
+  const pub = db.get().publics.find((p) => String(p.id) === String(req.params.id));
+  if (!pub) return res.status(404).json({ error: 'Паблик не найден', code: 'not_found' });
+  return res.json({ public: pub, revision: ws.revisionSnapshot().publics });
+});
+
+app.get('/api/notifications', (req, res) => {
+  if (!req.user) return res.json({ notifications: [], revision: ws.revisionSnapshot().notifications });
+  const me = helpers.normHandle(req.user.login);
+  const notifications = db.get().notifications.filter((n) => helpers.normHandle(n.targetUser) === me);
+  return res.json({ notifications, revision: ws.revisionSnapshot().notifications });
+});
+
+app.get('/api/users', (req, res) => {
+  const doc = db.get();
+  res.json(doc.users.map((u) => helpers.sanitizeUser(u, req.user)));
+});
+
+app.get('/api/posts', (req, res) => {
+  res.json(db.get().posts);
+});
+
+app.get('/api/publics', (req, res) => {
+  res.json(db.get().publics);
+});
+
+app.get('/api/online', (req, res) => {
+  res.json({ online: ws.onlineHandles() });
+});
+
+app.get('/api/health', (req, res) => {
+  res.json({
+    status: 'ok',
+    uptimeSeconds: Math.round(process.uptime()),
+    smtp: mailer.isConfigured(),
+    authRequired: config.auth.require,
+    db: { users: db.get().users.length, dirty: db.isDirty() },
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Routers
+// ---------------------------------------------------------------------------
+app.use('/api/admin', adminRoutes);
+app.use('/api', casinoRoutes);
+app.use('/api', numbersRoutes);
+app.use('/api', premiumRoutes);
+app.use('/api', soundlarpRoutes);
+app.use('/api', aeternalRoutes);
+app.use('/api', shopRoutes);
+app.use('/api', marketRoutes);
+app.use('/api', authRoutes);
+app.use('/api', socialRoutes);
+
+app.all(/^\/api\//, (req, res) => {
+  res.status(404).json({ error: `Endpoint not found: ${req.path}`, code: 'not_found' });
+});
+
+// ---------------------------------------------------------------------------
+// Static assets and SPA routing
+//
+// The front-end is served verbatim: app.html and every asset are byte-identical
+// to what the Python server delivered.
+// ---------------------------------------------------------------------------
+function sendApp(req, res) {
+  if (fastStatic.sendText(req, res, APP_HTML)) return;
+  res.set('Content-Type', 'text/html; charset=utf-8');
+  res.sendFile(APP_HTML);
+}
+
+app.get(['/app', '/login', '/register'], (req, res) => sendApp(req, res));
+
+// Casino pages. Both are static shells; every action goes through /api/casino,
+// and the admin page's data is only returned to administrators.
+app.get('/casino', (req, res) => fastStatic.sendText(req, res, path.join(ROOT, 'casino.html')) || res.sendFile(path.join(ROOT, 'casino.html')));
+app.get('/casino/admin', (req, res) => fastStatic.sendText(req, res, path.join(ROOT, 'casino-admin.html')) || res.sendFile(path.join(ROOT, 'casino-admin.html')));
+app.get(/^\/@/, (req, res) => sendApp(req, res));
+// «Войти через xlarp» consent screen for Soundlarp (connect.html + /api/connect/soundlarp).
+app.get('/connect/soundlarp', (req, res) => fastStatic.sendText(req, res, path.join(ROOT, 'connect.html')) || res.status(404).end());
+
+app.get('/favicon.ico', (req, res) => {
+  const logoPath = path.join(ROOT, 'logo.png');
+  if (fs.existsSync(logoPath)) {
+    return res.sendFile(logoPath);
+  }
+  return res.status(204).end();
+});
+
+// AETERNAL_DESKTOP_RELEASES_V34
+// Dedicated public directory for Electron auto-updater artifacts. It is mounted
+// before staticGuard so .exe/.blockmap/.yml files can be served, while the rest
+// of the project remains protected.
+const DESKTOP_RELEASES_DIR = path.join(ROOT, 'desktop-releases');
+try { fs.mkdirSync(DESKTOP_RELEASES_DIR, { recursive: true }); } catch (e) { /* best effort */ }
+app.use('/desktop', express.static(DESKTOP_RELEASES_DIR, {
+  index: false,
+  etag: false,
+  lastModified: false,
+  dotfiles: 'deny',
+  setHeaders: (res) => res.set('Cache-Control', 'no-cache, no-store, must-revalidate'),
+}));
+
+// Public media uses content-hashed names, so it is safe to cache for a year.
+// This mount is intentionally before staticGuard; only files written under the
+// dedicated uploads/public directory can pass through it.
+app.use('/uploads/public', express.static(media.PUBLIC_UPLOADS_DIR, {
+  index: false,
+  etag: true,
+  lastModified: true,
+  dotfiles: 'deny',
+  maxAge: '365d',
+  immutable: true,
+  setHeaders: (res) => res.set('Cache-Control', 'public, max-age=31536000, immutable'),
+}));
+
+// Block the database, the server source, .env and everything else in the
+// project directory that is not a front-end asset. Must precede express.static.
+app.use(staticGuard.guard);
+
+// Text assets: compressed, cached in memory, ETag/304. Binary assets: a day of
+// browser cache with revalidation (set here, kept by express.static below).
+app.use(fastStatic.staticFiles(ROOT));
+
+app.use(express.static(ROOT, {
+  index: 'index.html',
+  etag: true,
+  lastModified: true,
+  dotfiles: 'deny',
+  setHeaders: (res) => {
+    if (!/max-age=\d+/.test(String(res.getHeader('Cache-Control') || ''))) res.set('Cache-Control', 'no-cache');
+    res.removeHeader('Pragma');
+    res.removeHeader('Expires');
+  },
+}));
+
+// Extension-less unknown paths fall through to the SPA.
+app.use((req, res, next) => {
+  if (req.method !== 'GET') return next();
+
+  let reqPath;
+  try {
+    reqPath = decodeURIComponent(req.path);
+  } catch (e) {
+    reqPath = req.path;
+  }
+
+  if (path.extname(reqPath)) return next();
+  if (fs.existsSync(path.join(ROOT, reqPath))) return next();
+  return sendApp(req, res);
+});
+
+app.use(errorHandler);
+
+// ---------------------------------------------------------------------------
+// Boot
+// ---------------------------------------------------------------------------
+const server = http.createServer(app);
+ws.setup(server);
+
+db.load();
+require('./lib/sanitizeDb').run();
+sessions.sweep();
+
+// Shared Crash rounds run on a server clock; start after the database is loaded.
+require('./lib/casinoCrash').start();
+
+// Warm the third-party Telegram gift attribute tables in the background. This
+// removes the 0-6s cold-start wait from the first upgrade preview without
+// delaying server startup.
+setTimeout(() => {
+  giftsApi.warmAttributeTables(db.get().shop_items).catch((e) => {
+    log.warn(`gift cache warm-up failed: ${e.message}`);
+  });
+}, 1200).unref();
+
+// Periodic maintenance: prune expired sessions and flush pending writes.
+const maintenance = setInterval(() => {
+  sessions.sweep();
+  db.flush();
+}, 10 * 60 * 1000);
+if (typeof maintenance.unref === 'function') maintenance.unref();
+
+function startupBanner() {
+  const stats = db.getStats();
+  log.info(`LarpSpace server listening on http://${config.host}:${config.port}`);
+  log.info(`  env=${config.env}  authRequired=${config.auth.require}  `
+    + `rateLimit=${config.rateLimit.enabled}`);
+  log.info(`  db: ${stats.users} users, ${stats.posts} posts, ${stats.publics} publics, `
+    + `${stats.directMessages} messages, ${stats.sessions} sessions`);
+
+  if (!mailer.isConfigured()) {
+    log.warn('  SMTP is not configured — e-mail verification codes cannot be sent. '
+      + 'Set SMTP_USER / SMTP_PASS in .env');
+  }
+  if (!config.auth.require) {
+    log.warn('  REQUIRE_AUTH=false — requests may authenticate with a body login. '
+      + 'Do not run this way in production.');
+  }
+}
+
+if (require.main === module) {
+  server.listen(config.port, config.host, startupBanner);
+}
+
+// ---------------------------------------------------------------------------
+// Graceful shutdown — never lose a pending write.
+// ---------------------------------------------------------------------------
+let shuttingDown = false;
+
+function shutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  log.info(`${signal} received — flushing database and closing`);
+
+  clearInterval(maintenance);
+  db.flush();
+
+  server.close(() => {
+    log.info('server closed');
+    process.exit(0);
+  });
+
+  // Do not hang forever on lingering keep-alive sockets.
+  setTimeout(() => {
+    log.warn('forced exit after shutdown timeout');
+    process.exit(0);
+  }, 8000).unref();
+}
+
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+
+process.on('uncaughtException', (err) => {
+  log.error(`uncaught exception: ${err && err.stack ? err.stack : err}`);
+  db.flush();
+});
+
+process.on('unhandledRejection', (reason) => {
+  log.error(`unhandled rejection: ${reason && reason.stack ? reason.stack : reason}`);
+});
+
+module.exports = { app, server };

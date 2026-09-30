@@ -1,0 +1,209 @@
+/* Profile level: rank emblem with a progress ring, chip next to the avatar,
+   and the rating sheet. --lv-a / --lv-b are the rank colours, --lv-pct the
+   progress to the next level. */
+
+/* Emblem ------------------------------------------------------------------ */
+.lvl-emblem {
+    --lv-size: 30px;
+    position: relative;
+    flex: none;
+    width: var(--lv-size);
+    height: var(--lv-size);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: conic-gradient(from -90deg, var(--lv-a) 0, var(--lv-b) var(--lv-pct), rgba(255, 255, 255, .12) var(--lv-pct) 100%);
+}
+body.light-theme .lvl-emblem {
+    background: conic-gradient(from -90deg, var(--lv-a) 0, var(--lv-b) var(--lv-pct), rgba(0, 0, 0, .1) var(--lv-pct) 100%);
+}
+.lvl-emblem-core {
+    width: calc(100% - 5px);
+    height: calc(100% - 5px);
+    display: grid;
+    place-items: center;
+    background: var(--card-bg, #0c0c0e);
+    clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+    position: relative;
+}
+.lvl-emblem-core::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(150deg, var(--lv-a), var(--lv-b));
+    opacity: .2;
+}
+.lvl-emblem-num {
+    position: relative;
+    font: 900 12px/1 'Outfit', 'Plus Jakarta Sans', sans-serif;
+    letter-spacing: -.3px;
+    background: linear-gradient(160deg, #fff 10%, var(--lv-a) 60%, var(--lv-b));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+}
+body.light-theme .lvl-emblem-num { background: linear-gradient(160deg, var(--lv-b), var(--lv-b)); -webkit-background-clip: text; background-clip: text; }
+.lvl-emblem.is-big { --lv-size: 84px; }
+.lvl-emblem.is-big .lvl-emblem-core { width: calc(100% - 9px); height: calc(100% - 9px); }
+.lvl-emblem.is-big .lvl-emblem-num { font-size: 32px; }
+.lvl-emblem.is-big::after {
+    content: "";
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--lv-a) 40%, transparent), transparent 68%);
+    z-index: -1;
+    animation: lvl-breathe 3.4s ease-in-out infinite;
+}
+
+/* Chip next to the avatar -------------------------------------------------- */
+.v13-level-panel { margin: 0; max-width: none; }
+.lvl-chip {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 12px 0 4px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--lv-a) 30%, rgba(255, 255, 255, .08));
+    background:
+        linear-gradient(100deg, color-mix(in srgb, var(--lv-a) 13%, transparent), transparent 70%),
+        rgba(255, 255, 255, .04);
+    color: var(--text-main);
+    font: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+body.light-theme .lvl-chip { background: linear-gradient(100deg, color-mix(in srgb, var(--lv-b) 12%, transparent), transparent 70%), #fff; border-color: color-mix(in srgb, var(--lv-b) 30%, rgba(0, 0, 0, .08)); }
+.lvl-chip:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--lv-a) 60%, transparent);
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--lv-a) 22%, transparent);
+}
+.lvl-chip-copy { display: grid; grid-template-columns: auto auto; align-items: baseline; column-gap: 6px; row-gap: 4px; }
+.lvl-chip-copy b { font: 800 12.5px/1 'Outfit', 'Plus Jakarta Sans', sans-serif; letter-spacing: .02em; }
+.lvl-chip-copy small { font-size: 10.5px; font-weight: 700; line-height: 1; color: color-mix(in srgb, var(--lv-a) 75%, var(--text-muted)); }
+body.light-theme .lvl-chip-copy small { color: var(--lv-b); }
+.lvl-chip-bar {
+    grid-column: 1 / -1;
+    display: block;
+    width: 64px;
+    height: 3px;
+    border-radius: 99px;
+    background: rgba(128, 128, 128, .22);
+    overflow: hidden;
+}
+.lvl-chip-bar i { display: block; width: var(--lv-pct); height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--lv-a), var(--lv-b)); }
+
+/* Live preview in the editor keeps the chip in the text flow. */
+#v13LiveLevel { margin: 8px 0 2px; }
+
+/* Rating sheet ----------------------------------------------------------- */
+.lvl-modal { align-items: center; justify-content: center; }
+.lvl-card {
+    position: relative;
+    width: min(92vw, 420px);
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 22px 20px 18px;
+    border-radius: 28px;
+    background:
+        radial-gradient(90% 55% at 50% 0%, color-mix(in srgb, var(--lv-a) 20%, transparent), transparent 70%),
+        var(--card-bg, #0c0c0e);
+    border: 1px solid color-mix(in srgb, var(--lv-a) 25%, var(--border-color, rgba(255, 255, 255, .1)));
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
+    color: var(--text-main);
+    animation: lvl-in .32s cubic-bezier(.16, 1, .3, 1);
+    scrollbar-width: none;
+}
+.lvl-card::-webkit-scrollbar { display: none; }
+.lvl-close { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(128, 128, 128, .14); color: var(--text-muted); font-size: 21px; line-height: 1; cursor: pointer; }
+.lvl-close:hover { color: var(--text-main); }
+
+.lvl-hero { display: flex; align-items: center; gap: 18px; padding: 6px 4px 16px; isolation: isolate; }
+.lvl-hero-copy { min-width: 0; }
+.lvl-tier-chip {
+    display: inline-flex;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: linear-gradient(100deg, var(--lv-a), var(--lv-b));
+    color: #111;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+.lvl-hero h3 { margin: 7px 0 2px; font: 800 26px/1.1 'Outfit', 'Plus Jakarta Sans', sans-serif; letter-spacing: -.3px; }
+.lvl-hero p { margin: 0; font-size: 13.5px; color: var(--text-muted); }
+
+.lvl-progress { padding: 0 2px; }
+.lvl-progress-bar { height: 10px; border-radius: 99px; background: rgba(128, 128, 128, .18); overflow: hidden; }
+.lvl-progress-bar i {
+    display: block;
+    width: var(--lv-pct);
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--lv-a), var(--lv-b));
+    box-shadow: 0 0 14px color-mix(in srgb, var(--lv-a) 60%, transparent);
+    position: relative;
+    overflow: hidden;
+}
+.lvl-progress-bar i::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%);
+    background-size: 250% 100%;
+    animation: lvl-shine 2.8s ease-in-out infinite;
+}
+.lvl-progress-meta { display: flex; justify-content: space-between; margin-top: 7px; font-size: 12px; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+.lvl-track { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 18px 0 4px; }
+.lvl-track-step { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.lvl-track-step i {
+    width: 100%;
+    height: 6px;
+    border-radius: 99px;
+    background: rgba(128, 128, 128, .18);
+}
+.lvl-track-step.is-on i { background: linear-gradient(90deg, var(--lv-a), var(--lv-b)); }
+.lvl-track-step.is-now i { box-shadow: 0 0 10px color-mix(in srgb, var(--lv-a) 70%, transparent); }
+.lvl-track-step small { font-size: 9.5px; font-weight: 700; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.lvl-track-step.is-now small { color: var(--text-main); }
+
+.lvl-section { margin: 18px 4px 8px; font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+.lvl-rows { display: grid; gap: 2px; padding: 5px; border-radius: 20px; background: var(--input-bg, rgba(255, 255, 255, .04)); border: 1px solid var(--border-color); }
+.lvl-row { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 15px; }
+.lvl-row-ico { flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: var(--lv-a); background: color-mix(in srgb, var(--lv-a) 13%, transparent); }
+body.light-theme .lvl-row-ico { color: var(--lv-b); }
+.lvl-row-ico svg { width: 18px; height: 18px; }
+.lvl-row-copy { flex: 1; min-width: 0; }
+.lvl-row-copy b { display: block; font-size: 14px; font-weight: 800; }
+.lvl-row-copy small { display: block; font-size: 12px; color: var(--text-muted); }
+.lvl-row-xp { flex: none; font-size: 13px; font-weight: 800; color: var(--text-main); font-variant-numeric: tabular-nums; }
+.lvl-empty { padding: 14px; text-align: center; font-size: 13px; color: var(--text-muted); }
+.lvl-ok {
+    width: 100%;
+    height: 48px;
+    margin-top: 16px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--text-main);
+    color: var(--bg-color, #000);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+@keyframes lvl-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes lvl-breathe { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.04); } }
+@keyframes lvl-shine { 0% { background-position: 150% 0; } 60%, 100% { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) {
+    .lvl-card, .lvl-emblem.is-big::after, .lvl-progress-bar i::after { animation: none !important; }
+}

@@ -1,0 +1,11 @@
+/* Aeternal Profile UI v21 — sync music width to quick chips row */
+.v11-profile-flow .v9-music-card{
+  width:auto!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:720px){
+  .v11-profile-flow .v9-music-card{
+    max-width:100%!important;
+  }
+}

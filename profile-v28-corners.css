@@ -1,0 +1,22 @@
+/* Aeternal v28 — subtle rounding for the four marked profile-header corners. */
+#profileTabContent #profileCardHeader{
+  border-radius:8px;
+}
+
+/* Top edge: clip only the banner media itself, not the avatar/glow below it. */
+#profileTabContent #profileBanner{
+  border-radius:8px 8px 0 0;
+  overflow:hidden;
+}
+
+/* Bottom edge: the custom photo surface has its own absolute layer. */
+#profileTabContent #profileCardHeader > .v25-profile-surface-media{
+  border-radius:0 0 8px 8px;
+}
+
+/* Keep the subtle curve on small screens too. */
+@media(max-width:640px){
+  #profileTabContent #profileCardHeader{border-radius:7px}
+  #profileTabContent #profileBanner{border-radius:7px 7px 0 0}
+  #profileTabContent #profileCardHeader > .v25-profile-surface-media{border-radius:0 0 7px 7px}
+}

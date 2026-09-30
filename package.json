@@ -1,0 +1,24 @@
+{
+  "name": "larpspace-backend",
+  "version": "2.0.0",
+  "description": "LarpSpace messenger — Node.js server",
+  "main": "server.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node tests/run_all.js",
+    "test:parity": "node tests/t5_parity.js",
+    "vectors": "python tests/gen_py_vectors.py"
+  },
+  "dependencies": {
+    "cors": "2.8.5",
+    "express": "4.22.2",
+    "nodemailer": "9.0.5",
+    "ws": "8.21.3"
+  },
+  "private": true
+}

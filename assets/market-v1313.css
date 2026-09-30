@@ -1,0 +1,506 @@
+/* XLARP v1.31.3
+   - NFT background pattern
+   - filter overflow fix
+   - profile -> market sell modal
+*/
+
+
+/* =========================================================
+   NFT CARD PATTERN
+   ========================================================= */
+
+.market-gift-visual {
+    isolation: isolate;
+}
+
+.market-gift-pattern-layer1313 {
+    position: absolute;
+    inset: -6px;
+
+    z-index: 1;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(6, 1fr);
+
+    grid-template-rows:
+        repeat(4, 1fr);
+
+    align-items: center;
+    justify-items: center;
+
+    padding: 8px;
+
+    overflow: hidden;
+
+    opacity: .14;
+
+    transform:
+        rotate(-3deg)
+        scale(1.08);
+
+    pointer-events: none;
+}
+
+.market-gift-pattern-layer1313
+.market-gift-pattern-symbol1313 {
+    width: 23px !important;
+    height: 23px !important;
+
+    display: block !important;
+
+    object-fit: contain !important;
+
+    opacity: .95 !important;
+
+    filter: none !important;
+
+    transform:
+        rotate(3deg);
+}
+
+.market-gift-visual > img {
+    position: relative;
+
+    z-index: 2;
+}
+
+.market-gift-number {
+    z-index: 4;
+}
+
+
+/* =========================================================
+   MARKET FILTER OVERFLOW FIX
+   ========================================================= */
+
+#marketTabContent {
+    overflow-x: hidden;
+}
+
+#marketTabContent .market-page {
+    min-width: 0;
+    max-width: 100%;
+
+    box-sizing: border-box;
+}
+
+#marketTabContent .market-toolbar {
+    min-width: 0;
+    max-width: 100%;
+
+    box-sizing: border-box;
+}
+
+#marketTabContent .market-search-wrap {
+    min-width: 0;
+
+    box-sizing: border-box;
+}
+
+#marketTabContent .market-filters {
+    min-width: 0;
+    max-width: 100%;
+
+    box-sizing: border-box;
+}
+
+@media (max-width: 1050px) {
+    #marketTabContent .market-toolbar {
+        display: flex;
+
+        flex-direction: column;
+
+        align-items: stretch;
+
+        width: 100%;
+    }
+
+    #marketTabContent .market-search-wrap {
+        flex: none;
+
+        width: 100%;
+        max-width: 100%;
+    }
+
+    #marketTabContent .market-filters {
+        display: flex;
+
+        flex: none;
+
+        width: 100%;
+        max-width: 100%;
+
+        overflow-x: auto;
+        overflow-y: hidden;
+
+        overscroll-behavior-x:
+            contain;
+
+        -webkit-overflow-scrolling:
+            touch;
+
+        scrollbar-width:
+            none;
+    }
+
+    #marketTabContent
+    .market-filters::-webkit-scrollbar {
+        display: none;
+    }
+
+    #marketTabContent .market-filter {
+        flex:
+            0 0 auto;
+    }
+}
+
+
+/* =========================================================
+   SELL FROM PROFILE
+   ========================================================= */
+
+.market-gift-sell-overlay1313 {
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 30000;
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 18px;
+
+    box-sizing: border-box;
+
+    background:
+        rgba(0, 0, 0, .64);
+
+    backdrop-filter:
+        blur(8px);
+
+    -webkit-backdrop-filter:
+        blur(8px);
+
+    opacity: 0;
+
+    transition:
+        opacity .16s ease;
+}
+
+.market-gift-sell-overlay1313.show {
+    opacity: 1;
+}
+
+.market-gift-sell-card1313 {
+    position: relative;
+
+    width: min(
+        390px,
+        100%
+    );
+
+    box-sizing: border-box;
+
+    padding:
+        23px;
+
+    border:
+        1px solid
+        var(--border-color);
+
+    border-radius:
+        22px;
+
+    background:
+        var(--card-bg);
+
+    box-shadow:
+        0 24px 80px
+        rgba(0,0,0,.42);
+
+    transform:
+        translateY(8px)
+        scale(.985);
+
+    transition:
+        transform .16s ease;
+}
+
+.market-gift-sell-overlay1313.show
+.market-gift-sell-card1313 {
+    transform:
+        translateY(0)
+        scale(1);
+}
+
+.market-gift-sell-close1313 {
+    position: absolute;
+
+    top: 12px;
+    right: 12px;
+
+    width: 32px;
+    height: 32px;
+
+    border: 0;
+
+    border-radius:
+        50%;
+
+    background:
+        var(--hover-bg);
+
+    color:
+        var(--text-main);
+
+    font-size: 22px;
+    line-height: 1;
+
+    cursor: pointer;
+}
+
+.market-gift-sell-kicker1313 {
+    margin-bottom:
+        6px;
+
+    color:
+        var(--text-muted);
+
+    font-size:
+        10.5px;
+
+    font-weight:
+        850;
+
+    letter-spacing:
+        .07em;
+
+    text-transform:
+        uppercase;
+}
+
+.market-gift-sell-title1313 {
+    padding-right:
+        36px;
+
+    color:
+        var(--text-main);
+
+    font-size:
+        21px;
+
+    line-height:
+        1.15;
+
+    font-weight:
+        850;
+}
+
+.market-gift-sell-name1313 {
+    margin-top:
+        7px;
+
+    color:
+        var(--text-muted);
+
+    font-size:
+        13px;
+
+    line-height:
+        1.4;
+}
+
+.market-gift-sell-label1313 {
+    display: block;
+
+    margin-top:
+        20px;
+
+    margin-bottom:
+        7px;
+
+    color:
+        var(--text-muted);
+
+    font-size:
+        11.5px;
+
+    font-weight:
+        750;
+}
+
+.market-gift-sell-price-wrap1313 {
+    position: relative;
+}
+
+.market-gift-sell-price-wrap1313 input {
+    width: 100%;
+    height: 48px;
+
+    box-sizing: border-box;
+
+    padding:
+        0 64px
+        0 14px;
+
+    outline: none;
+
+    border:
+        1px solid
+        var(--border-color);
+
+    border-radius:
+        14px;
+
+    background:
+        var(--input-bg);
+
+    color:
+        var(--text-main);
+
+    font: inherit;
+
+    font-size:
+        15px;
+
+    font-weight:
+        750;
+}
+
+.market-gift-sell-price-wrap1313
+> span {
+    position: absolute;
+
+    right: 14px;
+    top: 50%;
+
+    transform:
+        translateY(-50%);
+
+    color:
+        var(--text-muted);
+
+    font-size:
+        11px;
+
+    font-weight:
+        750;
+
+    pointer-events:
+        none;
+}
+
+.market-gift-sell-actions1313 {
+    display: grid;
+
+    grid-template-columns:
+        1fr 1fr;
+
+    gap: 9px;
+
+    margin-top:
+        18px;
+}
+
+.market-gift-sell-actions1313 button {
+    height: 44px;
+
+    border-radius:
+        13px;
+
+    font-size:
+        13px;
+
+    font-weight:
+        800;
+
+    cursor: pointer;
+}
+
+.market-gift-sell-secondary1313 {
+    border:
+        1px solid
+        var(--border-color);
+
+    background:
+        var(--hover-bg);
+
+    color:
+        var(--text-main);
+}
+
+.market-gift-sell-primary1313 {
+    border:
+        1px solid
+        var(--text-main);
+
+    background:
+        var(--text-main);
+
+    color:
+        var(--card-bg);
+}
+
+.market-gift-sell-primary1313:disabled {
+    opacity:
+        .55;
+
+    cursor:
+        wait;
+}
+
+
+/* =========================================================
+   XLARP v1.31.4 — CENTER USERNAME CARD BODY
+   Header badge/date stays at the top.
+   Username/seller/price is centered in remaining height.
+   ========================================================= */
+
+.market-username-card1314 {
+    display: flex;
+    flex-direction: column;
+}
+
+.market-username-card1314
+.market-card-top {
+    flex:
+        0 0 auto;
+}
+
+.market-username-body1314 {
+    flex:
+        1 1 auto;
+
+    min-height:
+        0;
+
+    display:
+        flex;
+
+    flex-direction:
+        column;
+
+    justify-content:
+        center;
+
+    gap:
+        14px;
+}
+
+/*
+ * Keep price separator only as wide as
+ * the centered content area.
+ */
+.market-username-body1314
+.market-card-bottom {
+    width:
+        100%;
+
+    box-sizing:
+        border-box;
+}

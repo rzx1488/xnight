@@ -1,0 +1,193 @@
+/* Larp Market — hero with stats, pill filters and sort, username cards with a
+   Fragment-like visual, labelled gift attributes, accent buy button. */
+
+#marketTabContent .market-hero {
+    position: relative;
+    overflow: hidden;
+    align-items: flex-end;
+    padding: 26px 26px 24px;
+    border-radius: 26px;
+    border-color: rgba(125, 99, 255, .28);
+    background:
+        radial-gradient(60% 120% at 100% 0%, rgba(59, 158, 255, .22), transparent 60%),
+        radial-gradient(55% 110% at 0% 100%, rgba(168, 85, 247, .2), transparent 60%),
+        var(--card-bg);
+    isolation: isolate;
+}
+#marketTabContent .market-hero::after {
+    content: "";
+    position: absolute;
+    right: -30px;
+    top: -40px;
+    width: 220px;
+    height: 220px;
+    z-index: -1;
+    opacity: .05;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.59 13.41 11 3.83A2 2 0 0 0 9.59 3H4a1 1 0 0 0-1 1v5.59A2 2 0 0 0 3.59 11l9.58 9.59a2 2 0 0 0 2.83 0L20.59 16a2 2 0 0 0 0-2.59z'/%3E%3Ccircle cx='7.5' cy='7.5' r='1.25'/%3E%3C/svg%3E") center / contain no-repeat;
+    transform: rotate(-14deg);
+}
+body.light-theme #marketTabContent .market-hero::after { filter: invert(1); }
+#marketTabContent .market-eyebrow {
+    display: inline-flex;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(125, 99, 255, .16);
+    color: #a78bfa;
+    letter-spacing: .1em;
+}
+#marketTabContent .market-hero h2 { font: 800 30px/1.1 'Outfit', 'Plus Jakarta Sans', sans-serif; letter-spacing: -.4px; margin-top: 4px; }
+.market-hero-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.market-hero-stats div {
+    padding: 8px 13px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .05);
+    border: 1px solid var(--border-color);
+    min-width: 72px;
+}
+body.light-theme .market-hero-stats div { background: rgba(0, 0, 0, .03); }
+.market-hero-stats span { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--text-muted); }
+.market-hero-stats b { display: block; margin-top: 1px; font-size: 16px; font-weight: 800; color: var(--text-main); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#marketTabContent .market-balance-card {
+    border-radius: 20px;
+    background: linear-gradient(140deg, rgba(59, 158, 255, .16), rgba(168, 85, 247, .14));
+    border: 1px solid rgba(125, 99, 255, .3);
+}
+
+/* Sell card */
+#marketTabContent .market-sell-card { border-radius: 22px; }
+#marketTabContent .market-list-btn { border-radius: 999px; background: linear-gradient(100deg, #3b9eff, #7c3aed) !important; color: #fff !important; border: none; box-shadow: 0 8px 22px rgba(99, 102, 241, .3); }
+#marketTabContent .market-list-btn:hover { filter: brightness(1.08); }
+
+/* Filters + sort */
+#marketTabContent .market-filters { border-radius: 999px; padding: 4px; gap: 4px; }
+#marketTabContent .market-filter { border-radius: 999px; height: 34px; padding: 0 14px; font-size: 12.5px; }
+#marketTabContent .market-filter.active { background: var(--text-main); color: var(--bg-color, #000); }
+body.light-theme #marketTabContent .market-filter.active { color: #fff; }
+.market-sort {
+    flex: none;
+    height: 44px;
+    padding: 0 36px 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: var(--card-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238b8b93' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 14px center no-repeat;
+    color: var(--text-main);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+}
+@media (max-width: 1050px) { .market-sort { width: 100%; } }
+
+/* Cards */
+#marketTabContent .market-card {
+    border-radius: 22px;
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+#marketTabContent .market-card:hover {
+    border-color: rgba(125, 99, 255, .45);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .28), 0 0 0 1px rgba(125, 99, 255, .12);
+}
+#marketTabContent .market-price strong { font: 800 18px/1.1 'Outfit', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums; }
+#marketTabContent .market-action-btn { border-radius: 999px; height: 38px; padding: 0 18px; font-weight: 800; }
+#marketTabContent .market-action-btn.buy {
+    background: linear-gradient(100deg, #3b9eff, #7c3aed);
+    color: #fff;
+    border: none;
+    box-shadow: 0 6px 18px rgba(99, 102, 241, .35);
+}
+#marketTabContent .market-action-btn.buy:hover { filter: brightness(1.08); }
+#marketTabContent .market-action-btn.buy:disabled { background: var(--input-bg); color: var(--text-muted); box-shadow: none; }
+
+/* Username visual */
+.market-username-visual {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    aspect-ratio: 3 / 2;
+    padding: 16px 12px;
+    border-radius: 16px;
+    overflow: hidden;
+    text-align: center;
+    background:
+        radial-gradient(80% 90% at 50% 110%, rgba(59, 158, 255, .35), transparent 70%),
+        linear-gradient(160deg, #101a2e, #0a0f1c);
+    border: 1px solid rgba(59, 158, 255, .2);
+    isolation: isolate;
+}
+.market-username-visual.is-nft {
+    background:
+        radial-gradient(80% 90% at 50% 110%, rgba(168, 85, 247, .45), transparent 70%),
+        linear-gradient(160deg, #1a1030, #0d0a1a);
+    border-color: rgba(168, 85, 247, .3);
+}
+.market-username-glyph {
+    position: absolute;
+    inset: auto -10px -52px auto;
+    font: 900 170px/1 'Outfit', sans-serif;
+    color: rgba(255, 255, 255, .05);
+    z-index: -1;
+    pointer-events: none;
+}
+.market-username-visual strong {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: 800 24px/1.1 'Outfit', 'Plus Jakarta Sans', sans-serif;
+    color: #fff;
+    letter-spacing: -.3px;
+}
+.market-username-visual strong::before { content: "@"; opacity: .55; margin-right: 1px; }
+.market-username-visual.is-nft strong {
+    background: linear-gradient(100deg, #e9d5ff 0%, #fff 35%, #c4b5fd 55%, #fff 75%, #e9d5ff 100%);
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    animation: market-shimmer 4s ease-in-out infinite;
+}
+.market-username-visual small { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: rgba(255, 255, 255, .55); }
+.market-username-card1314 .market-handle { display: none; }
+.market-username-card1314 .market-username-body1314 { justify-content: flex-end; }
+
+/* Gift attributes */
+#marketTabContent .market-gift-meta span {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+}
+#marketTabContent .market-gift-meta i {
+    font-style: normal;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    opacity: .8;
+}
+
+/* Empty state */
+#marketTabContent .market-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 40px 16px;
+    border-radius: 22px;
+    color: var(--text-muted);
+}
+#marketTabContent .market-empty svg { color: #a78bfa; margin-bottom: 4px; }
+#marketTabContent .market-empty b { color: var(--text-main); font-size: 15px; }
+
+@keyframes market-shimmer { 0% { background-position: 120% 0; } 60%, 100% { background-position: -120% 0; } }
+@media (prefers-reduced-motion: reduce) { .market-username-visual.is-nft strong { animation: none; } }
+@media (max-width: 640px) {
+    #marketTabContent .market-hero { flex-direction: column; align-items: stretch; }
+    #marketTabContent .market-hero h2 { font-size: 26px; }
+}

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Пользовательское соглашение — Larp Social Network</title>
+  <meta name="description" content="Полное официальное Пользовательское соглашение социальной сети Larp. Условия использования, правила публикации, 2FA и права пользователей.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="/brand-logo-v18.png?v=18">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Header / Navigation -->
+  <header class="navbar" id="navbar">
+    <div class="container navbar-container">
+      <a href="index.html" class="brand-logo">
+        <img src="/brand-logo-v18.png?v=18" alt="Larp Logo" class="brand-icon">
+        <span class="brand-title">Larp</span>
+      </a>
+
+      <nav aria-label="Навигация">
+        <ul class="nav-links">
+          <li><a href="index.html#hero" class="nav-link">Главная</a></li>
+          <li><a href="index.html#features" class="nav-link">Возможности</a></li>
+          <li><a href="index.html#security" class="nav-link">Безопасность 2FA</a></li>
+          <li><a href="index.html#faq" class="nav-link">FAQ</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <!-- Theme Switcher Pill -->
+        <div class="theme-switch-pill" id="theme-toggle" role="button" tabindex="0" title="Переключить тему" aria-label="Toggle Theme">
+          <div class="theme-slider-thumb"></div>
+          <div class="theme-icon-option theme-icon-dark active" id="icon-dark">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </div>
+          <div class="theme-icon-option theme-icon-light" id="icon-light">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </div>
+        </div>
+
+        <a href="index.html#cta" class="btn btn-outline">Войти</a>
+        <a href="index.html#cta" class="btn btn-primary">Присоединиться</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" style="padding-top: 140px; padding-bottom: 90px;">
+    <div class="container" style="max-width: 860px;">
+      <div style="margin-bottom: 36px; text-align: left;">
+        <span class="section-tag">Правовой документ</span>
+        <h1 style="font-family: var(--font-heading); font-size: 3rem; font-weight: 800; margin-top: 8px; margin-bottom: 12px;">Пользовательское соглашение</h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">Редакция от 17 августа 2026 года • Регулирует условия использования социальной сети Larp</p>
+      </div>
+
+      <div style="background: var(--bg-card); border: 1px solid var(--border-medium); border-radius: var(--radius-lg); padding: 44px; font-size: 1rem; color: var(--text-secondary); line-height: 1.75; box-shadow: var(--shadow-card);">
+        
+        <h2 style="font-family: var(--font-heading); color: var(--text-primary); font-size: 1.45rem; margin-bottom: 14px;">1. Вводные положения и принятие условий</h2>
+        <p style="margin-bottom: 14px;">
+          1.1. Настоящее Пользовательское соглашение (далее — «Соглашение») представляет собой юридически обязательный договор между Администрацией социальной сети Larp (далее — «Larp», «Сервис», «Платформа») и любым физическим лицом (далее — «Пользователь»), использующим услуги Платформы.
+        </p>
+        <p style="margin-bottom: 14px;">
+          1.2. Начало использования Платформы, включая прохождение процедуры регистрации, создание учетной записи, просмотр публикаций или общение в мессенджере, означает полное и безоговорочное согласие Пользователя со всеми пунктами настоящего Соглашения.
+        </p>
+        <p style="margin-bottom: 16px;">
+          1.3. Пользование Сервисом разрешено лицам, достигшим возраста 13 лет (или минимального возраста дееспособности, установленного законодательством страны проживания Пользователя).
+        </p>
+
+        <h2 style="font-family: var(--font-heading); color: var(--text-primary); font-size: 1.45rem; margin-top: 32px; margin-bottom: 14px;">2. Учетные записи, регистрация и двухфакторная безопасность (2FA)</h2>
+        <p style="margin-bottom: 14px;">
+          2.1. При создании учетной записи Пользователь выбирает уникальное имя пользователя (@handle) и задает надежный пароль. Запрещается регистрация хэндлов, имитирующих бренд Larp, официальную службу поддержки или известных публичных лиц с целью введения в заблуждение.
+        </p>
+        <p style="margin-bottom: 14px;">
+          2.2. Для обеспечения безопасности доступа Платформа Larp включает систему двухфакторной аутентификации (2FA). Пользователь обязан самостоятельно настроить 2FA и защитить свои одноразовые коды восстановления.
+        </p>
+        <p style="margin-bottom: 16px;">
+          2.3. Пользователь несет персональную ответственность за любые действия, совершенные под его учетной записью. В случае несанкционированного доступа Пользователь обязан немедленно уведомить команду поддержки Larp.
+        </p>
+
+        <h2 style="font-family: var(--font-heading); color: var(--text-primary); font-size: 1.45rem; margin-top: 32px; margin-bottom: 14px;">3. Правила размещения контента и модерация</h2>
+        <p style="margin-bottom: 14px;">
+          3.1. Пользователь сохраняет за собой авторские права на весь создаваемый и публикуемый в Larp текстовый, графический и мультимедийный контент.
+        </p>
+        <p style="margin-bottom: 14px;">
+          3.2. На Платформе строго запрещается публикация и распространение:
+        </p>
+        <ul style="margin-left: 24px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px;">
+          <li>Материалов, нарушающих действующее законодательство и авторские права третьих лиц;</li>
+          <li>Вредоносного программного обеспечения, фишинговых ссылок или спама;</li>
+          <li>Контента, содержащего угроз, разжигание ненависти, оскорбления или дезинформацию;</li>
+          <li>Автоматических скриптов для накрутки лайков, комментариев или подписчиков.</li>
+        </ul>
+        <p style="margin-bottom: 16px;">
+          3.3. Модераторы Larp вправе удалять записи или ограничивать видимость материалов, нарушающих настоящие правила, без предварительного уведомления.
+        </p>
+
+        <h2 style="font-family: var(--font-heading); color: var(--text-primary); font-size: 1.45rem; margin-top: 32px; margin-bottom: 14px;">4. Публичные Сообщества (Паблики) и Канал-администрирование</h2>
+        <p style="margin-bottom: 14px;">
+          4.1. Любой Пользователь имеет право создавать публичные и приватные паблики, привлекать подписчиков и назначать модераторов.
+        </p>
+        <p style="margin-bottom: 16px;">
+          4.2. Администратор паблика несет ответственность за соблюдение порядка в своем сообществе. В случае систематического нарушения правил Платформы паблик может быть заблокирован.
+        </p>
+
+        <h2 style="font-family: var(--font-heading); color: var(--text-primary); font-size: 1.45rem; margin-top: 32px; margin-bottom: 14px;">5. Прекращение доступа и замена аккаунта</h2>
+        <p style="margin-bottom: 16px;">
+          Пользователь может в любой момент удалить свой профиль через настройки учетной записи. Larp оставляет за собой право приостановить доступ к аккаунту при фиксации вредоносной активности или попыток взлома 2FA.
+        </p>
+
+        <h2 style="font-family: var(--font-heading); color: var(--text-primary); font-size: 1.45rem; margin-top: 32px; margin-bottom: 14px;">6. Служба поддержки и контактные данные</h2>
+        <p style="margin-bottom: 16px;">
+          По вопросам работы сервиса, восстановлению доступа к 2FA или рассмотрению жалоб обращайтесь к главному администратору поддержки Larp в Telegram: 
+          <a href="https://t.me/dukeVersace" target="_blank" style="color: var(--text-primary); font-weight: 700; text-decoration: underline;">@dukeVersace</a>.
+        </p>
+      </div>
+
+      <div style="margin-top: 32px; text-align: center;">
+        <a href="index.html" class="btn btn-outline">← Вернуться на главную Larp</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="index.html" class="brand-logo" style="margin-bottom: 12px;">
+            <img src="/brand-logo-v18.png?v=18" alt="Larp Logo" class="brand-icon">
+            <span class="brand-title">Larp</span>
+          </a>
+          <p class="footer-brand-desc">
+            Современная социальная сеть в стиле классического микроблогинга с поддержкой 2FA.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="footer-col-title">Навигация</h4>
+          <ul class="footer-links">
+            <li><a href="index.html#hero" class="footer-link">Главная</a></li>
+            <li><a href="index.html#features" class="footer-link">Возможности</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-col-title">Документы</h4>
+          <ul class="footer-links">
+            <li><a href="terms.html" class="footer-link">Пользовательское соглашение</a></li>
+            <li><a href="privacy.html" class="footer-link">Политика конфиденциальности</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-col-title">Контакты</h4>
+          <ul class="footer-links">
+            <li><a href="https://t.me/dukeVersace" target="_blank" class="footer-link">Поддержка @dukeVersace</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© 2026 Социальная сеть Larp. Все права защищены. • <a href="terms.html" style="color: var(--text-muted); text-decoration: underline;">Пользовательское соглашение</a></div>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <span style="width: 6px; height: 6px; background: var(--text-primary); border-radius: 50%; display: inline-block;"></span>
+          <span>Сеть работает штатно</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+.env
+.env.*
+!.env.example
+node_modules/
+database.json
+database.json.*
+data/database.json
+uploads/*
+!uploads/public/
+uploads/public/*
+!uploads/public/.gitkeep
+*.log
+*.bak
+*.tmp
+.pm2/
+backups/
+NightWare-backups/
+
+# Local admin credentials (dev only)
+.dev-admin.txt
+.claude/
+*.zip
+.DS_Store
+node_modules/
+test-results/
+playwright-report/

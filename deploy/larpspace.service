@@ -1,0 +1,51 @@
+[Unit]
+Description=LarpSpace messenger server (Node.js)
+Documentation=https://xlarp.online
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/root/LarpSpace
+ExecStart=/usr/bin/node server.js
+
+# Reload configuration without dropping connections is not supported; a restart
+# is required. The shutdown handler flushes the database before exiting, so give
+# it room to finish.
+KillSignal=SIGTERM
+TimeoutStopSec=20
+
+Restart=always
+RestartSec=3
+
+# Configuration comes from the environment file, never from this unit, so the
+# SMTP password is not exposed through `systemctl show`.
+EnvironmentFile=/root/LarpSpace/.env
+Environment=NODE_ENV=production
+
+StandardOutput=append:/var/log/larpspace/server.log
+StandardError=append:/var/log/larpspace/error.log
+
+# --- hardening ---
+# The process needs write access to its own directory (database.json) and to the
+# log directory, and nothing else.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=false
+ReadWritePaths=/root/LarpSpace /var/log/larpspace
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+
+# Node's default heap is fine for a 5 MB document, but cap it so a runaway
+# allocation cannot take the host down.
+Environment=NODE_OPTIONS=--max-old-space-size=512
+
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

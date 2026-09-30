@@ -1,0 +1,36 @@
+/* XLARP v1.27.2 — avatar meta contains Level only. Presence stays compact after name/badges. */
+#profileTabContent .profile-avatar-wrap{
+  overflow:visible!important;
+}
+#v27AvatarMeta{
+  position:absolute;
+  left:calc(100% + 10px);
+  bottom:7px;
+  z-index:136;
+  display:flex;
+  align-items:center;
+  gap:0;
+  flex-wrap:nowrap;
+  white-space:nowrap;
+  pointer-events:auto;
+}
+#v27AvatarMeta .v24-avatar-level,
+#v27AvatarMeta #v13ProfileLevel{
+  position:static!important;
+  left:auto!important;
+  right:auto!important;
+  top:auto!important;
+  bottom:auto!important;
+  margin:0!important;
+}
+/* Defensive: a legacy status must never render under the avatar. */
+#v27AvatarMeta #profileLastSeen,
+#v27AvatarMeta .profile-presence-inline{
+  display:none!important;
+}
+@media(max-width:680px){
+  #v27AvatarMeta{
+    left:calc(100% + 7px);
+    bottom:5px;
+  }
+}

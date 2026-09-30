@@ -1,0 +1,19 @@
+{
+  "users": [],
+  "posts": [],
+  "comments": [],
+  "publics": [],
+  "notifications": [],
+  "directMessages": [],
+  "shop_items": [],
+  "auditLogs": [],
+  "reports": [],
+  "sessions": [],
+  "feedConfig": {
+    "timeDecayWeight": 1,
+    "likeWeight": 2,
+    "commentWeight": 3,
+    "randomFactor": 0.5,
+    "spamPenalty": 5
+  }
+}
