@@ -4739,7 +4739,7 @@
 
 </style>
 
-    <link rel="stylesheet" href="/assets/xnight-redesign.css?v=3">
+    <link rel="stylesheet" href="/assets/xnight-redesign.css?v=4">
 </head>
 
 <body>
@@ -6736,6 +6736,8 @@
                         </div>
                     </div>
                     <div id="grantCustomBadgesList" style="display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; min-height: 36px; align-items: center;"></div>
+                    <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); margin: 14px 0 8px; text-transform: uppercase; letter-spacing: .04em;">Быстро добавить</div>
+                    <div id="grantBadgePresetPicker" class="xn-badge-picker"></div>
                 </div>
             </div>
 
@@ -13984,7 +13986,32 @@
             });
         }
 
+        /* Built-in profile badges: always available in every admin browser. */
+        const XN_PRESET_BADGES = [
+            { id: 'xp_dev',       title: 'Developer',       desc: 'Разработчик XNight',            color: '#22d3ee', icon: '/assets/badges/dev.svg' },
+            { id: 'xp_tester',    title: 'Tester',          desc: 'Тестирует новые функции XNight', color: '#f97316', icon: '/assets/badges/tester.svg' },
+            { id: 'xp_ceo',       title: 'CEO',             desc: 'Руководитель XNight',           color: '#facc15', icon: '/assets/badges/ceo.svg' },
+            { id: 'xp_founder',   title: 'Founder',         desc: 'Основатель XNight',             color: '#a78bfa', icon: '/assets/badges/founder.svg' },
+            { id: 'xp_designer',  title: 'Designer',        desc: 'Дизайнер XNight',               color: '#f472b6', icon: '/assets/badges/designer.svg' },
+            { id: 'xp_moderator', title: 'Moderator',       desc: 'Модератор сообщества',          color: '#34d399', icon: '/assets/badges/moderator.svg' },
+            { id: 'xp_support',   title: 'Support',         desc: 'Служба поддержки XNight',       color: '#60a5fa', icon: '/assets/badges/support.svg' },
+            { id: 'xp_partner',   title: 'Partner',         desc: 'Партнёр XNight',                color: '#fb7185', icon: '/assets/badges/partner.svg' },
+            { id: 'xp_artist',    title: 'Artist',          desc: 'Артист',                        color: '#c084fc', icon: '/assets/badges/artist.svg' },
+            { id: 'xp_creator',   title: 'Creator',         desc: 'Автор контента',                color: '#f43f5e', icon: '/assets/badges/creator.svg' },
+            { id: 'xp_early',     title: 'Early Supporter', desc: 'С XNight с первых дней',        color: '#fbbf24', icon: '/assets/badges/early.svg' },
+            { id: 'xp_bughunter', title: 'Bug Hunter',      desc: 'Нашёл и сообщил об ошибке',     color: '#ef4444', icon: '/assets/badges/bughunter.svg' },
+            { id: 'xp_vip',       title: 'VIP',             desc: 'Особый гость XNight',           color: '#f59e0b', icon: '/assets/badges/vip.svg' }
+        ];
+        const isPresetBadge = (id) => XN_PRESET_BADGES.some(b => b.id === id);
+
         function getSystemBadges() {
+            const list = getStoredSystemBadges();
+            const seen = new Set(XN_PRESET_BADGES.map(b => b.title.toLowerCase()));
+            const extra = list.filter(b => b && b.title && !isPresetBadge(b.id) && !seen.has(String(b.title).toLowerCase()));
+            return XN_PRESET_BADGES.map(b => ({ ...b })).concat(extra);
+        }
+
+        function getStoredSystemBadges() {
             try {
                 const data = localStorage.getItem('xnight_system_badges');
                 if (data) {
@@ -13997,16 +14024,12 @@
                     }
                 }
             } catch(e) {}
-            return [
-                { id: 'sb_dev', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzFkOWJmMCI+PHBhdGggZD0iTTEyIDJDNi40OCAyIDIgNi40OCAyIDEyczQuNDggMTAgMTAgMTAgMTAtNC40OCAxMC0xMFMxNy41MiAyIDYyIDJ6bTEgMTVoLTJ2LTZoMnY2em0wLThoLTJWN2gydjJ6Ii8+PC9zdmc+', title: 'Dev', desc: 'Официальный Разработчик XNight', color: 'var(--xn-accent)' },
-                { id: 'sb_vip', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2Y1OWUwYiI+PHBhdGggZD0iTTIgNGwzIDEyaDE0bDMtMTItNiA3LTQtNy00IDctNi03eiIvPjwvc3ZnPg==', title: 'VIP', desc: 'Премиальный VIP статус XNight', color: '#f59e0b' },
-                { id: 'sb_mod', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzEwYjk4MSI+PHBhdGggZD0iTTEyIDFMMyA1djZjMCA1LjU1IDMuODQgMTAuNzQgOSAxMiB1LjE2LTEuMjYgOS02LjQ1IDktMTJWNWwtOS00em0wIDIuMThsNyAzLjEydjQuN2MwIDQuMTktMi45MiA4LjEzLTcgOS4xNC00LjA4LTEuMDEtNy00Ljk0LTctOS4xNHYtNC43bDctMy4xMnoiLz48L3N2Zz4=', title: 'Модератор', desc: 'Модератор платформы XNight', color: '#10b981' },
-                { id: 'sb_pro', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzgiNWNmNiI+PHBhdGggZD0iTTEyIDE3LjI3TDE4LjE4IDIxbC0xLjY0LTcuMDNMMjIgOS4yNGwtNy4xOS0uNjFMMTIgMkw5LjE5IDguNjMgMiA5LjI0bDUuNDYgNC43M0w1LjgyIDIxeiIvPjwvc3ZnPg==', title: 'PRO', desc: 'Официальный PRO аккаунт', color: '#8b5cf6' }
-            ];
+            return [];
         }
 
         function saveSystemBadges(list) {
             try {
+                list = (list || []).filter(b => !isPresetBadge(b.id));
                 localStorage.setItem('xnight_system_badges', JSON.stringify(list));
             } catch(e) {}
         }
@@ -14061,6 +14084,10 @@
         }
 
         function deleteAdminSystemBadge(badgeId) {
+            if (isPresetBadge(badgeId)) {
+                showCustomMessage('Встроенный значок нельзя удалить', true);
+                return;
+            }
             if (!confirm('Вы уверены, что хотите удалить этот значок из системы?')) return;
             let badges = getSystemBadges();
             badges = badges.filter(b => b.id !== badgeId);
@@ -21176,7 +21203,30 @@ function showDashboard(user) {
             renderGrantCustomBadges();
         }
 
+        function renderGrantBadgePicker() {
+            const box = document.getElementById('grantBadgePresetPicker');
+            if (!box) return;
+            const active = new Set((tempCustomBadges || []).map(b => String(b.title || '').toLowerCase()));
+            box.innerHTML = getSystemBadges().map(b => {
+                const on = active.has(String(b.title).toLowerCase());
+                return `<button type="button" class="xn-badge-chip${on ? ' is-on' : ''}" style="--c: ${escapeHtml(b.color || '#8b7bff')}" aria-pressed="${on}" onclick="toggleGrantPresetBadge('${escapeHtml(b.id)}')" title="${escapeHtml(b.desc || '')}">${renderBadgeIconHtml(b.icon, b.color)}<span>${escapeHtml(b.title)}</span></button>`;
+            }).join('');
+        }
+
+        function toggleGrantPresetBadge(badgeId) {
+            const badge = getSystemBadges().find(b => b.id === badgeId);
+            if (!badge) return;
+            const key = String(badge.title).toLowerCase();
+            if (!Array.isArray(tempCustomBadges)) tempCustomBadges = [];
+            const has = tempCustomBadges.some(b => String(b.title || '').toLowerCase() === key);
+            tempCustomBadges = has
+                ? tempCustomBadges.filter(b => String(b.title || '').toLowerCase() !== key)
+                : tempCustomBadges.concat([{ id: badge.id, icon: badge.icon, title: badge.title, desc: badge.desc, color: badge.color }]);
+            renderGrantCustomBadges();
+        }
+
         function renderGrantCustomBadges() {
+            renderGrantBadgePicker();
             const container = document.getElementById('grantCustomBadgesList');
             if (!container) return;
             container.innerHTML = '';

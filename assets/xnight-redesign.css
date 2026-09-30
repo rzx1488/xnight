@@ -303,3 +303,19 @@ html body.light-theme #mobileDrawerBtnPremium svg path {
     .xn-balance { padding: 0 10px 0 5px; margin-right: 2px; }
     .xn-balance small { display: none; }
 }
+
+/* ---------- Badge quick picker (admin grant modal) ---------- */
+.xn-badge-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+.xn-badge-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 34px; padding: 0 12px; border-radius: 10px;
+    border: 1px solid var(--border-color); background: var(--input-bg);
+    color: var(--text-muted); font: 600 13px/1 'Inter', system-ui, sans-serif;
+    cursor: pointer; transition: background-color .15s, border-color .15s, color .15s;
+}
+.xn-badge-chip:hover { border-color: var(--c); color: var(--text-main); }
+.xn-badge-chip.is-on {
+    color: var(--c); border-color: var(--c);
+    background: color-mix(in srgb, var(--c) 14%, transparent);
+}
+.xn-badge-chip.is-on::after { content: '✓'; font-size: 12px; margin-left: 2px; }
