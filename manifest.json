@@ -1,7 +1,7 @@
 {
-  "name": "Larp Security",
-  "short_name": "Larp",
-  "description": "Социальная платформа Larp Security",
+  "name": "XNight Security",
+  "short_name": "XNight",
+  "description": "Социальная платформа XNight Security",
   "lang": "ru",
   "dir": "ltr",
   "start_url": "/app",

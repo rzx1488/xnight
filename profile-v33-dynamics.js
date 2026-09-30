@@ -1,8 +1,8 @@
 (function(){
 'use strict';
-/* XLARP v1.29 Render Performance Core */
+/* XNIGHT v1.29 Render Performance Core */
 
-const PREFIX='aeternal_profile_v33:';
+const PREFIX='xnight_profile_v33:';
 const MOODS=['none','rain','snow','fog','stars'];
 const FONTS=['default','outfit','jakarta','system','serif','mono'];
 const FONT_LABELS={default:'Inter',outfit:'Outfit',jakarta:'Jakarta',system:'System',serif:'Serif',mono:'Mono'};

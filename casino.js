@@ -199,7 +199,7 @@
     try { history.replaceState(null, '', '#' + tab); } catch (e) { /* ignore */ }
     S.tab = tab;
     if (tab !== 'slots' && SL.autoLeft > 0) SL.autoLeft = 0;
-    if (tab === 'inventory' && X.tab === 'xlarp') loadProfileGifts();
+    if (tab === 'inventory' && X.tab === 'xnight') loadProfileGifts();
     requestAnimationFrame(function () { crashResize(); plinkoResize(); });
   }
   document.querySelectorAll('nav.side button').forEach(function (b) {
@@ -251,7 +251,7 @@
     var canSell = S.settings && S.settings.sellEnabled !== false && Number(S.settings.sellRate) > 0;
     SELL.sel = SELL.sel.filter(function (id) { return S.inventory.some(function (g) { return g.uid === id && g.status === 'owned'; }); });
     if (!S.inventory.length) {
-      grid.innerHTML = '<p class="empty">Пока пусто. Внесите подарки из xlarp или откройте кейс.</p>';
+      grid.innerHTML = '<p class="empty">Пока пусто. Внесите подарки из xnight или откройте кейс.</p>';
     } else {
       grid.innerHTML = S.inventory.map(function (g) {
         var locked = g.status !== 'owned';
@@ -300,7 +300,7 @@
       var g = S.inventory.find(function (x) { return x.uid === id; });
       return a + (g ? sellPrice(g) : 0);
     }, 0);
-    if (!window.confirm('Продать подарков: ' + uids.length + ' за ' + fmt(total) + ' larps? Деньги придут на баланс xlarp.')) return;
+    if (!window.confirm('Продать подарков: ' + uids.length + ' за ' + fmt(total) + ' larps? Деньги придут на баланс xnight.')) return;
     SELL.busy = true;
     renderSellBar(true);
     K.api('/casino/sell', { uids: uids }).then(function (d) {
@@ -329,7 +329,7 @@
   };
   $('#sell-go').onclick = function () { sell(SELL.sel.slice()); };
 
-  // xlarp profile gifts: valued, selectable, deposited in one go --------------
+  // xnight profile gifts: valued, selectable, deposited in one go --------------
   var X = { gifts: null, loading: false, sel: [], tab: 'casino' };
 
   function loadProfileGifts() {
@@ -356,10 +356,10 @@
 
   function renderDeposits() {
     var grid = $('#dep-grid');
-    if (!X.gifts) { grid.innerHTML = '<p class="empty">Загрузка подарков из xlarp…</p>'; return; }
-    $('#inv-n-xlarp').textContent = X.gifts.length;
+    if (!X.gifts) { grid.innerHTML = '<p class="empty">Загрузка подарков из xnight…</p>'; return; }
+    $('#inv-n-xnight').textContent = X.gifts.length;
     if (!X.gifts.length) {
-      grid.innerHTML = '<p class="empty">В профиле xlarp нет подарков. Купите их в магазине мессенджера.</p>';
+      grid.innerHTML = '<p class="empty">В профиле xnight нет подарков. Купите их в магазине мессенджера.</p>';
     } else {
       grid.innerHTML = X.gifts.map(function (g) {
         var sel = X.sel.indexOf(String(g.id)) !== -1;
@@ -416,8 +416,8 @@
     X.tab = v;
     $('#inv-tabs').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === v); });
     $('#inv-casino').hidden = v !== 'casino';
-    $('#inv-xlarp').hidden = v !== 'xlarp';
-    if (v === 'xlarp') loadProfileGifts();
+    $('#inv-xnight').hidden = v !== 'xnight';
+    if (v === 'xnight') loadProfileGifts();
   }
   $('#inv-tabs').addEventListener('click', function (e) {
     var b = e.target.closest('button');
@@ -481,7 +481,7 @@
       renderInventory();
       renderWithdrawals();
       X.gifts = null;
-      K.toast(d.request.instant ? 'Подарок уже в вашем профиле xlarp' : 'Заявка создана — ждите одобрения администратора', 'w');
+      K.toast(d.request.instant ? 'Подарок уже в вашем профиле xnight' : 'Заявка создана — ждите одобрения администратора', 'w');
     }).catch(fail).then(function () { $('#wd-submit').disabled = false; });
   });
 
@@ -1829,12 +1829,12 @@
     }
     crashPoll();
     livePoll();
-    // Balance and gifts changed in xlarp (shop, market, transfers, admin):
+    // Balance and gifts changed in xnight (shop, market, transfers, admin):
     // reload once no round is animating, so nothing jumps mid-game.
     K.live(function again() {
       if (plinkoInFlight || U.spinning || M.busy || SL.busy) { setTimeout(again, 1500); return; }
       loadMe().catch(function () { /* next change retries */ });
-      if (X.tab === 'xlarp') loadProfileGifts();
+      if (X.tab === 'xnight') loadProfileGifts();
     }, function (msg) {
       // The crash round changed on the server: fetch it right away.
       if (msg.type === 'casino_crash') { C.live = true; crashPoll(); }

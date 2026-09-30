@@ -1,70 +1,70 @@
-# «Войти через xlarp» — привязка аккаунтов Soundlarp ⇄ xlarp
+# «Войти через xnight» — привязка аккаунтов Soundlarp ⇄ xnight
 
-Спецификация для разработчика Soundlarp. xlarp выступает провайдером входа по
+Спецификация для разработчика Soundlarp. xnight выступает провайдером входа по
 схеме OAuth 2.0 «authorization code» — как «Войти через Google/Telegram».
 Soundlarp — клиент.
 
 Результат:
 
-- на Soundlarp можно войти через xlarp и привязать аккаунт xlarp;
-- Soundlarp знает @логин, имя, аватар, цвет ника и статус Larp Premium;
-- на профиле xlarp появляется плашка «Soundlarp · @ваш_ник»; у xlarp есть
+- на Soundlarp можно войти через xnight и привязать аккаунт xnight;
+- Soundlarp знает @логин, имя, аватар, цвет ника и статус XNight Premium;
+- на профиле xnight появляется плашка «Soundlarp · @ваш_ник»; у xnight есть
   вкладка «Soundlarp» с кнопкой «Привязать аккаунт»;
 - отвязать можно с любой стороны.
 
-Базовый адрес xlarp: `https://xlarp.online` (ниже — `XLARP`).
+Базовый адрес xnight: `https://xnight.online` (ниже — `XNIGHT`).
 
 ---
 
-## 0. Что нужно получить от xlarp
+## 0. Что нужно получить от xnight
 
 | Что | Значение |
 |---|---|
 | `client_id` | `soundlarp` |
 | `client_secret` | секрет передаётся отдельно (не в этом файле). Храните только на сервере Soundlarp, никогда в браузере или приложении |
 | Разрешённые `redirect_uri` | любые пути на `https://soundlarp.online`, `https://www.soundlarp.online`, `https://soundlarp.com`, `https://www.soundlarp.com`; для разработки — `http://localhost:*` и `http://127.0.0.1:*` |
-| Страница Soundlarp, начинающая привязку | по умолчанию `https://soundlarp.online/connect/xlarp`. Её открывает кнопка «Привязать аккаунт» в xlarp. Если адрес другой, сообщите — поменяем в настройках xlarp |
+| Страница Soundlarp, начинающая привязку | по умолчанию `https://soundlarp.online/connect/xlarp`. Её открывает кнопка «Привязать аккаунт» в xnight. Если адрес другой, сообщите — поменяем в настройках xnight |
 
 ---
 
 ## 1. Схема
 
 ```
-Soundlarp (браузер)              xlarp                          Soundlarp (сервер)
+Soundlarp (браузер)              xnight                          Soundlarp (сервер)
 ────────────────────             ─────                          ──────────────────
 1. редирект на
-   XLARP/connect/soundlarp  ──►  2. экран «Разрешить?»
-   ?redirect_uri&state            (пользователь вошёл в xlarp)
+   XNIGHT/connect/soundlarp  ──►  2. экран «Разрешить?»
+   ?redirect_uri&state            (пользователь вошёл в xnight)
                             ◄──  3. редирект на
                                     redirect_uri?code&state
-4. callback получает code ─────────────────────────────────────►  5. POST XLARP/api/connect/soundlarp/token
+4. callback получает code ─────────────────────────────────────►  5. POST XNIGHT/api/connect/soundlarp/token
                                                                      { code, client_secret, redirect_uri }
                                                                   ◄── { access_token, user }
-                                                                  6. сохранить связку xlarp_id ⇄ ваш аккаунт
+                                                                  6. сохранить связку xnight_id ⇄ ваш аккаунт
                                                                   7. POST .../profile — ваш ник и ссылка
 ```
 
 ---
 
-## 2. Шаг 1 — отправить пользователя в xlarp
+## 2. Шаг 1 — отправить пользователя в xnight
 
 Откройте в браузере (обычным переходом, не во фрейме):
 
 ```
-XLARP/connect/soundlarp?client_id=soundlarp&redirect_uri=<URL-encoded>&state=<случайная строка>
+XNIGHT/connect/soundlarp?client_id=soundlarp&redirect_uri=<URL-encoded>&state=<случайная строка>
 ```
 
 | Параметр | Обязателен | Описание |
 |---|---|---|
-| `redirect_uri` | да | куда xlarp вернёт пользователя, например `https://soundlarp.online/auth/xlarp/callback`. https-адрес на домене Soundlarp |
+| `redirect_uri` | да | куда xnight вернёт пользователя, например `https://soundlarp.online/auth/xnight/callback`. https-адрес на домене Soundlarp |
 | `state` | да | случайная строка 8–200 символов `[A-Za-z0-9._~-]`. Сохраните её в сессии пользователя и сверьте на callback — это защита от CSRF |
 | `client_id` | нет | `soundlarp` |
 
-Если пользователь не вошёл в xlarp, он войдёт и вернётся на этот экран сам.
+Если пользователь не вошёл в xnight, он войдёт и вернётся на этот экран сам.
 
 ## 3. Шаг 2 — callback
 
-xlarp перенаправит на `redirect_uri`:
+xnight перенаправит на `redirect_uri`:
 
 - при согласии — `?code=<код>&state=<ваш state>`
 - при отказе — `?error=access_denied&state=<ваш state>`
@@ -75,7 +75,7 @@ xlarp перенаправит на `redirect_uri`:
 ## 4. Шаг 3 — обмен кода на токен (только с сервера)
 
 ```
-POST XLARP/api/connect/soundlarp/token
+POST XNIGHT/api/connect/soundlarp/token
 Content-Type: application/json
 
 {
@@ -97,41 +97,41 @@ Content-Type: application/json
     "id": "1790645269129",
     "login": "nikita",
     "name": "Nikita",
-    "avatar": "https://xlarp.online/uploads/public/ab/…png",
+    "avatar": "https://xnight.online/uploads/public/ab/…png",
     "handleColor": "#ec4899",
     "premium": true,
-    "profileUrl": "https://xlarp.online/@nikita"
+    "profileUrl": "https://xnight.online/@nikita"
   }
 }
 ```
 
-- **Ключ связки — `user.id`.** Это постоянный id аккаунта xlarp. `login` может
+- **Ключ связки — `user.id`.** Это постоянный id аккаунта xnight. `login` может
   смениться, поэтому по нему не связывайте.
 - `access_token` бессрочный, пока связку не отвяжут. Храните его как пароль
-  (лучше зашифрованным) — через него Soundlarp обращается к xlarp от имени
+  (лучше зашифрованным) — через него Soundlarp обращается к xnight от имени
   этого пользователя.
-- Новый обмен для того же аккаунта xlarp **заменяет** старый токен: у одного
+- Новый обмен для того же аккаунта xnight **заменяет** старый токен: у одного
   аккаунта одна связка.
 
 ## 5. Шаг 4 — вызовы с токеном
 
 Все запросы — с заголовком `Authorization: Bearer <access_token>`.
 
-### Профиль xlarp
+### Профиль xnight
 
 ```
-GET XLARP/api/connect/soundlarp/me
+GET XNIGHT/api/connect/soundlarp/me
 ```
 
 → `{ "success": true, "user": { …как в шаге 3… } }`. Удобно обновлять
 аватар, ник и Premium при входе пользователя.
 
-### Сообщить xlarp ваш профиль Soundlarp
+### Сообщить xnight ваш профиль Soundlarp
 
 После привязки и при смене ника на Soundlarp:
 
 ```
-POST XLARP/api/connect/soundlarp/profile
+POST XNIGHT/api/connect/soundlarp/profile
 Content-Type: application/json
 
 {
@@ -145,20 +145,20 @@ Content-Type: application/json
 ```
 
 - `url` обязателен, https на домене Soundlarp. По этой ссылке ведёт плашка в
-  профиле xlarp.
+  профиле xnight.
 - `artist: true` — подпись «Артист в Soundlarp» вместо «Soundlarp».
 
 ### Отвязать со стороны Soundlarp
 
 ```
-POST XLARP/api/connect/soundlarp/revoke
+POST XNIGHT/api/connect/soundlarp/revoke
 ```
 
-Токен перестаёт работать, плашка в xlarp пропадает.
+Токен перестаёт работать, плашка в xnight пропадает.
 
-## 6. Отвязка со стороны xlarp
+## 6. Отвязка со стороны xnight
 
-Пользователь может нажать «Отвязать» в xlarp. Тогда любой вызов с этим токеном
+Пользователь может нажать «Отвязать» в xnight. Тогда любой вызов с этим токеном
 вернёт `401 { "code": "invalid_token" }`. Получив такой ответ, удалите связку у
 себя.
 
@@ -172,8 +172,8 @@ POST XLARP/api/connect/soundlarp/revoke
 | `invalid_client` | 401 | неверный `client_secret` или `client_id` |
 | `invalid_grant` | 400 | код неверный, использован, истёк или `redirect_uri` не совпал |
 | `invalid_token` | 401 | токена нет или связку отвязали |
-| `banned` | 403 | аккаунт xlarp заблокирован |
-| `disabled` | 503 | привязка выключена на сервере xlarp (не задан секрет) |
+| `banned` | 403 | аккаунт xnight заблокирован |
+| `disabled` | 503 | привязка выключена на сервере xnight (не задан секрет) |
 | `rate_limited` | 429 | слишком много запросов: обмен кода — до 60 в минуту |
 
 ---
@@ -182,51 +182,51 @@ POST XLARP/api/connect/soundlarp/revoke
 
 ```js
 const crypto = require('crypto');
-const XLARP = 'https://xlarp.online';
-const REDIRECT = 'https://soundlarp.online/auth/xlarp/callback';
+const XNIGHT = 'https://xnight.online';
+const REDIRECT = 'https://soundlarp.online/auth/xnight/callback';
 
-// «Привязать xlarp» / «Войти через xlarp»
-app.get('/connect/xlarp', (req, res) => {
+// «Привязать xnight» / «Войти через xnight»
+app.get('/connect/xnight', (req, res) => {
   const state = crypto.randomBytes(24).toString('hex');
-  req.session.xlarpState = state;
-  const url = new URL('/connect/soundlarp', XLARP);
+  req.session.xnightState = state;
+  const url = new URL('/connect/soundlarp', XNIGHT);
   url.searchParams.set('client_id', 'soundlarp');
   url.searchParams.set('redirect_uri', REDIRECT);
   url.searchParams.set('state', state);
   res.redirect(url.href);
 });
 
-app.get('/auth/xlarp/callback', async (req, res) => {
+app.get('/auth/xnight/callback', async (req, res) => {
   const { code, state, error } = req.query;
-  if (!state || state !== req.session.xlarpState) return res.status(400).send('Bad state');
-  delete req.session.xlarpState;
-  if (error) return res.redirect('/settings?xlarp=denied');
+  if (!state || state !== req.session.xnightState) return res.status(400).send('Bad state');
+  delete req.session.xnightState;
+  if (error) return res.redirect('/settings?xnight=denied');
 
-  const r = await fetch(`${XLARP}/api/connect/soundlarp/token`, {
+  const r = await fetch(`${XNIGHT}/api/connect/soundlarp/token`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       code,
       client_id: 'soundlarp',
-      client_secret: process.env.XLARP_CLIENT_SECRET,
+      client_secret: process.env.XNIGHT_CLIENT_SECRET,
       redirect_uri: REDIRECT,
     }),
   });
   const data = await r.json();
   if (!r.ok) return res.status(400).send(data.error);
 
-  // data.user.id — постоянный id xlarp. Найти/создать пользователя Soundlarp,
-  // сохранить xlarpId = data.user.id и зашифрованный data.access_token.
+  // data.user.id — постоянный id xnight. Найти/создать пользователя Soundlarp,
+  // сохранить xnightId = data.user.id и зашифрованный data.access_token.
   const me = await linkOrLoginSoundlarpUser(req, data.user, data.access_token);
 
-  // Сообщить xlarp профиль Soundlarp — появится на профиле xlarp.
-  await fetch(`${XLARP}/api/connect/soundlarp/profile`, {
+  // Сообщить xnight профиль Soundlarp — появится на профиле xnight.
+  await fetch(`${XNIGHT}/api/connect/soundlarp/profile`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.access_token}` },
     body: JSON.stringify({ id: me.id, username: me.username, name: me.name, url: `https://soundlarp.online/@${me.username}`, avatar: me.avatarUrl, artist: me.isArtist }),
   });
 
-  res.redirect('/settings?xlarp=linked');
+  res.redirect('/settings?xnight=linked');
 });
 ```
 
@@ -234,15 +234,15 @@ app.get('/auth/xlarp/callback', async (req, res) => {
 
 ## 9. Как тестировать при разработке
 
-Боевой xlarp принимает `redirect_uri` на `http://localhost:*` и
+Боевой xnight принимает `redirect_uri` на `http://localhost:*` и
 `http://127.0.0.1:*`. Поэтому локальную версию Soundlarp можно проверять
-против `https://xlarp.online` с настоящим `client_secret`. Нужен любой аккаунт
-xlarp.
+против `https://xnight.online` с настоящим `client_secret`. Нужен любой аккаунт
+xnight.
 
 Быстрая проверка без кода: откройте в браузере
 
 ```
-https://xlarp.online/connect/soundlarp?client_id=soundlarp&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fcallback&state=test_state_123
+https://xnight.online/connect/soundlarp?client_id=soundlarp&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fcallback&state=test_state_123
 ```
 
 нажмите «Разрешить». Браузер откроет `http://localhost:3000/callback?code=…`.
@@ -255,65 +255,65 @@ https://xlarp.online/connect/soundlarp?client_id=soundlarp&redirect_uri=http%3A%
 - Всегда проверяйте `state`.
 - Код обменивайте сразу: он одноразовый и живёт 5 минут.
 - Связывайте по `user.id`, а не по `login`.
-- Сайт xlarp в iframe для входа не открывайте — только обычным переходом.
+- Сайт xnight в iframe для входа не открывайте — только обычным переходом.
 
 ---
 
-## 11. Вход внутри вкладки «Soundlarp» в xlarp (embed)
+## 11. Вход внутри вкладки «Soundlarp» в xnight (embed)
 
-В xlarp есть вкладка, где Soundlarp открыт во фрейме (`<iframe>`) на
-`https://xlarp.online`. Внутри фрейма обычный вход Soundlarp работает плохо:
+В xnight есть вкладка, где Soundlarp открыт во фрейме (`<iframe>`) на
+`https://xnight.online`. Внутри фрейма обычный вход Soundlarp работает плохо:
 браузеры режут сторонние куки, окна входа Google/Telegram во фреймах не
-открываются. А страницу согласия xlarp нельзя открыть во фрейме — она это
+открываются. А страницу согласия xnight нельзя открыть во фрейме — она это
 запрещает. Поэтому внутри вкладки вход идёт так:
 
 ```
-xlarp (окно)                          Soundlarp (во фрейме)
+xnight (окно)                          Soundlarp (во фрейме)
 ────────────                          ─────────────────────
-кнопка «Войти через xlarp»
+кнопка «Войти через xnight»
 → фрейм открывает
-  connect/xlarp?embed=1          ──►  1. создать state, сохранить его
+  connect/xnight?embed=1          ──►  1. создать state, сохранить его
                                       2. НЕ редиректить, а отправить окну:
-                                         parent.postMessage({ type: 'xlarp:connect',
-                                           redirect_uri, state }, 'https://xlarp.online')
-3. xlarp спрашивает пользователя
+                                         parent.postMessage({ type: 'xnight:connect',
+                                           redirect_uri, state }, 'https://xnight.online')
+3. xnight спрашивает пользователя
    (если аккаунт уже привязан — не спрашивает)
 4. фрейм → redirect_uri?code&state ──► 5. обычный callback: проверить state,
                                          обменять code (шаг 3), войти
                                       6. по желанию: parent.postMessage(
-                                         { type: 'xlarp:linked' }, 'https://xlarp.online')
+                                         { type: 'xnight:linked' }, 'https://xnight.online')
 ```
 
 Что нужно на стороне Soundlarp:
 
-1. **`/connect/xlarp?embed=1`** — та же страница, что в шаге 1. Если есть
+1. **`/connect/xnight?embed=1`** — та же страница, что в шаге 1. Если есть
    `embed=1`, она не делает редирект, а отдаёт маленькую HTML-страницу:
    ```html
    <script>
      parent.postMessage(
-       { type: 'xlarp:connect', redirect_uri: '<ваш redirect_uri>', state: '<state>' },
-       'https://xlarp.online'
+       { type: 'xnight:connect', redirect_uri: '<ваш redirect_uri>', state: '<state>' },
+       'https://xnight.online'
      );
    </script>
    ```
-   Второй аргумент `postMessage` — строго `'https://xlarp.online'`, не `'*'`.
-2. **Разрешить открывать Soundlarp во фрейме на xlarp.** Не отдавайте
+   Второй аргумент `postMessage` — строго `'https://xnight.online'`, не `'*'`.
+2. **Разрешить открывать Soundlarp во фрейме на xnight.** Не отдавайте
    `X-Frame-Options: DENY/SAMEORIGIN`. Если нужен CSP — укажите
-   `frame-ancestors 'self' https://xlarp.online`.
+   `frame-ancestors 'self' https://xnight.online`.
 3. **Сессия внутри фрейма.**
    - Если Soundlarp хранит вход в куке, выставляйте её с
      `SameSite=None; Secure; Partitioned` — иначе Chrome и Safari её не
      сохранят.
    - Если токен лежит в `localStorage` (как обычно во Flutter web), всё уже
      работает. Хранилище во фрейме отдельное от прямого захода на сайт, поэтому
-     во вкладке xlarp вход свой.
+     во вкладке xnight вход свой.
    - `state` из пункта 1 храните так, чтобы callback во фрейме его прочитал:
      на сервере по короткоживущей записи или в той же куке `Partitioned`.
 4. Всё остальное — как в шагах 3–5: обмен кода, `/me`, `/profile`.
 
-xlarp принимает сообщения только от фрейма Soundlarp с доменов из раздела 0.
+xnight принимает сообщения только от фрейма Soundlarp с доменов из раздела 0.
 `redirect_uri` проверяется так же, как при обычном входе.
 
-Проверка: во вкладке «Soundlarp» в xlarp нажмите «Войти через xlarp». Фрейм
+Проверка: во вкладке «Soundlarp» в xnight нажмите «Войти через xnight». Фрейм
 откроет `SOUNDLARP_CONNECT_URL` с `?embed=1`, по умолчанию
 `https://soundlarp.online/connect/xlarp?embed=1`.

@@ -8,7 +8,7 @@ const path = require('path');
 const { Resvg } = require('@resvg/resvg-js');
 
 const OUT = process.argv[2] || path.join(__dirname, '..', 'assets', 'cases');
-const CACHE = path.join(require('os').tmpdir(), 'xlarp-case-models');
+const CACHE = path.join(require('os').tmpdir(), 'xnight-case-models');
 fs.mkdirSync(OUT, { recursive: true });
 fs.mkdirSync(CACHE, { recursive: true });
 

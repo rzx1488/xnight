@@ -10,7 +10,7 @@
  *   - the upgrade flow wired to /api/gifts/upgrade;
  *   - a skeleton placeholder while a .tgs sticker is still loading.
  *
- * Loaded after larp-ui.js and before the application scripts.
+ * Loaded after xnight-ui.js and before the application scripts.
  */
 (function () {
   'use strict';
@@ -386,12 +386,12 @@
     // loading. The generation counter makes a late arrival drop its draw instead
     // of stamping the previous pattern over the current one. Kept on the element
     // itself, since a detached canvas has no dataset.
-    var generation = (Number(canvas && canvas.__larpBackdropGen) || 0) + 1;
-    if (canvas) canvas.__larpBackdropGen = generation;
+    var generation = (Number(canvas && canvas.__xnightBackdropGen) || 0) + 1;
+    if (canvas) canvas.__xnightBackdropGen = generation;
 
     loadSprite(url).then(function (img) {
       if (!img) return;
-      if (canvas && canvas.__larpBackdropGen !== generation) return;
+      if (canvas && canvas.__xnightBackdropGen !== generation) return;
 
       var tinted = tintSprite(img, tint);
       for (var i = 0; i < placements.length; i += 1) {
@@ -431,7 +431,7 @@
       pattern: upgrade.pattern,
       small: Boolean(small),
     }));
-    return '<canvas class="larp-gift-backdrop" data-backdrop="' + payload + '"></canvas>';
+    return '<canvas class="xnight-gift-backdrop" data-backdrop="' + payload + '"></canvas>';
   }
 
   /**
@@ -443,17 +443,17 @@
    */
   function hydrateBackdrops(root) {
     var scope = root || document;
-    var nodes = scope.querySelectorAll('canvas.larp-gift-backdrop[data-backdrop]');
+    var nodes = scope.querySelectorAll('canvas.xnight-gift-backdrop[data-backdrop]');
 
     for (var i = 0; i < nodes.length; i += 1) {
       var canvas = nodes[i];
-      if (canvas.__larpBackdropPainted) continue;
+      if (canvas.__xnightBackdropPainted) continue;
 
       var raw = canvas.getAttribute('data-backdrop');
       try {
         var cfg = JSON.parse(decodeURIComponent(raw));
-        canvas.__larpBackdropCfg = cfg;
-        canvas.__larpBackdropPainted = true;
+        canvas.__xnightBackdropCfg = cfg;
+        canvas.__xnightBackdropPainted = true;
 
         // A canvas whose container has not been laid out yet measures 0x0, which
         // would paint the wrong shape. Defer to the next frame in that case so
@@ -477,12 +477,12 @@
 
   /** Repaints a canvas from the config hydrate stored on it. */
   function repaintBackdrop(canvas) {
-    var cfg = canvas && canvas.__larpBackdropCfg;
+    var cfg = canvas && canvas.__xnightBackdropCfg;
     if (!cfg) return;
     paintBackdrop(canvas, cfg.backdrop, cfg.pattern, cfg.small);
   }
 
-  window.LarpGiftArt = {
+  window.XNightGiftArt = {
     paintBackdrop: paintBackdrop,
     paintPattern: paintPattern,
     repaintBackdrop: repaintBackdrop,
@@ -509,7 +509,7 @@
 
   function stickerPlaceholderHtml(size) {
     var px = (size || 96) + 'px';
-    return '<div class="larp-sticker-skeleton" style="width:' + px + ';height:' + px + ';"></div>';
+    return '<div class="xnight-sticker-skeleton" style="width:' + px + ';height:' + px + ';"></div>';
   }
 
   /**
@@ -775,7 +775,7 @@
       setTimeout(retry, 50);
     }());
 
-    if (container.classList) container.classList.add('larp-sticker-hover');
+    if (container.classList) container.classList.add('xnight-sticker-hover');
 
     var host = container;
     host.addEventListener('mouseenter', function () {
@@ -861,7 +861,7 @@
     return new Response(stream).text();
   }
 
-  window.LarpSticker = {
+  window.XNightSticker = {
     load: loadAnimation,
     prefetch: prefetchAnimation,
     placeholderHtml: stickerPlaceholderHtml,
@@ -877,8 +877,8 @@
   /** Card for the conversation list, pinned above the real chats. */
   function savedChatRowHtml(count, lastText, timeStr) {
     return ''
-      + '<div class="post-item clickable-user larp-saved-row" onclick="openSavedMessages()">'
-      + '  <div class="larp-saved-avatar">' + LarpIcon.svg('bookmark', 24) + '</div>'
+      + '<div class="post-item clickable-user xnight-saved-row" onclick="openSavedMessages()">'
+      + '  <div class="xnight-saved-avatar">' + XNightIcon.svg('bookmark', 24) + '</div>'
       + '  <div style="flex:1; min-width:0;">'
       + '    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">'
       + '      <span style="font-weight:800; font-size:15.5px; color:var(--text-main); line-height:1.2;">Избранное</span>'
@@ -903,10 +903,10 @@
     // Local aliases, so the helper does not depend on names that happen to be in
     // scope at the call site. `esc` was read as a free variable and threw on
     // every render, which is what stopped the chat and the reveal from opening.
-    var esc = LarpUI.escapeText;
+    var esc = XNightUI.escapeText;
     // Unique per card: the id is what hydrateGiftMessages targets, and two cards
     // sharing one id would leave the second without an animation.
-    var artId = 'larpGiftArt_' + (artSeq += 1);
+    var artId = 'xnightGiftArt_' + (artSeq += 1);
 
     var gift = msg.gift || {};
     var isUpgrade = msg.kind === 'gift_upgraded' || Boolean(gift.upgrade);
@@ -927,7 +927,7 @@
       var senderTag = '@' + esc(gift.senderLogin || msg.sender || '');
       var recipientTag = '@' + esc(gift.recipientLogin || msg.receiver || '');
       var bannerText = isIncoming ? ('Вам отправили подарок от ' + senderTag) : ('Вы отправили подарок ' + (gift.recipientLogin ? ('пользователю ' + recipientTag) : ''));
-      topBannerHtml = '<div style="display: inline-flex; justify-content: center; align-items: center; margin-bottom: 6px;"><div class="larp-gift-service-banner" style="font-size: 11.5px; font-weight: 800; color: var(--text-muted); background: var(--card-bg, rgba(255,255,255,0.06)); border: 1px solid var(--border-color); border-radius: 10px; padding: 3px 10px; text-align: center; line-height: 1.3; width: fit-content;">' + bannerText + '</div></div>';
+      topBannerHtml = '<div style="display: inline-flex; justify-content: center; align-items: center; margin-bottom: 6px;"><div class="xnight-gift-service-banner" style="font-size: 11.5px; font-weight: 800; color: var(--text-muted); background: var(--card-bg, rgba(255,255,255,0.06)); border: 1px solid var(--border-color); border-radius: 10px; padding: 3px 10px; text-align: center; line-height: 1.3; width: fit-content;">' + bannerText + '</div></div>';
     }
 
     var subtitle;
@@ -943,7 +943,7 @@
     var upgradeData = gift.upgrade || (gift.model ? gift : null);
     if (upgradeData && upgradeData.model) {
       attrsHtml = ''
-        + '<div class="larp-gift-attrs">'
+        + '<div class="xnight-gift-attrs">'
         + attrRow('Модель', upgradeData.model)
         + attrRow('Фон', upgradeData.backdrop)
         + attrRow('Узор', upgradeData.pattern)
@@ -952,24 +952,24 @@
 
     return ''
       + topBannerHtml
-      + '<div class="larp-gift-message' + (isUpgrade ? ' is-unique' : '') + '"'
+      + '<div class="xnight-gift-message' + (isUpgrade ? ' is-unique' : '') + '"'
       + '     data-gift-id="' + esc(gift.giftId || '') + '">'
-      + (isUpgrade && window.LarpGiftArt ? window.LarpGiftArt.backdropHtml(gift.upgrade || gift, false) : '')
-      + '  <div class="larp-gift-message-inner">'
-      + '    <div class="larp-gift-message-art" id="' + artId + '"'
+      + (isUpgrade && window.XNightGiftArt ? window.XNightGiftArt.backdropHtml(gift.upgrade || gift, false) : '')
+      + '  <div class="xnight-gift-message-inner">'
+      + '    <div class="xnight-gift-message-art" id="' + artId + '"'
       + '         data-json="' + esc(gift.jsonUrl || '') + '"'
       + '         data-tgs="' + esc(gift.tgs || '') + '"'
       + '         data-img="' + esc(gift.img || '') + '">'
       + stickerPlaceholderHtml(96)
       + '    </div>'
-      + '    <div class="larp-gift-message-title">' + title + '</div>'
-      + '    <div class="larp-gift-message-sub">' + subtitle + '</div>'
+      + '    <div class="xnight-gift-message-title">' + title + '</div>'
+      + '    <div class="xnight-gift-message-sub">' + subtitle + '</div>'
       + (gift.comment
-        ? '    <div class="larp-gift-message-comment">' + esc(gift.comment) + '</div>'
+        ? '    <div class="xnight-gift-message-comment">' + esc(gift.comment) + '</div>'
         : '')
       + attrsHtml
       + (canUpgrade
-        ? '    <button type="button" class="larp-gift-message-btn"'
+        ? '    <button type="button" class="xnight-gift-message-btn"'
           + ' onclick="startGiftUpgrade(\'' + esc(gift.giftId) + '\')">Улучшить подарок</button>'
         : '')
       + '  </div>'
@@ -978,8 +978,8 @@
 
   function attrRow(label, attr) {
     if (!attr) return '';
-    var esc = LarpUI.escapeText;
-    return '<div class="larp-gift-attr-row larp-tier-' + esc(attr.tier || 'common') + '">'
+    var esc = XNightUI.escapeText;
+    return '<div class="xnight-gift-attr-row xnight-tier-' + esc(attr.tier || 'common') + '">'
       + '<span>' + label + '</span>'
       + '<strong>' + esc(attr.name || '—') + '</strong>'
       + '<em>' + (attr.rarityPercent != null ? attr.rarityPercent + '%' : '') + '</em>'
@@ -998,7 +998,7 @@
     hydrateBackdrops(scope);
 
     var arts = scope.querySelectorAll(
-      '.larp-gift-message-art[data-json], .larp-gift-message-art[data-tgs]',
+      '.xnight-gift-message-art[data-json], .xnight-gift-message-art[data-tgs]',
     );
     if (!arts.length) return;
 
@@ -1034,7 +1034,7 @@
     }
   }
 
-  window.LarpSaved = {
+  window.XNightSaved = {
     rowHtml: savedChatRowHtml,
     giftMessageHtml: giftMessageHtml,
     hydrate: hydrateGiftMessages,

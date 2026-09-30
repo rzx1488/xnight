@@ -1,4 +1,4 @@
-/* xlarp admin — «Магазин» tab */
+/* xnight admin — «Магазин» tab */
 
 .ashop { display: flex; flex-direction: column; gap: 16px; padding: 4px 0 24px; }
 .ashop * { box-sizing: border-box; }

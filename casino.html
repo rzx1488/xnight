@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>xlarp casino</title>
+<title>xnight casino</title>
 <link rel="icon" href="/brand-logo-v18.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,8 +15,8 @@
 <body>
 <div class="wrap">
   <header>
-    <a class="logo" href="/casino"><img src="/brand-logo-v18.png" alt="">xlarp casino</a>
-    <div class="bal" id="balbox" aria-live="polite" hidden title="Баланс xlarp"><span id="bal">0</span><span class="c cur">larps</span></div>
+    <a class="logo" href="/casino"><img src="/brand-logo-v18.png" alt="">xnight casino</a>
+    <div class="bal" id="balbox" aria-live="polite" hidden title="Баланс xnight"><span id="bal">0</span><span class="c cur">larps</span></div>
     <a class="hlink" id="adminLink" href="/casino/admin" hidden>Админ-панель</a>
     <a class="hlink" href="/app">В мессенджер</a>
   </header>
@@ -25,14 +25,14 @@
     <div class="maint-ico"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></div>
     <h1>Техническое обслуживание</h1>
     <p class="muted" id="maint-msg">Казино на техническом обслуживании. Скоро вернёмся!</p>
-    <p><a class="btn-gold" href="/app" style="display:inline-block;text-decoration:none">Вернуться в xlarp</a></p>
+    <p><a class="btn-gold" href="/app" style="display:inline-block;text-decoration:none">Вернуться в xnight</a></p>
   </div>
 
   <div class="maint-banner" id="maint-banner" hidden>Техобслуживание включено — игроки видят заглушку, казино доступно только админам.</div>
 
   <div class="gate" id="gate" hidden>
     <h1>Войдите в аккаунт</h1>
-    <p class="muted">Казино использует баланс вашего аккаунта Larp. Войдите в мессенджере и вернитесь сюда.</p>
+    <p class="muted">Казино использует баланс вашего аккаунта XNight. Войдите в мессенджере и вернитесь сюда.</p>
     <p><a class="btn-gold" href="/app" style="display:inline-block;text-decoration:none">Войти</a></p>
   </div>
 
@@ -197,14 +197,14 @@
       <!-- INVENTORY -->
       <section class="panel" data-panel="inventory" hidden>
         <h2>Мои подарки</h2>
-        <p class="lead">Подарки из вашего профиля xlarp синхронизируются с казино. Внесите их, чтобы играть: каждый подарок оценивается по цене магазина, редкости модели, фона и узора, совпадению цвета модели с фоном; чёрный фон — самый дорогой. Подарки из казино можно играть, вывести обратно в xlarp или продать за larps — деньги сразу приходят на баланс xlarp.</p>
-        <div class="subtabs" id="inv-tabs"><button aria-pressed="true" data-v="casino">В казино · <span id="inv-n-casino">0</span></button><button aria-pressed="false" data-v="xlarp">В xlarp · <span id="inv-n-xlarp">…</span></button></div>
+        <p class="lead">Подарки из вашего профиля xnight синхронизируются с казино. Внесите их, чтобы играть: каждый подарок оценивается по цене магазина, редкости модели, фона и узора, совпадению цвета модели с фоном; чёрный фон — самый дорогой. Подарки из казино можно играть, вывести обратно в xnight или продать за larps — деньги сразу приходят на баланс xnight.</p>
+        <div class="subtabs" id="inv-tabs"><button aria-pressed="true" data-v="casino">В казино · <span id="inv-n-casino">0</span></button><button aria-pressed="false" data-v="xnight">В xnight · <span id="inv-n-xnight">…</span></button></div>
         <div id="inv-casino">
           <div class="ggrid" id="inv-grid"></div>
           <div class="depbar" id="sell-bar" hidden><span><b id="sell-count">0</b> выбрано · <b id="sell-sum" class="num">0 larps</b> <span class="muted" id="sell-rate"></span></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="sell-all" type="button">Выбрать все</button><button class="btn-gold" id="sell-go" type="button">Продать</button></span></div>
         </div>
-        <div id="inv-xlarp" hidden>
-          <div class="ggrid" id="dep-grid"><p class="empty">Загрузка подарков из xlarp…</p></div>
+        <div id="inv-xnight" hidden>
+          <div class="ggrid" id="dep-grid"><p class="empty">Загрузка подарков из xnight…</p></div>
           <div class="depbar" id="dep-bar" hidden><span><b id="dep-count">0</b> выбрано · <b id="dep-sum" class="num">0 larps</b></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="dep-all" type="button">Выбрать все</button><button class="btn-gold" id="dep-go" type="button">Внести в казино</button></span></div>
         </div>
       </section>

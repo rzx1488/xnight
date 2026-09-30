@@ -1,5 +1,5 @@
 /**
- * xlarp admin — «Магазин» tab.
+ * xnight admin — «Магазин» tab.
  *
  * Every catalogue gift as an editable card: shown/hidden in the shop, price,
  * upgrade price, sold count and edition size. Fields save on change. Bulk
@@ -61,7 +61,7 @@
         pane.innerHTML = `
         <div class="ashop">
             <section class="ashop-card is-hero">
-                <div class="ashop-kicker">Магазин xlarp</div>
+                <div class="ashop-kicker">Магазин xnight</div>
                 <h4>Подарки в магазине</h4>
                 <p class="ashop-lead">Скрывайте подарки, меняйте цену, цену улучшения, тираж и продажи. Изменения сохраняются сразу и видны пользователям в магазине.</p>
                 <div class="ashop-stats">
@@ -341,14 +341,14 @@
     function hook() {
         const original = window.switchAdminTab;
         if (typeof original !== 'function') return false;
-        if (original.__xlarpShop) return true;
+        if (original.__xnightShop) return true;
         const wrapped = function (tab) {
             inject();
             const result = original.apply(this, arguments);
             show(tab === 'shop');
             return result;
         };
-        wrapped.__xlarpShop = true;
+        wrapped.__xnightShop = true;
         Object.keys(original).forEach((k) => { wrapped[k] = original[k]; });
         window.switchAdminTab = wrapped;
         inject();

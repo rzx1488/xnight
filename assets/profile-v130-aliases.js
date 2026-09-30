@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 
-/* XLARP v1.30 Multi Usernames */
+/* XNIGHT v1.30 Multi Usernames */
 const V130_MAX_USERNAMES = 6;
 let v130UsernameTimer = 0;
 let v130AdminTarget = '';
@@ -60,7 +60,7 @@ function v130PrepareProfileField(){
     if(!input) return;
 
     input.removeAttribute('maxlength');
-    input.placeholder = 'aeternal, sekairotten, rotten';
+    input.placeholder = 'xnight, sekairotten, rotten';
     input.autocomplete = 'off';
 
     const card = input.closest('.form-field-card');

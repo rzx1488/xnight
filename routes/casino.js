@@ -84,7 +84,7 @@ function inventoryView(user) {
 // Player
 // ---------------------------------------------------------------------------
 
-// Maintenance: every player route answers 503 for everyone but xlarp admins.
+// Maintenance: every player route answers 503 for everyone but xnight admins.
 // The admin API (/casino/admin) and the catalogue export stay open.
 router.use('/casino', (req, res, next) => {
   const path = req.path || '';
@@ -196,7 +196,7 @@ router.post('/casino/promo', requireAuth, rateLimit.limit('casino_promo', { wind
     return { reward, user: me(req.user), inventory: inventoryView(req.user) };
   }, { lock: true }));
 
-// The player's xlarp gifts, valued for the casino.
+// The player's xnight gifts, valued for the casino.
 router.get('/casino/profile_gifts', requireAuth, handle(async (req) => ({
   gifts: await casino.profileGifts(req.user),
 })));
@@ -210,7 +210,7 @@ router.post('/casino/deposit', requireAuth, playLimit(), handle(async (req) => {
   return { deposited, inventory: inventoryView(req.user) };
 }, { lock: true }));
 
-// Sell casino gifts for larps: the xlarp balance, so the messenger updates too.
+// Sell casino gifts for larps: the xnight balance, so the messenger updates too.
 router.post('/casino/sell', requireAuth, playLimit(), handle(async (req) => {
   const out = casino.sellGifts(req.user, req.body.uids || req.body.uid);
   helpers.addAuditLog(req.user.login, 'casino_sell', `${out.sold.length} gifts`, `+${out.total} larps`);
@@ -436,7 +436,7 @@ admin.post('/valuation', handle(async (req) => {
   return { valuation: v };
 }));
 
-// A player's xlarp gifts and casino gifts, with how each value came about.
+// A player's xnight gifts and casino gifts, with how each value came about.
 admin.get('/users/:login/gifts', handle(async (req) => {
   const user = helpers.findUserByAnyHandle(req.params.login);
   if (!user) throw new casino.CasinoError('Пользователь не найден', 404);

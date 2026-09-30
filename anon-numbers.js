@@ -7,7 +7,7 @@
  *     copy link / copy number), styled like the NFT username card;
  *   - "bought on <market> for N Larpton" under gifts bought on the market.
  *
- * Loaded after larp-gifts.js; app.html calls into window.AnonNumbers.
+ * Loaded after xnight-gifts.js; app.html calls into window.AnonNumbers.
  */
 (function () {
   'use strict';
@@ -222,21 +222,21 @@
     if (el) return el;
     el = document.createElement('div');
     el.id = 'anonBuyModal';
-    el.className = 'larp-modal-overlay';
-    el.innerHTML = '<div class="larp-modal-card" role="dialog" aria-modal="true">'
-      + '<button class="larp-modal-close" type="button" aria-label="Закрыть" data-anb="close">'
+    el.className = 'xnight-modal-overlay';
+    el.innerHTML = '<div class="xnight-modal-card" role="dialog" aria-modal="true">'
+      + '<button class="xnight-modal-close" type="button" aria-label="Закрыть" data-anb="close">'
       + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
-      + '<div class="larp-upgrade-stage anb-stage" data-anb="stage">'
-      + '<div class="larp-upgrade-backdrop"><div class="larp-backdrop-halo"></div></div>'
+      + '<div class="xnight-upgrade-stage anb-stage" data-anb="stage">'
+      + '<div class="xnight-upgrade-backdrop"><div class="xnight-backdrop-halo"></div></div>'
       + '<span class="anb-star">★ красивый</span>'
       + '<div class="anb-number" data-anb="number"></div>'
       + '<div class="anb-caption" data-anb="caption"></div></div>'
-      + '<div class="larp-upgrade-title" data-anb="title"></div>'
-      + '<div class="larp-upgrade-sub" data-anb="sub"></div>'
-      + '<div class="larp-purchase-rows" data-anb="rows" style="text-align:left"></div>'
-      + '<div class="larp-purchase-error" data-anb="error"></div>'
-      + '<div class="larp-purchase-actions"><button type="button" class="larp-btn-ghost" data-anb="ghost">Отмена</button>'
-      + '<button type="button" class="larp-btn-primary" data-anb="primary"></button></div></div>';
+      + '<div class="xnight-upgrade-title" data-anb="title"></div>'
+      + '<div class="xnight-upgrade-sub" data-anb="sub"></div>'
+      + '<div class="xnight-purchase-rows" data-anb="rows" style="text-align:left"></div>'
+      + '<div class="xnight-purchase-error" data-anb="error"></div>'
+      + '<div class="xnight-purchase-actions"><button type="button" class="xnight-btn-ghost" data-anb="ghost">Отмена</button>'
+      + '<button type="button" class="xnight-btn-primary" data-anb="primary"></button></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', function (e) { if (e.target === el) closeBuy(); });
     el.querySelector('[data-anb="close"]').onclick = closeBuy;
@@ -247,7 +247,7 @@
   var q = function (sel) { return document.querySelector('#anonBuyModal [data-anb="' + sel + '"]'); };
 
   function row(label, value, accent) {
-    return '<div class="larp-purchase-row"><span>' + label + '</span><strong' + (accent ? ' class="accent"' : '') + '>' + value + '</strong></div>';
+    return '<div class="xnight-purchase-row"><span>' + label + '</span><strong' + (accent ? ' class="accent"' : '') + '>' + value + '</strong></div>';
   }
 
   /** "+888 •••• ••••" as digit slots; `digits` fills them, otherwise they flicker. */
@@ -404,7 +404,7 @@
     primary.textContent = 'Скопировать ссылку';
     primary.onclick = function () { copy(location.origin + '/app#number-' + n.number, 'Ссылка на ' + n.display + ' скопирована!'); };
     q('ghost').textContent = 'Понятно';
-    if (window.LarpConfetti) window.LarpConfetti.celebrate(stage, n.pretty ? 260 : 160);
+    if (window.XNightConfetti) window.XNightConfetti.celebrate(stage, n.pretty ? 260 : 160);
     buyState.busy = false;
     renderStore();
   }
@@ -440,7 +440,7 @@
   // -------------------------------------------------------------------------
   function giftProvenance(rec) {
     if (!rec || !rec.marketPrice) return '';
-    var where = (storeState && storeState.marketName) || 'Larp';
+    var where = (storeState && storeState.marketName) || 'XNight';
     return 'Куплен на маркете ' + where + ' за ' + fmt(rec.marketPrice) + ' Larpton'
       + (rec.marketPurchasedAt ? ' · ' + dateStr(rec.marketPurchasedAt) : '')
       + (rec.marketSellerLogin ? ' · у @' + String(rec.marketSellerLogin).replace('@', '') : '');

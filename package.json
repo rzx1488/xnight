@@ -1,7 +1,7 @@
 {
-  "name": "larpspace-backend",
+  "name": "xnight-backend",
   "version": "2.0.0",
-  "description": "LarpSpace messenger — Node.js server",
+  "description": "XNight messenger — Node.js server",
   "main": "server.js",
   "type": "commonjs",
   "engines": {
@@ -16,8 +16,8 @@
   },
   "dependencies": {
     "cors": "2.8.5",
-    "express": "4.22.2",
-    "nodemailer": "9.0.5",
+    "express": "^4.22.3",
+    "nodemailer": "^10.0.13",
     "ws": "8.21.3"
   },
   "private": true

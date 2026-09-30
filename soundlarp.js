@@ -1,10 +1,10 @@
 /**
  * Soundlarp (soundlarp.online — music by independent artists) in the messenger.
  *
- *   larpRichText(text, mentions)   escaped text where soundlarp.online links
+ *   xnightRichText(text, mentions)   escaped text where soundlarp.online links
  *                                  become inline Soundlarp chips (and @mentions
  *                                  profile links when `mentions` is set)
- *   larpLinkCards(text)            a Soundlarp card for the first such link,
+ *   xnightLinkCards(text)            a Soundlarp card for the first such link,
  *                                  shown under a post or a message
  *   Soundlarp.open([url])          opens Soundlarp in a new tab
  *
@@ -100,7 +100,7 @@
     if (!box.firstChild) {
       box.innerHTML = '<div class="sl-view-head">'
         + '<span class="sl-card-ico">' + NOTE_SVG + '</span>'
-        + '<span class="sl-view-copy"><b>Soundlarp</b><small>Музыка независимых артистов · играет, пока вы в xlarp</small></span>'
+        + '<span class="sl-view-copy"><b>Soundlarp</b><small>Музыка независимых артистов · играет, пока вы в xnight</small></span>'
         + '<a class="sl-view-ext" href="' + HOME + '" target="_blank" rel="noopener noreferrer" title="Открыть на сайте">Открыть на сайте ' + ARROW_SVG + '</a>'
         + '</div><div class="sl-view-frame"><div class="sl-view-loading">Загружаем Soundlarp…</div></div>';
     }
@@ -162,7 +162,7 @@
     return true;
   }
 
-  /** Opens Soundlarp inside xlarp (or in a new tab where there is no messenger). */
+  /** Opens Soundlarp inside xnight (or in a new tab where there is no messenger). */
   function open(url) {
     var link = url ? parse(url) : null;
     if (view() && typeof window.switchDockTab === 'function') {
@@ -190,7 +190,7 @@
   }
 
   // -------------------------------------------------------------------------
-  // Account link (xlarp ⇄ Soundlarp): see SOUNDLARP_CONNECT_RU.md
+  // Account link (xnight ⇄ Soundlarp): see SOUNDLARP_CONNECT_RU.md
   // -------------------------------------------------------------------------
   var LINK = { status: null, loading: false };
 
@@ -213,15 +213,15 @@
         + '<button type="button" class="sl-link-btn is-ghost" data-sl="login" title="Войти в Soundlarp в этой вкладке">Войти</button>'
         + '<button type="button" class="sl-link-btn is-ghost" data-sl="unlink">Отвязать</button>';
     }
-    return '<button type="button" class="sl-link-btn" data-sl="login">Войти через xlarp</button>';
+    return '<button type="button" class="sl-link-btn" data-sl="login">Войти через xnight</button>';
   }
 
   // -------------------------------------------------------------------------
   // Signing in to Soundlarp inside the tab. A site in a frame cannot use its
-  // own login (third-party cookies, Google/Telegram pop-ups), and xlarp pages
+  // own login (third-party cookies, Google/Telegram pop-ups), and xnight pages
   // never load inside frames. So: the frame opens Soundlarp's connect page
-  // with ?embed=1; Soundlarp posts {type:'xlarp:connect', redirect_uri, state}
-  // to this window; xlarp asks the user here (or, if the account is already
+  // with ?embed=1; Soundlarp posts {type:'xnight:connect', redirect_uri, state}
+  // to this window; xnight asks the user here (or, if the account is already
   // linked, just proceeds) and points the frame at redirect_uri?code=…, where
   // Soundlarp signs the user in. Protocol: SOUNDLARP_CONNECT_RU.md, §11.
   // -------------------------------------------------------------------------
@@ -246,8 +246,8 @@
       box.className = 'sl-consent';
       var u = info.user || {};
       box.innerHTML = '<div class="sl-consent-card" role="dialog" aria-modal="true" aria-label="Войти в Soundlarp">'
-        + '<div class="sl-consent-logos"><span class="sl-card-ico">' + NOTE_SVG + '</span><i></i><img src="/logo.png" alt="xlarp"></div>'
-        + '<b>Войти в Soundlarp через xlarp?</b>'
+        + '<div class="sl-consent-logos"><span class="sl-card-ico">' + NOTE_SVG + '</span><i></i><img src="/logo.png" alt="xnight"></div>'
+        + '<b>Войти в Soundlarp через xnight?</b>'
         + '<p>Soundlarp получит ' + esc((info.scopes || []).map(function (s) { return s.charAt(0).toLowerCase() + s.slice(1); }).join(', ')) + '. Пароль, почту, переписки и подарки — нет.</p>'
         + '<div class="sl-consent-who">' + esc(u.name || u.login || '') + ' <span>@' + esc(u.login || '') + '</span></div>'
         + '<button type="button" class="sl-link-btn" data-c="yes">Разрешить и войти</button>'
@@ -291,10 +291,10 @@
     if (!frame || e.source !== frame.contentWindow || origins.indexOf(e.origin) === -1) return;
     var d = e.data;
     if (!d || typeof d !== 'object') return;
-    if (d.type === 'xlarp:connect') {
+    if (d.type === 'xnight:connect') {
       var redirect = d.redirect_uri;
       var state = d.state;
-      // Also accepts the full xlarp connect URL Soundlarp would redirect to.
+      // Also accepts the full xnight connect URL Soundlarp would redirect to.
       if (!redirect && typeof d.url === 'string') {
         try {
           var cu = new URL(d.url, location.origin);
@@ -304,7 +304,7 @@
       }
       if (typeof redirect !== 'string' || typeof state !== 'string') return;
       handleConnect({ redirect_uri: redirect, state: state });
-    } else if (d.type === 'xlarp:linked') {
+    } else if (d.type === 'xnight:linked') {
       // Soundlarp finished signing in — refresh the bar and the profile pill.
       loadLink();
     }
@@ -323,7 +323,7 @@
         if (b.dataset.sl === 'login') {
           embedLogin();
         } else if (b.dataset.sl === 'unlink') {
-          if (!window.confirm('Отвязать Soundlarp от аккаунта xlarp?')) return;
+          if (!window.confirm('Отвязать Soundlarp от аккаунта xnight?')) return;
           api('/unlink', {}).then(function (d) {
             if (d.link) LINK.status = d.link;
             renderLinkBar();
@@ -365,17 +365,17 @@
     return r;
   };
 
-  // Came back from the xlarp login in the middle of linking: continue.
+  // Came back from the xnight login in the middle of linking: continue.
   function resumeConnect() {
     var raw = null;
-    try { raw = localStorage.getItem('larp_pending_connect'); } catch (e) { return; }
+    try { raw = localStorage.getItem('xnight_pending_connect'); } catch (e) { return; }
     if (!raw) return;
     var item = null;
     try { item = JSON.parse(raw); } catch (e) { item = { url: raw, at: Date.now() }; }
     var session = null;
     try { session = typeof window.getActiveSession === 'function' ? window.getActiveSession() : null; } catch (e) { /* not ready */ }
     if (!session || !session.login) return;
-    try { localStorage.removeItem('larp_pending_connect'); } catch (e) { /* ignore */ }
+    try { localStorage.removeItem('xnight_pending_connect'); } catch (e) { /* ignore */ }
     if (!item || !item.url || Date.now() - Number(item.at || 0) > 15 * 60 * 1000) return;
     var u;
     try { u = new URL(item.url, location.origin); } catch (e) { return; }
@@ -383,7 +383,7 @@
   }
   setTimeout(resumeConnect, 1200);
 
-  window.larpRichText = richText;
-  window.larpLinkCards = cardHtml;
+  window.xnightRichText = richText;
+  window.xnightLinkCards = cardHtml;
   window.Soundlarp = { open: open, close: closePlayer, parse: parse, richText: richText, cardHtml: cardHtml, profileHtml: profileHtml, HOME: HOME };
 })();

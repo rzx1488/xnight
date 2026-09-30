@@ -44,7 +44,7 @@ apt-get install -y nodejs
 The database is the only irreplaceable thing on the box.
 
 ```bash
-cd /root/NightWare
+cd /root/XNight
 cp database.json /root/database.json.pre-node.$(date +%F-%H%M)
 ls -la /root/database.json.pre-node.*
 ```
@@ -53,19 +53,19 @@ ls -la /root/database.json.pre-node.*
 
 ## 4. Install the application
 
-Upload the project to `/root/LarpSpace` (or keep `/root/NightWare` and adjust the
+Upload the project to `/root/XNight` (or keep `/root/XNight` and adjust the
 paths below consistently). Do not copy `node_modules` from a Windows machine —
 install on the server instead.
 
 ```bash
-cd /root/LarpSpace
+cd /root/XNight
 npm ci --omit=dev        # exact versions from package-lock.json
 ```
 
 Copy the live database across:
 
 ```bash
-cp /root/NightWare/database.json /root/LarpSpace/database.json
+cp /root/XNight/database.json /root/XNight/database.json
 ```
 
 ---
@@ -75,7 +75,7 @@ cp /root/NightWare/database.json /root/LarpSpace/database.json
 The SMTP password used to sit in the source. It now comes from the environment.
 
 ```bash
-cd /root/LarpSpace
+cd /root/XNight
 cp .env.example .env
 chmod 600 .env           # readable only by root
 nano .env
@@ -85,10 +85,10 @@ At minimum set:
 
 ```
 PORT=8000
-PUBLIC_URL=https://xlarp.online
+PUBLIC_URL=https://xnight.online
 SMTP_USER=<the gmail address>
 SMTP_PASS=<the gmail app password>
-SMTP_FROM=Larp Security <the gmail address>
+SMTP_FROM=XNight Security <the gmail address>
 ```
 
 Leave `PASSWORD_SALT=larp_salt_v1` exactly as it is. Changing it invalidates
@@ -107,7 +107,7 @@ Run the test suite on the server, against a copy — it never touches the real
 database, but confirm that for yourself first:
 
 ```bash
-cd /root/LarpSpace
+cd /root/XNight
 npm test
 ```
 
@@ -142,18 +142,18 @@ Stop the test instance with Ctrl-C.
 pkill -f 'python3 server.py'
 
 # install the unit and the log directory
-mkdir -p /var/log/larpspace
-cp /root/LarpSpace/deploy/larpspace.service /etc/systemd/system/
+mkdir -p /var/log/xnight
+cp /root/XNight/deploy/xnight.service /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable --now larpspace
-systemctl status larpspace --no-pager
+systemctl enable --now xnight
+systemctl status xnight --no-pager
 ```
 
 Watch the first few seconds of the log:
 
 ```bash
-journalctl -u larpspace -f
-# or: tail -f /var/log/larpspace/server.log
+journalctl -u xnight -f
+# or: tail -f /var/log/xnight/server.log
 ```
 
 A healthy start prints the user/post counts and warns about nothing.
@@ -167,8 +167,8 @@ rate limiter needs, and it does not raise `client_max_body_size`, so a large
 avatar upload fails with 413.
 
 ```bash
-cp /etc/nginx/sites-available/xlarp.online /root/nginx-xlarp.backup
-cp /root/LarpSpace/deploy/nginx-xlarp.online.conf /etc/nginx/sites-available/xlarp.online
+cp /etc/nginx/sites-available/xnight.online /root/nginx-xnight.backup
+cp /root/XNight/deploy/nginx-xnight.online.conf /etc/nginx/sites-available/xnight.online
 nginx -t
 systemctl reload nginx
 ```
@@ -180,9 +180,9 @@ systemctl reload nginx
 ## 9. Confirm the live site
 
 ```bash
-curl -s https://xlarp.online/api/health
-curl -s -o /dev/null -w '%{http_code}\n' https://xlarp.online/database.json   # 404
-curl -s -o /dev/null -w '%{http_code}\n' https://xlarp.online/.env            # 404
+curl -s https://xnight.online/api/health
+curl -s -o /dev/null -w '%{http_code}\n' https://xnight.online/database.json   # 404
+curl -s -o /dev/null -w '%{http_code}\n' https://xnight.online/.env            # 404
 ```
 
 Then in a browser: log in, send a message, post something, open the admin panel.
@@ -195,21 +195,21 @@ Then in a browser: log in, send a message, post something, open the admin panel.
 before exiting.
 
 ```bash
-systemctl restart larpspace
+systemctl restart xnight
 ```
 
 **Force a flush** without restarting (useful right before a backup):
 
 ```bash
-curl -s -X POST https://xlarp.online/api/admin/flush \
+curl -s -X POST https://xnight.online/api/admin/flush \
      -H "x-session-token: <an admin token>"
 ```
 
 **Health and counters:**
 
 ```bash
-curl -s https://xlarp.online/api/health
-curl -s https://xlarp.online/api/admin/stats -H "x-session-token: <admin token>"
+curl -s https://xnight.online/api/health
+curl -s https://xnight.online/api/admin/stats -H "x-session-token: <admin token>"
 ```
 
 **Backups.** The server keeps `database.json.bak` plus three rotating snapshots
@@ -218,7 +218,7 @@ file is truncated. That protects against a crash mid-write, not against disk
 loss — keep an off-box copy:
 
 ```bash
-0 4 * * * cd /root/LarpSpace && cp database.json /root/backups/db-$(date +\%F).json
+0 4 * * * cd /root/XNight && cp database.json /root/backups/db-$(date +\%F).json
 ```
 
 ---
@@ -229,14 +229,14 @@ The Python server is still on disk and still works. Its only blind spot is the
 new collections in the document, which it ignores.
 
 ```bash
-systemctl stop larpspace
-systemctl disable larpspace
+systemctl stop xnight
+systemctl disable xnight
 
-cp /root/LarpSpace/database.json /root/NightWare/database.json
-cd /root/NightWare
+cp /root/XNight/database.json /root/XNight/database.json
+cd /root/XNight
 nohup python3 server.py > server.log 2>&1 &
 
-cp /root/nginx-xlarp.backup /etc/nginx/sites-available/xlarp.online
+cp /root/nginx-xnight.backup /etc/nginx/sites-available/xnight.online
 nginx -t && systemctl reload nginx
 ```
 
@@ -246,4 +246,4 @@ understand session tokens. Everything else — accounts, posts, messages, balanc
 
 Note that rolling back also restores the two problems that motivated this work:
 the database becomes web-readable again, and any request carrying
-`{"adminLogin": "larp"}` regains full administrative access.
+`{"adminLogin": "xnight"}` regains full administrative access.

@@ -1,0 +1,23 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --omit=dev
+      - name: Syntax check
+        run: for f in server.js lib/*.js lib/middleware/*.js routes/*.js; do node --check "$f"; done
+      - name: Boot smoke test
+        run: |
+          cp database.example.json /tmp/db.json
+          PORT=8123 DB_FILE=/tmp/db.json node server.js > /tmp/server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs localhost:8123/ >/dev/null && break; sleep 1; done
+          for p in / /app /casino; do curl -fsS -o /dev/null -w "$p %{http_code}\n" "localhost:8123$p"; done
+      - name: Audit dependencies
+        run: npm audit --omit=dev --audit-level=high

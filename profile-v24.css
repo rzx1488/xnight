@@ -1,4 +1,4 @@
-/* Aeternal profile v13: level, presence, Moments, media, friends, QR */
+/* XNight profile v13: level, presence, Moments, media, friends, QR */
 .v13-presence-editor{margin-top:12px;padding-top:12px;border-top:1px solid var(--border-color)}
 .v13-presence-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .v13-presence-btn{border:1px solid var(--border-color);background:var(--input-bg);color:var(--text-muted);border-radius:12px;padding:8px 11px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;transition:.18s ease}

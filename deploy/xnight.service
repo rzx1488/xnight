@@ -1,0 +1,38 @@
+[Unit]
+Description=XNight server (Node.js)
+Documentation=https://xnight.online
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=xnight
+Group=xnight
+WorkingDirectory=/opt/xnight
+ExecStart=/usr/bin/node server.js
+EnvironmentFile=/opt/xnight/.env
+Environment=NODE_ENV=production
+Environment=NODE_OPTIONS=--max-old-space-size=512
+
+# SIGTERM flushes the database before exit; give it room to finish.
+KillSignal=SIGTERM
+TimeoutStopSec=20
+Restart=always
+RestartSec=3
+LimitNOFILE=65535
+
+# Hardening: write access only to the app dir (data/, uploads/).
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/xnight
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

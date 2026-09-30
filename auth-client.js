@@ -1,5 +1,5 @@
 /**
- * LarpSpace session-token client shim.
+ * XNight session-token client shim.
  *
  * The application markup is untouched: this file adapts the existing front-end
  * to token-based authentication by wrapping the browser primitives it already
@@ -8,7 +8,7 @@
  * Responsibilities:
  *   1. attach the session token to every /api/ request;
  *   2. capture a token from any response that establishes a session;
- *   3. keep the token out of `larp_active_session`, which the app overwrites
+ *   3. keep the token out of `xnight_active_session`, which the app overwrites
  *      wholesale every few seconds;
  *   4. sign the user out when the server reports 401;
  *   5. carry the token on sendBeacon and WebSocket, which cannot send headers.
@@ -16,8 +16,8 @@
 (function () {
   'use strict';
 
-  var TOKEN_KEY = 'larp_session_token';
-  var SESSION_KEY = 'larp_active_session';
+  var TOKEN_KEY = 'xnight_session_token';
+  var SESSION_KEY = 'xnight_active_session';
   var HEADER = 'x-session-token';
 
   // -------------------------------------------------------------------------
@@ -51,7 +51,7 @@
     } catch (e) { /* ignore */ }
   }
 
-  window.LarpAuth = {
+  window.XNightAuth = {
     getToken: getToken,
     setToken: setToken,
     clearToken: clearToken,

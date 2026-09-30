@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-/* XLARP v1.29 Render Performance Core — shared memo + one-rAF scheduler. */
+/* XNIGHT v1.29 Render Performance Core — shared memo + one-rAF scheduler. */
 if(window.ProfilePerf && window.ProfilePerf.version==='1.29.0') return;
 
 const cache=new Map();

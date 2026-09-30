@@ -1,4 +1,4 @@
-/* Aeternal Profile V10 extensions */
+/* XNight Profile V10 extensions */
 @keyframes v9GradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 @keyframes v9RingSpin{to{transform:rotate(360deg)}}
 @keyframes v10StarOrbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
@@ -56,7 +56,7 @@ body.v9-view-as-other #profileTabContent .post-pin-btn,body.v9-view-as-other #pr
 
 @media(max-width:720px){.v9-pinned-links{grid-template-columns:1fr}.v9-control-grid,.v9-link-edit-row{grid-template-columns:1fr}.v9-music-card{width:100%}}
 
-/* Aeternal Profile V11 — gentle layout polish, no redesign */
+/* XNight Profile V11 — gentle layout polish, no redesign */
 .v11-profile-flow{
   display:flex;
   flex-direction:column;

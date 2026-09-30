@@ -208,7 +208,7 @@ body.light-theme .sl-pill { background: rgba(255, 255, 255, .95); }
 .sl-profile-copy b { font-size: 14.5px; font-weight: 800; line-height: 1; }
 .sl-profile .sl-card-go { width: 16px; height: 16px; }
 
-/* «Войти в Soundlarp через xlarp?» — asked inside the messenger, not in the frame */
+/* «Войти в Soundlarp через xnight?» — asked inside the messenger, not in the frame */
 .sl-consent {
     position: fixed;
     inset: 0;
