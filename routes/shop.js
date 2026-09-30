@@ -16,10 +16,12 @@ const ws = require('../lib/websocket');
 const media = require('../lib/media');
 const log = require('../lib/log');
 const { requireAuth, requireAdmin } = require('../lib/middleware/auth');
+const reloadOnChange = require('../lib/middleware/reloadOnChange');
 const rateLimit = require('../lib/middleware/rateLimit');
 const { badRequest, notFound } = require('../lib/middleware/errors');
 
 const router = express.Router();
+router.use(reloadOnChange(['/admin/add_gift', '/admin/add_nft_gift', '/admin/delete_gift'], 'shop'));
 
 function isGiftListedOnMarket(user, giftId) {
   const target = String(

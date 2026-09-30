@@ -21,6 +21,7 @@ const ws = require('../lib/websocket');
 const log = require('../lib/log');
 const rateLimit = require('../lib/middleware/rateLimit');
 const { requireAuth, requireAdmin } = require('../lib/middleware/auth');
+const reloadOnChange = require('../lib/middleware/reloadOnChange');
 
 const router = express.Router();
 
@@ -243,6 +244,8 @@ router.post('/casino/withdraw', requireAuth, playLimit(), handle(async (req) => 
 // ---------------------------------------------------------------------------
 const admin = express.Router();
 admin.use(requireAdmin);
+// Casino open/closed, prices, cases and prizes: reload every open page.
+admin.use(reloadOnChange(['/settings', '/shop_items/update', '/shop_items/import', '/sync', '/prizes', '/prizes/import_all', '/prizes/toggle', '/prizes/delete', '/cases', '/cases/toggle', '/cases/delete', '/valuation', '/value_override', '/gift_price'], 'casino'));
 
 admin.get('/overview', handle(async () => {
   const c = casino.state();

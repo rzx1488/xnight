@@ -45,7 +45,7 @@
       + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
   }
 
-  var TON = '<span style="width:17px;height:17px;border-radius:50%;background:url(\'https://getgems.io/_next/static/media/ton.799f4517.png\') center/cover no-repeat;display:inline-block;vertical-align:middle;margin:0 1px 1px 2px;"></span>';
+  var TON = '<span style="width:17px;height:17px;border-radius:50%;background:url(\'/assets/ton.png\') center/cover no-repeat;display:inline-block;vertical-align:middle;margin:0 1px 1px 2px;"></span>';
 
   // -------------------------------------------------------------------------
   // Profile: numbers under the name

@@ -20,12 +20,15 @@ const log = require('../lib/log');
 const media = require('../lib/media');
 const gifts = require('../lib/gifts');
 const { requireAdmin } = require('../lib/middleware/auth');
+const reloadOnChange = require('../lib/middleware/reloadOnChange');
 const { badRequest, notFound } = require('../lib/middleware/errors');
 
 const router = express.Router();
 
 // Applies to every route below.
 router.use(requireAdmin);
+// Shop catalogue and prices: reload every open page.
+router.use(reloadOnChange(['/shop/items/update', '/shop/items/import'], 'shop'));
 
 function cleanGrantBadge(raw) {
   if (!raw || typeof raw !== 'object') return null;

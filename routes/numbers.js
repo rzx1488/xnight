@@ -16,6 +16,7 @@ const numbers = require('../lib/anonNumbers');
 const ws = require('../lib/websocket');
 const rateLimit = require('../lib/middleware/rateLimit');
 const { requireAuth, requireAdmin } = require('../lib/middleware/auth');
+const reloadOnChange = require('../lib/middleware/reloadOnChange');
 
 const router = express.Router();
 
@@ -49,6 +50,7 @@ router.get('/numbers/info/:n', handle(async (req) => ({ number: numbers.info(req
 
 const admin = express.Router();
 admin.use(requireAdmin);
+admin.use(reloadOnChange(['/settings'], 'numbers'));
 
 admin.get('/', handle(async () => numbers.adminList()));
 
