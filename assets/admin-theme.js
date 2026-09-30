@@ -265,7 +265,25 @@
     // ---------------------------------------------------------------------
     // Hooks
     // ---------------------------------------------------------------------
+    // Swap in the new renderers as early as possible and redraw anything the
+    // old ones already painted, so the legacy panel never shows.
+    function installRenderers() {
+        if (typeof window.renderAdminUsers !== 'function') return false;
+        if (window.renderAdminUsers !== renderUsers) {
+            window.renderAdminUsers = renderUsers;
+            window.renderAdminReports = renderReports;
+            window.renderAdminAuditLogs = renderAudit;
+        }
+        decorate();
+        const list = document.getElementById('adminUserList');
+        if (list && !list.classList.contains('adm-user-list')) {
+            try { renderUsers(); } catch (_) { /* data not loaded yet; next render uses the new view */ }
+        }
+        return true;
+    }
+
     function hook() {
+        installRenderers();
         const original = window.switchAdminTab;
         if (typeof original !== 'function' || typeof window.renderAdminUsers !== 'function') return false;
         if (!original.__xnightTheme) {
@@ -291,9 +309,11 @@
     // The other admin tabs wrap switchAdminTab too; wrap last so the active
     // mark is set after all of them.
     const start = () => {
+        installRenderers();
         let tries = 0;
         const t = setInterval(() => { if ((tries > 4 && hook()) || ++tries > 80) clearInterval(t); }, 250);
     };
+    installRenderers();
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
     else start();
 })();
