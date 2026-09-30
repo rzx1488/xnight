@@ -130,6 +130,28 @@ const me = async (token) => (await get('/api/me', token)).data.user;
       assert.strictEqual((await me(ann)).points || 0, before, 'failed transfer does not charge');
     }
 
+    // --- Market: only NFT usernames / NFT gifts; plain usernames are minted first ---
+    r = await post('/api/update_user', { aliases: ['bennalt'], aliasesWriteIntent: 'profile-editor-v1306' }, ben);
+    assert.strictEqual(r.status, 200, `add alias: ${JSON.stringify(r.data)}`);
+    r = await post('/api/username-market/list', { type: 'alias', handle: 'bennalt', price: 50 }, ben);
+    assert.strictEqual(r.status, 400, 'plain username cannot be listed');
+    const pts0 = (await me(ben)).points;
+    r = await get('/api/username-market/mint', ben);
+    const mintPrice = r.data.price;
+    assert.ok(r.data.aliases.includes('bennalt'), 'mint info lists the alias');
+    r = await post('/api/username-market/mint', { handle: 'annaa1' }, ben);
+    assert.strictEqual(r.status, 400, 'cannot mint a handle you do not own');
+    r = await post('/api/username-market/mint', { handle: 'bennalt' }, ben);
+    assert.strictEqual(r.status, 200, `mint: ${JSON.stringify(r.data)}`);
+    const after = await me(ben);
+    assert.strictEqual(after.points, pts0 - mintPrice, 'mint price charged');
+    assert.ok(!(after.aliases || []).includes('bennalt'), 'alias removed');
+    assert.ok((after.nftUsernames || []).some((n) => (n.name || n) === 'bennalt'), 'now an NFT username');
+    r = await post('/api/username-market/mint', { handle: 'bennalt' }, ben);
+    assert.strictEqual(r.status, 400, 'cannot mint twice');
+    r = await post('/api/username-market/list', { type: 'nft', handle: 'bennalt', price: 50 }, ben);
+    assert.strictEqual(r.status, 200, `NFT username can be listed: ${JSON.stringify(r.data)}`);
+
     // --- Sessions ---
     r = await get('/api/sessions', ben);
     assert.ok(Array.isArray(r.data.sessions) && r.data.sessions.some((s) => s.current), 'sessions list');

@@ -240,6 +240,41 @@ function sendApp(req, res) {
   res.sendFile(APP_HTML);
 }
 
+
+// ---------------------------------------------------------------------------
+// Search engines: ownership files and meta tags from .env
+// ---------------------------------------------------------------------------
+const SEO_FILE_RE = /^(yandex_[a-f0-9]{8,40}|google[a-f0-9]{8,40})\.html$/i;
+app.get('/:file', (req, res, next) => {
+  const file = String(req.params.file || '');
+  if (!SEO_FILE_RE.test(file)) return next();
+  const { yandexFile, googleFile } = config.seo;
+  res.type('html').set('Cache-Control', 'no-cache');
+  if (yandexFile && file === yandexFile) {
+    const code = file.replace(/^yandex_/i, '').replace(/\.html$/i, '');
+    return res.send(`<html>\n    <head>\n        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">\n    </head>\n    <body>Verification: ${code}</body>\n</html>\n`);
+  }
+  if (googleFile && file === googleFile) {
+    return res.send(`google-site-verification: ${file}`);
+  }
+  return next();
+});
+
+// The landing page gets the verification meta tags when they are configured.
+const INDEX_HTML = path.join(ROOT, 'index.html');
+app.get(['/', '/index.html'], (req, res, next) => {
+  const { yandexMeta, googleMeta } = config.seo;
+  if (!yandexMeta && !googleMeta) return next();
+  let html;
+  try { html = fs.readFileSync(INDEX_HTML, 'utf-8'); } catch (e) { return next(); }
+  const safe = (v) => String(v).replace(/[^A-Za-z0-9_\-]/g, '');
+  const tags = [
+    yandexMeta ? `<meta name="yandex-verification" content="${safe(yandexMeta)}">` : '',
+    googleMeta ? `<meta name="google-site-verification" content="${safe(googleMeta)}">` : '',
+  ].filter(Boolean).join('\n  ');
+  res.type('html').set('Cache-Control', 'no-cache').send(html.replace('</head>', `  ${tags}\n</head>`));
+});
+
 app.get(['/app', '/login', '/register'], (req, res) => sendApp(req, res));
 
 // Casino pages. Both are static shells; every action goes through /api/casino,

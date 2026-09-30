@@ -319,3 +319,10 @@ html body.light-theme #mobileDrawerBtnPremium svg path {
     background: color-mix(in srgb, var(--c) 14%, transparent);
 }
 .xn-badge-chip.is-on::after { content: '✓'; font-size: 12px; margin-left: 2px; }
+
+/* ---------- NFT username mint dialog ---------- */
+.xn-mint-stage {
+    --xnight-backdrop-center-color: #8b7bff;
+    --xnight-backdrop-edge-color: #251a6e;
+}
+.xn-mint-stage .anb-number { font-size: 26px; }
