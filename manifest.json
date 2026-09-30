@@ -1,15 +1,15 @@
 {
-  "name": "XNight Security",
+  "name": "XNight",
   "short_name": "XNight",
-  "description": "Социальная платформа XNight Security",
+  "description": "XNight — соцсеть и мессенджер",
   "lang": "ru",
   "dir": "ltr",
   "start_url": "/app",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0c0c0e",
-  "theme_color": "#1d9bf0",
+  "background_color": "#07070c",
+  "theme_color": "#07070c",
   "icons": [
     {
       "src": "/icon-192.png",

@@ -3,22 +3,22 @@
    ========================================================================== */
 
 :root {
-  --bg-main: #060608;
-  --bg-surface: #0f0f12;
-  --bg-card: #131317;
-  --bg-card-hover: #1c1c22;
+  --bg-main: #07070c;
+  --bg-surface: #0c0c14;
+  --bg-card: #11111b;
+  --bg-card-hover: #171724;
   --bg-overlay: rgba(0, 0, 0, 0.85);
   
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-medium: rgba(255, 255, 255, 0.16);
   --border-strong: rgba(255, 255, 255, 0.35);
 
-  --text-primary: #ffffff;
-  --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
+  --text-primary: #f3f2fa;
+  --text-secondary: #a3a1b8;
+  --text-muted: #8e8ba6;
 
-  --btn-primary-bg: #ffffff;
-  --btn-primary-text: #000000;
+  --btn-primary-bg: #8b7bff;
+  --btn-primary-text: #0b0918;
 
   --radius-xs: 6px;
   --radius-sm: 10px;

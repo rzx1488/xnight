@@ -1,0 +1,278 @@
+/* XNight redesign layer — loaded last in <head>, restyles the messenger
+   through its existing tokens and classes. Dark "night" theme first,
+   light theme kept in sync. */
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&display=swap');
+
+:root {
+    --bg-color: #07070c;
+    --card-bg: #10101a;
+    --border-color: rgba(255, 255, 255, 0.075);
+    --text-main: #f3f2fa;
+    --text-muted: #9c9ab3;
+    --input-bg: #161622;
+    --dock-bg: rgba(12, 12, 20, 0.9);
+    --header-bg: rgba(7, 7, 12, 0.78);
+    --btn-primary-bg: #8b7bff;
+    --btn-primary-text: #0b0918;
+
+    --xn-accent: #8b7bff;
+    --xn-accent-strong: #7564ff;
+    --xn-accent-soft: rgba(139, 123, 255, 0.14);
+    --xn-accent-line: rgba(139, 123, 255, 0.35);
+    --xn-accent-text: #b8adff;
+    --xn-bubble-out: linear-gradient(135deg, #8b7bff, #6c5cf5);
+    --xn-surface-2: #161622;
+    --xn-hover: rgba(255, 255, 255, 0.05);
+    --xn-radius: 20px;
+    --xn-radius-sm: 14px;
+    --xn-display: 'Unbounded', 'Inter', system-ui, sans-serif;
+    --xn-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.8);
+    --text-accent: var(--xn-accent-text);
+}
+
+body.light-theme {
+    --bg-color: #f5f4fa;
+    --card-bg: #ffffff;
+    --border-color: #e7e5f0;
+    --text-main: #16131f;
+    --text-muted: #5f5a74;
+    --input-bg: #f0eef7;
+    --dock-bg: rgba(255, 255, 255, 0.92);
+    --header-bg: rgba(245, 244, 250, 0.82);
+    --btn-primary-bg: #6c5ce7;
+    --btn-primary-text: #ffffff;
+
+    --xn-accent: #6c5ce7;
+    --xn-accent-strong: #5a49d6;
+    --xn-accent-soft: rgba(108, 92, 231, 0.1);
+    --xn-accent-line: rgba(108, 92, 231, 0.35);
+    --xn-accent-text: #5a49d6;
+    --xn-bubble-out: linear-gradient(135deg, #7a6bf0, #5a49d6);
+    --xn-surface-2: #f3f1fa;
+    --xn-hover: rgba(22, 19, 31, 0.045);
+    --xn-shadow: 0 24px 60px -28px rgba(40, 30, 90, 0.25);
+}
+
+/* ---------- Base ---------- */
+html body {
+    background: var(--bg-color);
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+body:not(.light-theme) {
+    background:
+        radial-gradient(900px 500px at 70% -10%, rgba(139, 123, 255, 0.10), transparent 60%),
+        var(--bg-color) fixed;
+}
+::selection { background: rgba(139, 123, 255, 0.35); }
+:focus-visible { outline: 2px solid var(--xn-accent) !important; outline-offset: 2px; }
+* { scrollbar-width: thin; scrollbar-color: rgba(139, 123, 255, 0.35) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: rgba(139, 123, 255, 0.3); border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* SVG icons that were hard-coded Twitter blue */
+svg[stroke="#1d9bf0"] { stroke: var(--xn-accent); }
+
+/* ---------- Logo ---------- */
+.sidebar-logo, .twitter-brand-logo, .box-logo {
+    border-radius: 10px !important;
+    filter: none !important;
+}
+body.light-theme .box-logo,
+body.light-theme .twitter-brand-logo,
+body.light-theme .sidebar-logo { filter: none !important; }
+.twitter-brand-name, .sidebar-brand-text, .brand-title {
+    font-family: var(--xn-display) !important;
+    letter-spacing: -0.02em;
+}
+
+/* ---------- Left sidebar ---------- */
+#leftSidebar.left-sidebar {
+    background: transparent;
+    border-right: 1px solid var(--border-color);
+}
+.sidebar-item {
+    position: relative;
+    border-radius: 14px !important;
+    transition: background-color .18s ease, color .18s ease !important;
+    font-weight: 500;
+}
+.sidebar-item:hover { background: var(--xn-hover) !important; }
+.sidebar-item.active {
+    background: var(--xn-accent-soft) !important;
+    color: var(--xn-accent-text) !important;
+    font-weight: 600;
+}
+.sidebar-item.active svg { color: var(--xn-accent-text); stroke: currentColor; }
+.sidebar-item.active::before {
+    content: '';
+    position: absolute; left: -6px; top: 50%; transform: translateY(-50%);
+    width: 3px; height: 20px; border-radius: 3px; background: var(--xn-accent);
+}
+#sidebarBtnAdmin, #sidebarBtnCasinoAdmin { color: #f87171 !important; }
+
+/* ---------- Top header ---------- */
+.twitter-header {
+    background: var(--header-bg) !important;
+    backdrop-filter: saturate(160%) blur(16px);
+    -webkit-backdrop-filter: saturate(160%) blur(16px);
+    border-bottom: 1px solid var(--border-color) !important;
+}
+.twitter-header h1, .twitter-header h2, #headerTitle, .twitter-header .header-title {
+    font-family: var(--xn-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+/* ---------- Cards: composer, posts ---------- */
+.tweet-create-box, .post-item {
+    background: var(--card-bg) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: var(--xn-radius) !important;
+    transition: border-color .2s ease, transform .2s ease, background-color .2s ease;
+}
+.post-item:hover { border-color: var(--xn-accent-line) !important; }
+body.light-theme .post-item:hover { background: #ffffff !important; }
+.post-author-name { font-weight: 700; }
+.post-time { color: var(--text-muted) !important; }
+.post-text a, .mention-tag { color: var(--xn-accent-text) !important; }
+.post-action-btn { border-radius: 999px; transition: background-color .15s, color .15s; }
+.post-action-btn:hover { background: var(--xn-accent-soft); color: var(--xn-accent-text); }
+.like-btn:hover { background: rgba(249, 24, 128, 0.1); color: var(--like-red); }
+.post-image, .post-image-wrapper, .post-video-wrapper { border-radius: 16px !important; }
+
+/* ---------- Buttons ---------- */
+.tweet-post-btn, .submit-button, .profile-edit-btn, .profile-follow-btn {
+    border-radius: 999px !important;
+    font-weight: 600 !important;
+    transition: transform .12s ease, background-color .2s ease, box-shadow .2s ease, opacity .2s !important;
+}
+.tweet-post-btn, .submit-button:not([style*="background"]) {
+    background: var(--xn-accent) !important;
+    color: var(--btn-primary-text) !important;
+    border: none !important;
+    box-shadow: 0 8px 24px -10px rgba(139, 123, 255, 0.8);
+}
+.tweet-post-btn:hover, .submit-button:not([style*="background"]):hover { background: var(--xn-accent-strong) !important; }
+.tweet-post-btn:active, .submit-button:active { transform: scale(0.97); }
+.tweet-post-btn:disabled { opacity: .5; box-shadow: none; }
+.profile-follow-btn:not(.following) { background: var(--xn-accent) !important; color: var(--btn-primary-text) !important; border: none !important; }
+
+/* ---------- Inputs ---------- */
+.input, .search-input, .tweet-textarea, input[type="text"].input, textarea.input, select.input {
+    background: var(--input-bg) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 14px !important;
+    color: var(--text-main) !important;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+.tweet-textarea { background: transparent !important; border: none !important; }
+.input:focus, .search-input:focus {
+    border-color: var(--xn-accent) !important;
+    box-shadow: 0 0 0 4px var(--xn-accent-soft) !important;
+    outline: none !important;
+}
+.input::placeholder, .search-input::placeholder, .tweet-textarea::placeholder { color: var(--text-muted); opacity: .8; }
+
+/* ---------- Messenger ---------- */
+.chat-thread-container { background: transparent !important; }
+.chat-thread-container > .comments-header-bar {
+    background: var(--header-bg) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+#chatMessagesBox {
+    background:
+        radial-gradient(600px 300px at 100% 0%, rgba(139, 123, 255, 0.06), transparent 70%),
+        transparent;
+}
+.chat-bubble {
+    border-radius: 18px !important;
+    padding: 9px 14px !important;
+    font-size: 14.5px !important;
+    line-height: 1.42 !important;
+    box-shadow: none !important;
+}
+.chat-msg-row[style*="flex-end"] .chat-bubble {
+    color: #fff !important;
+    border-bottom-right-radius: 6px !important;
+}
+.chat-msg-row[style*="flex-start"] .chat-bubble {
+    background: var(--xn-surface-2) !important;
+    border: 1px solid var(--border-color) !important;
+    border-bottom-left-radius: 6px !important;
+}
+.chat-input-bar {
+    background: var(--header-bg) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+#directMessageInput { border-radius: 22px !important; }
+.chat-input-bar .tweet-post-btn { box-shadow: 0 6px 18px -8px rgba(139, 123, 255, 0.9); }
+.unread-count-badge {
+    background: var(--xn-accent) !important;
+    color: var(--btn-primary-text) !important;
+    font-weight: 700 !important;
+}
+.presence-dot { box-shadow: 0 0 0 2px var(--bg-color); }
+
+/* ---------- Avatars ---------- */
+.post-author-avatar, .tweet-avatar, .chat-avatar, .sidebar-user-avatar, .user-avatar {
+    box-shadow: 0 0 0 1px var(--border-color);
+}
+
+/* ---------- Modals ---------- */
+.modal-overlay {
+    background: rgba(4, 4, 10, 0.62) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+body.light-theme .modal-overlay { background: rgba(22, 19, 40, 0.28) !important; }
+.modal-card {
+    background: var(--card-bg) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 24px !important;
+    box-shadow: var(--xn-shadow) !important;
+}
+.modal-close { border-radius: 50% !important; transition: background-color .15s; }
+.modal-close:hover { background: var(--xn-hover) !important; }
+
+/* ---------- Tabs / chips ---------- */
+.settings-tab-btn, .follow-tab-btn, .market-filter, .profile-style-chip { border-radius: 12px !important; }
+.settings-tab-btn.active, .follow-tab-btn.active, .market-filter.active {
+    color: var(--xn-accent-text) !important;
+    border-color: var(--xn-accent) !important;
+}
+
+/* ---------- Profile ---------- */
+.profile-banner { border-radius: 0 0 22px 22px; }
+.profile-name-title { font-family: var(--xn-display); letter-spacing: -0.02em; }
+.profile-handle-tag { color: var(--text-muted) !important; }
+
+/* ---------- Mobile dock ---------- */
+.bottom-dock {
+    background: var(--dock-bg) !important;
+    backdrop-filter: saturate(160%) blur(18px);
+    -webkit-backdrop-filter: saturate(160%) blur(18px);
+    border-top: 1px solid var(--border-color) !important;
+}
+.dock-item.active, .dock-item.active svg { color: var(--xn-accent-text) !important; }
+
+/* ---------- Auth screen ---------- */
+#authForm .input { min-height: 48px; }
+#submitBtn { min-height: 48px; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation-duration: .001ms !important; }
+}
+
+/* Premium star was forced to near-white and vanished on the light theme */
+html body.light-theme #sidebarBtnPremium svg,
+html body.light-theme #sidebarBtnPremium svg path,
+html body.light-theme #mobileDrawerBtnPremium svg,
+html body.light-theme #mobileDrawerBtnPremium svg path {
+    color: var(--text-main) !important;
+    fill: var(--text-main) !important;
+    stroke: var(--text-main) !important;
+}
