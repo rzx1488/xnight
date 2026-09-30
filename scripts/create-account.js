@@ -11,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const DB = path.join(ROOT, 'database.json');
+const DB = process.env.DB_FILE || path.join(ROOT, 'database.json');
 const BAK = `${DB}.bak`;
 
 const crypt = require(path.join(ROOT, 'lib', 'crypto.js'));
@@ -32,8 +32,12 @@ if (!/^[A-Za-z0-9_]{4,8}$/.test(handle)) {
 }
 
 const db = JSON.parse(fs.readFileSync(DB, 'utf-8'));
-if (!Array.isArray(db.users) || db.users.length === 0) {
-  console.error('refusing to touch a database with no users');
+if (!Array.isArray(db.users)) {
+  console.error('not a valid database: users[] missing');
+  process.exit(1);
+}
+if (db.users.length === 0 && process.env.ALLOW_EMPTY !== '1') {
+  console.error('database has no users; set ALLOW_EMPTY=1 to seed the first account');
   process.exit(1);
 }
 
@@ -112,4 +116,5 @@ console.log('  admin    :', user.isAdmin === true);
 console.log('  email    :', user.email === '' ? '(none — no e-mail code at login)' : user.email);
 console.log('  2FA      :', user.twoFactorEnabled ? 'on' : 'off');
 console.log('  points   :', user.points);
+console.log('  id       :', user.id);
 console.log('  users now:', db.users.length);
