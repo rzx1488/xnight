@@ -12763,7 +12763,12 @@
             const inv = (me && me.inventory) ? me.inventory : [];
 
             // Cached so the confirmation dialog can look an item up by id.
+            // Keep the full list: owned gifts of now-hidden items still need their art.
             window.__xnightShopItems = items;
+
+            // Gifts hidden in Admin → Shop are not for sale; the server still sends
+            // them to administrators, so the storefront filters them for everyone.
+            items = (Array.isArray(items) ? items : []).filter(i => i && !i.hidden);
 
             // Sort items by ascending price
             items.sort((a, b) => (a.price || 0) - (b.price || 0));
