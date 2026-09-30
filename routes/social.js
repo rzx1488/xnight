@@ -948,7 +948,8 @@ router.post('/heartbeat', requireAuth, (req, res) => {
 // Reached through navigator.sendBeacon on unload, which cannot set headers;
 // the token is therefore read from the body by lib/middleware/auth.js.
 router.post('/heartbeat_offline', (req, res) => {
-  if (req.user) ws.recordOffline(req.user.login);
+  // Other tabs of the same account may still be open.
+  if (req.user && ws.socketCount(req.user.login) <= 1) ws.recordOffline(req.user.login);
   res.json({ success: true });
 });
 

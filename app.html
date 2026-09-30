@@ -42,7 +42,7 @@
     <script src="/auth-client.js?v=1300"></script>
     <!-- UI kit: SVG icons, confetti, purchase and gift-upgrade dialogs. -->
     <link rel="stylesheet" href="/xnight-ui.css?v=1300">
-    <link rel="stylesheet" href="/profile-v11.css?v=1300">
+    <link rel="stylesheet" href="/profile-v11.css?v=1301">
     <link rel="stylesheet" href="/profile-v26-surface.css?v=1300">
     <link rel="stylesheet" href="/profile-v24.css?v=1300">
     <link rel="stylesheet" href="/profile-v27-layout.css?v=1300">
@@ -19713,16 +19713,19 @@ function showDashboard(user) {
             const clean = (u ? u.login : String(target)).toLowerCase().replace(/^@+/, '').trim();
             const me = typeof getFreshActiveUser === 'function' ? getFreshActiveUser() : null;
 
-            if (!u) {
-                return !!(me && me.login.toLowerCase().replace(/^@+/, '') === clean);
-            }
+            // You are always online to yourself while this page is open.
+            if (me && me.login.toLowerCase().replace(/^@+/, '') === clean) return true;
+            if (!u) return false;
+            // null = the server hides this user's presence from you (privacy / invisible mode).
+            if (u.lastSeen === null) return false;
+            // Explicit offline from the server (last tab closed, connection dropped).
+            if (u.isOnline === false) return false;
             const lastSeen = Number(u.lastSeen || u.last_activity || u.lastActive || 0);
-            if (!lastSeen) {
-                return !!(me && me.login.toLowerCase().replace(/^@+/, '') === clean);
-            }
+            if (!lastSeen) return false;
 
+            // Heartbeats come every 30s from an active tab; the server uses a 90s window.
             const diff = Date.now() - lastSeen;
-            return diff >= 0 && diff < (90 * 1000);
+            return diff >= -60000 && diff < (100 * 1000);
         }
 
         function formatLastSeenText(userObj) {
@@ -19732,6 +19735,9 @@ function showDashboard(user) {
                 return `<span class="profile-presence-badge online"><span class="presence-dot"></span>В сети</span>`;
             }
 
+            if (userObj.lastSeen === null) {
+                return `<span class="profile-presence-badge offline"><span class="presence-dot"></span>Был(а) недавно</span>`;
+            }
             const lastSeenTs = Number(userObj.lastSeen || userObj.last_activity || userObj.lastActive || 0);
             if (!lastSeenTs) {
                 return `<span class="profile-presence-badge offline"><span class="presence-dot"></span>Не в сети</span>`;
@@ -19740,7 +19746,13 @@ function showDashboard(user) {
             const d = new Date(lastSeenTs);
             const hours = String(d.getHours()).padStart(2, '0');
             const mins = String(d.getMinutes()).padStart(2, '0');
-            return `<span class="profile-presence-badge offline"><span class="presence-dot"></span>Был(а) в сети в ${hours}:${mins}</span>`;
+            const now = new Date();
+            const sameDay = d.toDateString() === now.toDateString();
+            const yesterday = new Date(now.getTime() - 86400000).toDateString() === d.toDateString();
+            const when = sameDay ? `в ${hours}:${mins}`
+                : yesterday ? `вчера в ${hours}:${mins}`
+                : `${d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })} в ${hours}:${mins}`;
+            return `<span class="profile-presence-badge offline"><span class="presence-dot"></span>Был(а) в сети ${when}</span>`;
         }
 
         function openDirectChat(partnerHandle) {
@@ -20478,6 +20490,7 @@ function showDashboard(user) {
                                 const u = users.find(x => x && x.login && x.login.toLowerCase().replace('@', '') === handle);
                                 if (u) {
                                     u.lastSeen = data.lastSeen || Date.now();
+                                    u.isOnline = true;
                                     globalUsers = users;
                                     if (typeof activeDockTab !== 'undefined' && activeDockTab === 'profile' && typeof viewingUserHandle !== 'undefined' && viewingUserHandle && viewingUserHandle.toLowerCase().replace('@', '') === handle) {
                                         const profileLastSeenEl = document.getElementById('profileLastSeen');
@@ -20495,7 +20508,9 @@ function showDashboard(user) {
                                 const users = getUsers();
                                 const u = users.find(x => x && x.login && x.login.toLowerCase().replace('@', '') === handle);
                                 if (u) {
-                                    u.lastSeen = data.lastSeen || (Date.now() - 65000);
+                                    // hidden: the user switched to invisible mode.
+                                    u.lastSeen = data.hidden ? null : (data.lastSeen || (Date.now() - 65000));
+                                    u.isOnline = false;
                                     globalUsers = users;
                                     if (typeof activeDockTab !== 'undefined' && activeDockTab === 'profile' && typeof viewingUserHandle !== 'undefined' && viewingUserHandle && viewingUserHandle.toLowerCase().replace('@', '') === handle) {
                                         const profileLastSeenEl = document.getElementById('profileLastSeen');
@@ -22037,7 +22052,7 @@ function showDashboard(user) {
     <script src="/assets/profile-v129-performance.js?v=1400"></script>
     <script src="/profile-v11.js?v=1520"></script>
     <script src="/profile-v26-surface.js?v=1500"></script>
-    <script src="/profile-v24.js?v=1500"></script>
+    <script src="/profile-v24.js?v=1502"></script>
     <script src="/profile-v27-layout.js?v=1400"></script>
     <script src="/profile-v21-ui.js?v=1400"></script>
     <script src="/profile-v32-social.js?v=1400"></script>

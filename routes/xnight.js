@@ -242,6 +242,7 @@ router.post('/xnight/profile/save', requireAuth, rateLimit.write(), (req, res) =
   rec.core = { ...rec.core, ...core };
 
   const buckets = incoming.buckets && typeof incoming.buckets === 'object' ? incoming.buckets : {};
+  const prevMode = helpers.presenceModeOf(req.user);
   for (const bucket of Object.keys(BUCKET_LIMITS)) {
     if (!Object.prototype.hasOwnProperty.call(buckets, bucket)) continue;
     const clean = media.externalizePublicDeep(sanitizeBucket(bucket, buckets[bucket]));
@@ -253,8 +254,21 @@ router.post('/xnight/profile/save', requireAuth, rateLimit.write(), (req, res) =
 
   db.save();
   ws.invalidate('xnight', { login: cleanHandle(req.user.login), action: 'profile_saved' });
+  syncPresenceMode(req.user, prevMode);
   return res.json({ success: true });
 });
+
+/** After a presence-mode change: hide at once when going invisible, reappear otherwise. */
+function syncPresenceMode(user, prevMode) {
+  const mode = helpers.presenceModeOf(user);
+  if (mode === prevMode) return;
+  const login = cleanHandle(user.login);
+  if (mode === 'invisible') {
+    ws.broadcast({ type: 'user_offline', userHandle: login, hidden: true });
+  } else if (prevMode === 'invisible' && ws.socketCount(login) > 0) {
+    ws.recordOnline(login);
+  }
+}
 
 router.post('/xnight/profile/bucket', requireAuth, rateLimit.write(), (req, res) => {
   const bucket = String(req.body && req.body.bucket || '');
@@ -265,10 +279,12 @@ router.post('/xnight/profile/bucket', requireAuth, rateLimit.write(), (req, res)
   if (clean == null) {
     return res.status(413).json({ error: 'Блок профиля слишком большой', code: 'too_large' });
   }
+  const prevMode = helpers.presenceModeOf(req.user);
   const rec = getRecord(db.get(), req.user, true);
   rec.buckets[bucket] = clean;
   db.save();
   ws.invalidate('xnight', { login: cleanHandle(req.user.login), bucket, action: 'bucket_saved' });
+  if (bucket === 'v13') syncPresenceMode(req.user, prevMode);
   return res.json({ success: true });
 });
 

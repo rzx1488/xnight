@@ -130,7 +130,10 @@ app.get('/api/db', (req, res) => {
   // Reflect live presence without waiting for the next DB write.
   const now = Date.now();
   for (const u of payload.users) {
-    if (ws.isOnline(u.login)) u.lastSeen = now;
+    // lastSeen === null means the viewer may not see this user's presence.
+    const on = u.lastSeen !== null && ws.isOnline(u.login);
+    if (on) u.lastSeen = now;
+    u.isOnline = on;
   }
 
   // Lets the client establish its realtime baseline during the one initial
@@ -154,7 +157,8 @@ app.get('/api/users/:handle', (req, res) => {
     ? helpers.sanitizeSelf(user)
     : helpers.sanitizeUser(user, req.user);
 
-  if (ws.isOnline(user.login)) payload.lastSeen = Date.now();
+  payload.isOnline = payload.lastSeen !== null && ws.isOnline(user.login);
+  if (payload.isOnline) payload.lastSeen = Date.now();
   return res.json({ user: payload, revision: ws.revisionSnapshot().users });
 });
 
@@ -191,7 +195,9 @@ app.get('/api/publics', (req, res) => {
 });
 
 app.get('/api/online', (req, res) => {
-  res.json({ online: ws.onlineHandles() });
+  res.json({
+    online: ws.onlineHandles().filter((h) => helpers.canSeeOnline(helpers.findUserByLogin(h), req.user)),
+  });
 });
 
 app.get('/api/health', (req, res) => {
