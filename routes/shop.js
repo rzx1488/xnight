@@ -100,7 +100,7 @@ router.post('/shop/buy', requireAuth, rateLimit.write(), (req, res) => {
   if (balance < price) {
     return badRequest(
       res,
-      `Недостаточно поинтов. Требуется: ${price}, ваш баланс: ${balance}`,
+      `Недостаточно nights. Требуется: ${price}, ваш баланс: ${balance}`,
     );
   }
 
@@ -404,7 +404,7 @@ router.post('/gifts/upgrade', requireAuth, rateLimit.write(), async (req, res) =
   if (balance < price) {
     return badRequest(
       res,
-      `Недостаточно поинтов. Требуется: ${price}, ваш баланс: ${balance}`,
+      `Недостаточно nights. Требуется: ${price}, ваш баланс: ${balance}`,
     );
   }
 
@@ -516,11 +516,11 @@ router.post('/gifts/transfer', requireAuth, rateLimit.write(), async (req, res) 
   if (balance < TRANSFER_FEE) {
     return badRequest(
       res,
-      `Недостаточно звёзд / larps. Требуется: ${TRANSFER_FEE}, ваш баланс: ${balance}`,
+      `Недостаточно звёзд / nights. Требуется: ${TRANSFER_FEE}, ваш баланс: ${balance}`,
     );
   }
 
-  // Deduct 25 stars/larps fee from sender
+  // Deduct 25 stars/nights fee from sender
   sender.points = balance - TRANSFER_FEE;
 
   // Remove gift from sender's receivedGifts and inventory

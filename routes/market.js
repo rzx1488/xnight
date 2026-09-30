@@ -706,7 +706,7 @@ router.post(
     if (price == null) {
       return badRequest(
         res,
-        `Цена должна быть от ${MIN_PRICE} до ${MAX_PRICE} larps`,
+        `Цена должна быть от ${MIN_PRICE} до ${MAX_PRICE} nights`,
       );
     }
 
@@ -1143,7 +1143,7 @@ router.post(
     if (balance < price) {
       return badRequest(
         res,
-        `Недостаточно larps. Требуется: ${price}, ваш баланс: ${balance}`,
+        `Недостаточно nights. Требуется: ${price}, ваш баланс: ${balance}`,
       );
     }
 

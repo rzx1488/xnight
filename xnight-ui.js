@@ -350,12 +350,12 @@
     if (!isSelf) {
       rows += row(opts.recipientLabel || tr('recipientLabel', 'Получатель'), '@' + escapeText(opts.recipient));
     }
-    rows += row(tr('costLabel', 'Стоимость'), price + ' larps', true);
-    rows += row(tr('yourBalanceLabel', 'Ваш баланс'), balance + ' larps');
+    rows += row(tr('costLabel', 'Стоимость'), price + ' nights', true);
+    rows += row(tr('yourBalanceLabel', 'Ваш баланс'), balance + ' nights');
     if (Number(item.maxSupply) > 0) {
       rows += row(tr('supplyLabel', 'Тираж'), (item.soldCount || 0) + ' / ' + item.maxSupply);
     }
-    if (enough) rows += row(tr('remainingLabel', 'Останется'), (balance - price) + ' larps');
+    if (enough) rows += row(tr('remainingLabel', 'Останется'), (balance - price) + ' nights');
     document.getElementById('xnightPurchaseRows').innerHTML = rows;
 
     var commentInput = document.getElementById('xnightPurchaseComment');
@@ -366,7 +366,7 @@
     document.getElementById('xnightPurchaseComment').value = '';
 
     var err = document.getElementById('xnightPurchaseError');
-    err.textContent = enough ? '' : tr('notEnoughBalanceErr', 'Недостаточно larps для этой покупки');
+    err.textContent = enough ? '' : tr('notEnoughBalanceErr', 'Недостаточно nights для этой покупки');
     err.style.display = enough ? 'none' : 'block';
 
     var actions = document.querySelector('#xnightPurchaseModal .xnight-modal-actions');
@@ -388,10 +388,10 @@
     confirm.style.display = 'inline-block';
     confirm.textContent = enough
       // The trailing coin emoji rendered as a tofu box in the button, and the
-      // rest of the modal already spells the currency out as "larps".
+      // rest of the modal already spells the currency out as "nights".
       ? (opts.confirmLabel
-        ? (opts.confirmLabel + ' · ' + price + ' larps')
-        : (isSelf ? (tr('buyForBtn', 'Купить за ') + price + ' larps') : (tr('sendForBtn', 'Отправить за ') + price + ' larps')))
+        ? (opts.confirmLabel + ' · ' + price + ' nights')
+        : (isSelf ? (tr('buyForBtn', 'Купить за ') + price + ' nights') : (tr('sendForBtn', 'Отправить за ') + price + ' nights')))
       : tr('notEnoughBtn', 'Недостаточно средств');
     confirm.onclick = runPurchase;
 
@@ -609,7 +609,7 @@
     if (textEl) {
       textEl.innerHTML = 'Передать <strong>' + escapeText(name) + '</strong> пользователю '
         + '<strong>' + escapeText(peerName) + '</strong>'
-        + (fee > 0 ? ' за <strong>' + fee + ' larps</strong>?' : '?');
+        + (fee > 0 ? ' за <strong>' + fee + ' nights</strong>?' : '?');
     }
 
     var tableEl = document.getElementById('xnightTransferTable');
@@ -622,14 +622,14 @@
 
     var err = document.getElementById('xnightTransferError');
     if (err) {
-      err.textContent = enough ? '' : 'Недостаточно larps: нужно ' + fee + ', у вас ' + balance;
+      err.textContent = enough ? '' : 'Недостаточно nights: нужно ' + fee + ', у вас ' + balance;
       err.style.display = enough ? 'none' : 'block';
     }
 
     var confirm = document.getElementById('xnightTransferConfirm');
     confirm.disabled = !enough;
     confirm.textContent = enough
-      ? (fee > 0 ? 'Передать · ' + fee + ' larps' : 'Передать')
+      ? (fee > 0 ? 'Передать · ' + fee + ' nights' : 'Передать')
       : 'Недостаточно средств';
     confirm.onclick = runTransfer;
 
@@ -803,8 +803,8 @@
 
     var attrs = document.getElementById('xnightUpgradeAttrs');
     attrs.innerHTML = ''
-      + row('Стоимость', (opts.price || 0) + ' larps', true)
-      + row('Ваш баланс', (opts.balance || 0) + ' larps');
+      + row('Стоимость', (opts.price || 0) + ' nights', true)
+      + row('Ваш баланс', (opts.balance || 0) + ' nights');
 
     var err = document.getElementById('xnightUpgradeError');
     err.style.display = 'none';

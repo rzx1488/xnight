@@ -202,9 +202,9 @@
     return '<button type="button" class="lp-plan' + (S.plan === p.id ? ' is-on' : '') + '" data-plan="' + esc(p.id) + '">'
       + '<span class="lp-radio"></span>'
       + '<span class="lp-plan-main"><b>' + esc(p.title) + '</b>'
-      + (perMonth ? '<small>' + fmt(perMonth) + ' larps / мес</small>' : '<small>' + p.days + ' дн.</small>') + '</span>'
+      + (perMonth ? '<small>' + fmt(perMonth) + ' nights / мес</small>' : '<small>' + p.days + ' дн.</small>') + '</span>'
       + (save >= 5 ? '<span class="lp-save">−' + save + '%</span>' : '')
-      + '<span class="lp-price">' + fmt(p.price) + '<small>larps</small></span></button>';
+      + '<span class="lp-price">' + fmt(p.price) + '<small>nights</small></span></button>';
   }
 
   function paint() {
@@ -252,8 +252,8 @@
       var bal = st.balance == null ? 0 : st.balance;
       var short = bal < plan.price;
       foot = '<button type="button" class="lp-buy" data-act="buy"' + (S.busy ? ' disabled' : '') + '>'
-        + (S.busy ? 'Оформляем…' : (active ? 'Продлить за ' : 'Оформить за ') + fmt(plan.price) + ' larps') + '</button>'
-        + '<div class="lp-balance' + (short ? ' is-short' : '') + '">Баланс: ' + fmt(bal) + ' larps'
+        + (S.busy ? 'Оформляем…' : (active ? 'Продлить за ' : 'Оформить за ') + fmt(plan.price) + ' nights') + '</button>'
+        + '<div class="lp-balance' + (short ? ' is-short' : '') + '">Баланс: ' + fmt(bal) + ' nights'
         + (short ? ' · не хватает ' + fmt(plan.price - bal) : '') + '</div>'
         + (active ? '<button type="button" class="lp-link" data-act="customize">Настроить профиль</button>' : '');
     }
@@ -282,7 +282,7 @@
     if (S.busy || !S.plan) return;
     var plan = S.store.plans.find(function (p) { return p.id === S.plan; });
     if (plan && S.store.balance != null && S.store.balance < plan.price) {
-      notify('Недостаточно larps: нужно ' + fmt(plan.price) + ', у вас ' + fmt(S.store.balance), true);
+      notify('Недостаточно nights: нужно ' + fmt(plan.price) + ', у вас ' + fmt(S.store.balance), true);
       return;
     }
     S.busy = true;

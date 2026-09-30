@@ -128,7 +128,7 @@ router.post('/casino/plinko', requireAuth, playLimit(), handle(async (req) => {
   return { result, user: me(req.user) };
 }, { lock: true }));
 
-// Slot: bet in larps, wins go to the slot bank, collected as gifts.
+// Slot: bet in nights, wins go to the slot bank, collected as gifts.
 router.post('/casino/slots/spin', requireAuth, playLimit(), handle(async (req) => {
   const result = await casino.playSlots(req.user, req.body);
   touchUsers(req.user.login);
@@ -137,7 +137,7 @@ router.post('/casino/slots/spin', requireAuth, playLimit(), handle(async (req) =
 
 router.post('/casino/slots/collect', requireAuth, playLimit(), handle(async (req) => {
   const result = await casino.collectSlots(req.user);
-  helpers.addAuditLog(req.user.login, 'casino_slots_collect', `${result.gifts.length} gifts`, `${result.value} larps`);
+  helpers.addAuditLog(req.user.login, 'casino_slots_collect', `${result.gifts.length} gifts`, `${result.value} nights`);
   return { result, user: me(req.user), inventory: inventoryView(req.user) };
 }, { lock: true }));
 
@@ -210,10 +210,10 @@ router.post('/casino/deposit', requireAuth, playLimit(), handle(async (req) => {
   return { deposited, inventory: inventoryView(req.user) };
 }, { lock: true }));
 
-// Sell casino gifts for larps: the xnight balance, so the messenger updates too.
+// Sell casino gifts for nights: the xnight balance, so the messenger updates too.
 router.post('/casino/sell', requireAuth, playLimit(), handle(async (req) => {
   const out = casino.sellGifts(req.user, req.body.uids || req.body.uid);
-  helpers.addAuditLog(req.user.login, 'casino_sell', `${out.sold.length} gifts`, `+${out.total} larps`);
+  helpers.addAuditLog(req.user.login, 'casino_sell', `${out.sold.length} gifts`, `+${out.total} nights`);
   touchUsers(req.user.login);
   return { ...out, user: me(req.user), inventory: inventoryView(req.user) };
 }, { lock: true }));

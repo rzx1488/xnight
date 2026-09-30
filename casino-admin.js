@@ -43,8 +43,8 @@
     var gifts = h.gifts || (h.gift ? [h.gift] : []);
     var slot = h.game === 'slots';
     var won = gifts.length > 0 || (slot && h.paid > 0);
-    var prize = slot && won ? fmt(h.paid) + ' larps в банк слота' + (h.details && h.details.bonus ? ' · бонус' : '')
-      : won ? giftsLine(gifts) + ' · ' + fmt(h.paid || h.value) + ' larps' : '—';
+    var prize = slot && won ? fmt(h.paid) + ' nights в банк слота' + (h.details && h.details.bonus ? ' · бонус' : '')
+      : won ? giftsLine(gifts) + ' · ' + fmt(h.paid || h.value) + ' nights' : '—';
     var stake = h.stake && h.stake.gifts ? giftsLine(h.stake.gifts) + ' · ' + fmt(h.bet)
       : slot ? fmt(h.bet) + (h.stake.slots === 'buy' ? ' · покупка бонуса' : h.stake.slots === 'ante' ? ' · двойной шанс' : '')
       : h.stake && h.stake.caseName ? esc(h.stake.caseName) + (h.stake.free ? ' · промо' : ' · ' + fmt(h.bet)) : fmt(h.bet);
@@ -95,8 +95,8 @@
       var stat = function (label, value) {
         return '<div class="stat"><span>' + label + '</span><b>' + value + '</b></div>';
       };
-      $('#ov-stats').innerHTML = stat('Ставок', fmt(t.bets)) + stat('Поставлено', fmt(t.wagered) + ' larps')
-        + stat('Выплачено', fmt(t.returned) + ' larps') + stat('Доход казино', fmt(t.wagered - t.returned) + ' larps')
+      $('#ov-stats').innerHTML = stat('Ставок', fmt(t.bets)) + stat('Поставлено', fmt(t.wagered) + ' nights')
+        + stat('Выплачено', fmt(t.returned) + ' nights') + stat('Доход казино', fmt(t.wagered - t.returned) + ' nights')
         + stat('Фактический RTP', rtp) + stat('Заявок ждут', fmt(d.pending));
       $('#set-min').value = d.settings.minBet;
       $('#set-max').value = d.settings.maxBet;
@@ -223,8 +223,8 @@
       show('users');
       var u = d.user;
       $('#ud-title').textContent = u.name + ' · @' + u.login;
-      $('#ud-sub').textContent = 'Баланс ' + fmt(u.points) + ' larps · поставил ' + fmt(u.wagered)
-        + ' larps · выиграл ' + fmt(u.returned) + ' larps · ставок ' + fmt(u.bets);
+      $('#ud-sub').textContent = 'Баланс ' + fmt(u.points) + ' nights · поставил ' + fmt(u.wagered)
+        + ' nights · выиграл ' + fmt(u.returned) + ' nights · ставок ' + fmt(u.bets);
       renderUserCasino(d.inventory);
       loadUserXnight(u.login);
       $('#ud-hist').innerHTML = d.history.length ? d.history.map(function (h) { return betRow(h, false); }).join('')
@@ -239,7 +239,7 @@
     $('#ud-inv').innerHTML = list.length ? list.map(function (g) {
       return '<div class="gcard' + (g.status !== 'owned' ? ' locked' : '') + '">' + K.giftArt(g)
         + '<div class="row"><span class="t">' + esc(K.giftTitle(g)) + '</span></div>'
-        + '<div class="row">' + K.typeBadge(g.type) + '<span class="price">' + fmt(g.price) + ' larps</span></div>'
+        + '<div class="row">' + K.typeBadge(g.type) + '<span class="price">' + fmt(g.price) + ' nights</span></div>'
         + K.attrLine(g) + '<div class="muted" style="font-size:12px">' + esc(g.source || '') + ' · ' + K.timeAgo(g.wonAt) + (STATUS_TXT[g.status] || '') + '</div>'
         + '<div class="acts"><button class="btn sm" data-gfreeze="' + esc(g.uid) + '" data-frozen="' + (g.status === 'frozen') + '">'
         + (g.status === 'frozen' ? 'Разморозить' : 'Заморозить') + '</button><button class="btn sm bad" data-gremove="' + esc(g.uid) + '">Удалить</button></div></div>';
@@ -256,7 +256,7 @@
             : e ? 'база ' + fmt(e.base) + ' × редкость ' + e.rarity.toFixed(2) + (e.match ? ' × цвет ' : '') + (e.black ? ' × Black' + (e.darkOnBlack ? ' (тёмная)' : '') : '') : '';
         return '<div class="gcard' + (g.blocked ? ' locked' : '') + '">' + K.giftArt(g)
           + '<div class="row"><span class="t">' + esc(K.giftTitle(g)) + '</span></div>'
-          + '<div class="row">' + K.typeBadge(g.type) + '<span class="price">' + (g.price ? '≈ ' + fmt(g.price) + ' larps' : '—') + '</span></div>'
+          + '<div class="row">' + K.typeBadge(g.type) + '<span class="price">' + (g.price ? '≈ ' + fmt(g.price) + ' nights' : '—') + '</span></div>'
           + K.attrLine(g) + '<div class="valbreak">' + esc(why) + (g.blocked ? '<br><span class="l">' + esc(g.blocked) + '</span>' : '') + '</div>'
           + '<div class="acts"><input class="inp num" type="number" min="1" placeholder="своя цена" data-override="' + esc(g.id) + '" style="width:120px;padding:6px 10px">'
           + '<button class="btn sm bad" data-premove="' + esc(g.id) + '">Удалить</button></div></div>';
@@ -279,7 +279,7 @@
     var id = e.target.dataset.override;
     if (!id) return;
     K.api('/casino/admin/value_override', { giftId: id, value: e.target.value }).then(function (d) {
-      K.toast(d.value ? 'Цена для казино: ' + fmt(d.value) + ' larps' : 'Своя цена снята', 'w');
+      K.toast(d.value ? 'Цена для казино: ' + fmt(d.value) + ' nights' : 'Своя цена снята', 'w');
       loadUserXnight(currentUser.login);
     }).catch(fail);
   });
@@ -328,7 +328,7 @@
               : '<div style="display:flex;gap:6px;flex-wrap:wrap">' + (l.where === 'casino' ? '<button class="btn sm" data-dup-freeze="' + esc(l.uid) + '">Заморозить</button>' : '')
                 + '<button class="btn sm bad" data-dup-remove="' + esc(l.uid) + '">Удалить копию</button></div>';
             return '<tr><td>' + WHERE[l.where] + '</td><td>' + (l.login ? '@' + esc(l.login) : '—') + '</td><td><b>' + esc(l.name) + '</b></td>'
-              + '<td class="m">' + (l.price ? fmt(l.price) + ' larps' : '') + '</td><td class="muted">' + esc(l.status || '') + '</td><td>' + act + '</td></tr>';
+              + '<td class="m">' + (l.price ? fmt(l.price) + ' nights' : '') + '</td><td class="muted">' + esc(l.status || '') + '</td><td>' + act + '</td></tr>';
           }).join('') + '</tbody></table></div></div>';
       }).join('') : '<p class="empty" style="color:var(--win)">Дубликатов не найдено.</p>';
     }).catch(fail).then(function () { $('#dup-scan').disabled = false; });
@@ -351,7 +351,7 @@
     return K.api('/casino/admin/moves?q=' + encodeURIComponent($('#mv-q').value.trim())).then(function (d) {
       $('#mv-list').innerHTML = d.moves.length ? d.moves.map(function (m) {
         return '<tr><td class="muted">' + K.timeAgo(m.at) + '</td><td>' + (MOVE_LABEL[m.action] || esc(m.action)) + '</td>'
-          + '<td><b>' + esc(m.name || '') + '</b>' + (m.price ? ' <span class="muted num">' + fmt(m.price) + ' larps</span>' : '') + '</td>'
+          + '<td><b>' + esc(m.name || '') + '</b>' + (m.price ? ' <span class="muted num">' + fmt(m.price) + ' nights</span>' : '') + '</td>'
           + '<td>' + esc(m.from || '—') + '</td><td>' + esc(m.to || '—') + '</td><td class="muted">' + esc(m.by || m.note || '') + '</td></tr>';
       }).join('') : '<tr><td colspan="6" class="empty">Записей нет.</td></tr>';
     }).catch(fail);
@@ -362,7 +362,7 @@
   function applyBalance(delta, reason) {
     if (!currentUser) return;
     K.api('/casino/admin/balance', { login: currentUser.login, delta: delta, reason: reason }).then(function (d) {
-      K.toast((delta > 0 ? 'Начислено ' : 'Списано ') + fmt(Math.abs(delta)) + ' larps · баланс ' + fmt(d.user.points), 'w');
+      K.toast((delta > 0 ? 'Начислено ' : 'Списано ') + fmt(Math.abs(delta)) + ' nights · баланс ' + fmt(d.user.points), 'w');
       $('#bal-delta').value = '';
       $('#bal-reason').value = '';
       openUser(currentUser.login);
@@ -410,7 +410,7 @@
 
   function fillPrizeSelects() {
     var opts = prizes.filter(function (p) { return p.enabled; }).map(function (p) {
-      return '<option value="' + esc(p.id) + '">' + esc(p.name) + ' · ' + K.TYPE_LABEL[p.type] + ' · ' + fmt(p.price) + ' larps</option>';
+      return '<option value="' + esc(p.id) + '">' + esc(p.name) + ' · ' + K.TYPE_LABEL[p.type] + ' · ' + fmt(p.price) + ' nights</option>';
     }).join('');
     $('#grant-prize').innerHTML = opts || '<option value="">Нет призов</option>';
     $('#pr-prize').innerHTML = '<option value="">— без подарка —</option>' + opts;
@@ -426,7 +426,7 @@
         var note = p.type === 'black' ? (p.model ? esc(p.model) : 'случайная модель') + ' · ' + (p.pattern ? esc(p.pattern) : 'случайный узор') : K.TYPE_LABEL[p.type];
         return '<div class="gcard' + (p.enabled ? '' : ' locked') + '">' + K.giftArt(p)
           + '<div class="row"><span class="t">' + esc(p.name) + '</span></div>'
-          + '<div class="row">' + K.typeBadge(p.type) + '<span class="price">' + fmt(p.price) + ' larps</span></div>'
+          + '<div class="row">' + K.typeBadge(p.type) + '<span class="price">' + fmt(p.price) + ' nights</span></div>'
           + '<div class="muted" style="font-size:12px">' + esc(p.giftKey) + ' · ' + note
           + (p.maxSupply ? ' · тираж ' + fmt(p.soldCount) + '/' + fmt(p.maxSupply) : '')
           + (p.priceOverride ? ' · своя цена' : '')
@@ -460,7 +460,7 @@
     $('#pz-item').innerHTML = '<option value="">' + (list.length ? '— выберите —' : '— все подарки этого вида уже добавлены —') + '</option>' + list.map(function (i) {
       var supply = i.maxSupply ? ' · ' + fmt(i.soldCount) + '/' + fmt(i.maxSupply) : '';
       if (i.hidden) supply += ' · скрыт';
-      return '<option value="' + esc(i.id) + '">' + esc(i.name) + ' · ' + fmt(i.price) + ' larps' + supply + '</option>';
+      return '<option value="' + esc(i.id) + '">' + esc(i.name) + ' · ' + fmt(i.price) + ' nights' + supply + '</option>';
     }).join('');
     $('#pz-item').value = list.some(function (i) { return i.id === keep; }) ? keep : '';
     var left = $('#pz-left');
@@ -484,7 +484,7 @@
     var item = currentItem();
     if (!item) { $('#pz-price-hint').textContent = ''; return; }
     var value = pzType === 'plain' ? item.price : item.price + item.upgradePrice;
-    $('#pz-price-hint').textContent = 'Цена из магазина: ' + fmt(value) + ' larps'
+    $('#pz-price-hint').textContent = 'Цена из магазина: ' + fmt(value) + ' nights'
       + (pzType === 'plain' ? '' : ' (' + fmt(item.price) + ' + улучшение ' + fmt(item.upgradePrice) + ')');
     $('#pz-price').placeholder = fmt(value);
   }
@@ -712,7 +712,7 @@
     return K.api('/casino/admin/cases').then(function (d) {
       cases = d.cases;
       $('#pr-case').innerHTML = '<option value="">— без кейса —</option>' + cases.map(function (c) {
-        return '<option value="' + esc(c.id) + '">' + esc(c.name) + ' · ' + fmt(c.price) + ' larps</option>';
+        return '<option value="' + esc(c.id) + '">' + esc(c.name) + ' · ' + fmt(c.price) + ' nights</option>';
       }).join('');
       renderCaseList();
     }).catch(fail);
@@ -737,7 +737,7 @@
   function renderCsEv() {
     var t = csTotals();
     var price = parseInt($('#cs-price').value, 10) || 0;
-    $('#cs-ev').textContent = 'Средний выигрыш: ' + fmt(t.ev) + ' larps'
+    $('#cs-ev').textContent = 'Средний выигрыш: ' + fmt(t.ev) + ' nights'
       + (price ? ' · возврат игрокам ' + ((t.ev / price) * 100).toFixed(1) + '% от цены кейса' : '');
     document.querySelectorAll('#cs-items [data-chance]').forEach(function (el) {
       var it = csItems[Number(el.dataset.chance)];
@@ -812,9 +812,9 @@
   function renderCaseList() {
     $('#cs-list').innerHTML = cases.length ? cases.map(function (c) {
       return '<div class="gcard' + (c.enabled ? '' : ' locked') + '">' + (c.image ? '<div class="case-art">' + caseArtHtml(c.image) + '</div>' : c.cover ? K.giftArt(c.cover) : '')
-        + '<div class="row"><span class="t">' + esc(c.name) + '</span><span class="price">' + fmt(c.price) + ' larps</span></div>'
+        + '<div class="row"><span class="t">' + esc(c.name) + '</span><span class="price">' + fmt(c.price) + ' nights</span></div>'
         + '<div class="muted" style="font-size:12px">' + c.items.length + ' подарков · средний выигрыш ' + fmt(c.expectedValue)
-        + ' larps · возврат ' + c.rtp + '%' + (c.openable ? '' : ' · <span class="l">нечего выдавать</span>')
+        + ' nights · возврат ' + c.rtp + '%' + (c.openable ? '' : ' · <span class="l">нечего выдавать</span>')
         + (c.enabled ? '' : ' · выключен') + '</div>'
         + '<div class="acts"><button class="btn sm" data-cs-edit="' + esc(c.id) + '">Изменить</button>'
         + '<button class="btn sm" data-cs-toggle="' + esc(c.id) + '">' + (c.enabled ? 'Выключить' : 'Включить') + '</button>'
@@ -858,7 +858,7 @@
       prizes.forEach(function (p) { byId[p.id] = p; });
       $('#pr-list').innerHTML = d.promoCodes.length ? d.promoCodes.map(function (p) {
         var reward = [];
-        if (p.points) reward.push(fmt(p.points) + ' larps (старый промокод, звёзды не начисляются)');
+        if (p.points) reward.push(fmt(p.points) + ' nights (старый промокод, звёзды не начисляются)');
         if (p.prizeId) reward.push(byId[p.prizeId] ? esc(byId[p.prizeId].name) : 'удалённый приз');
         if (p.caseId) {
           var cs = cases.find(function (x) { return x.id === p.caseId; });

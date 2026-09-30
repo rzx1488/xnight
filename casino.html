@@ -16,7 +16,7 @@
 <div class="wrap">
   <header>
     <a class="logo" href="/casino"><img src="/xnight-logo.svg?v=1" alt="">xnight casino</a>
-    <div class="bal" id="balbox" aria-live="polite" hidden title="Баланс xnight"><span id="bal">0</span><span class="c cur">larps</span></div>
+    <div class="bal" id="balbox" aria-live="polite" hidden title="Баланс xnight"><span id="bal">0</span><span class="c cur">nights</span></div>
     <a class="hlink" id="adminLink" href="/casino/admin" hidden>Админ-панель</a>
     <a class="hlink" href="/app">В мессенджер</a>
   </header>
@@ -61,7 +61,7 @@
       <section class="game" data-panel="crash">
         <div class="ctrl">
           <h2>Crash</h2><p>Один раунд для всех. Поставьте подарки до взлёта и заберите выигрыш до того, как ракета улетит.</p>
-          <div class="field"><span class="lbl">Ставка подарками</span><div class="stakepick" id="crash-pick" data-game="crash"></div><div class="stake-total"><span>Ставка: <b id="crash-total">0 larps</b></span><button type="button" class="linkbtn" data-clear="crash">Очистить</button></div></div>
+          <div class="field"><span class="lbl">Ставка подарками</span><div class="stakepick" id="crash-pick" data-game="crash"></div><div class="stake-total"><span>Ставка: <b id="crash-total">0 nights</b></span><button type="button" class="linkbtn" data-clear="crash">Очистить</button></div></div>
           <div class="field"><label for="crash-auto">Автовывод на ×</label><input class="inp num" id="crash-auto" type="number" min="1.01" step="0.01" placeholder="выкл." value="2.00"></div>
           <button class="btn-gold cta" id="crash-go">Поставить</button>
           <div class="stats"><div class="stat"><span>Ставка</span><b id="crash-s-bet">—</b></div><div class="stat"><span>Выигрыш</span><b id="crash-s-win">—</b></div></div>
@@ -79,7 +79,7 @@
       <section class="game" data-panel="mines" hidden>
         <div class="ctrl">
           <h2>Mines</h2><p>Открывайте кристаллы и не наступите на мину.</p>
-          <div class="field"><span class="lbl">Ставка подарками</span><div class="stakepick" id="mines-pick" data-game="mines"></div><div class="stake-total"><span>Ставка: <b id="mines-total">0 larps</b></span><button type="button" class="linkbtn" data-clear="mines">Очистить</button></div></div>
+          <div class="field"><span class="lbl">Ставка подарками</span><div class="stakepick" id="mines-pick" data-game="mines"></div><div class="stake-total"><span>Ставка: <b id="mines-total">0 nights</b></span><button type="button" class="linkbtn" data-clear="mines">Очистить</button></div></div>
           <div class="field"><label for="mines-n">Количество мин</label><select class="inp" id="mines-n"></select></div>
           <button class="btn-gold cta" id="mines-go">Начать игру</button>
           <div class="stats"><div class="stat"><span>Текущий</span><b id="mines-cur">×1.00</b></div><div class="stat"><span>Следующий</span><b id="mines-next">—</b></div></div>
@@ -91,7 +91,7 @@
       <section class="game" data-panel="dice" hidden>
         <div class="ctrl">
           <h2>Dice</h2><p>Выберите шанс — чем он меньше, тем выше коэффициент.</p>
-          <div class="field"><span class="lbl">Ставка подарками</span><div class="stakepick" id="dice-pick" data-game="dice"></div><div class="stake-total"><span>Ставка: <b id="dice-total">0 larps</b></span><button type="button" class="linkbtn" data-clear="dice">Очистить</button></div></div>
+          <div class="field"><span class="lbl">Ставка подарками</span><div class="stakepick" id="dice-pick" data-game="dice"></div><div class="stake-total"><span>Ставка: <b id="dice-total">0 nights</b></span><button type="button" class="linkbtn" data-clear="dice">Очистить</button></div></div>
           <div class="field"><span class="lbl">Условие</span><div class="seg" id="dice-mode"><button aria-pressed="true" data-v="over">Больше</button><button aria-pressed="false" data-v="under">Меньше</button></div></div>
           <button class="btn-gold cta" id="dice-go">Бросить</button>
           <div class="stats"><div class="stat"><span>Выигрыш</span><b id="dice-profit">—</b></div><div class="stat"><span>Последний</span><b id="dice-last">—</b></div></div>
@@ -116,7 +116,7 @@
       <section class="game" data-panel="plinko" hidden>
         <div class="ctrl">
           <h2>Plinko</h2><p>Шарик падает сквозь 12 рядов штырей в одну из ячеек.</p>
-          <div class="field"><span class="lbl">Ставка подарками</span><div class="stakepick" id="plinko-pick" data-game="plinko"></div><div class="stake-total"><span>Ставка: <b id="plinko-total">0 larps</b></span><button type="button" class="linkbtn" data-clear="plinko">Очистить</button></div></div>
+          <div class="field"><span class="lbl">Ставка подарками</span><div class="stakepick" id="plinko-pick" data-game="plinko"></div><div class="stake-total"><span>Ставка: <b id="plinko-total">0 nights</b></span><button type="button" class="linkbtn" data-clear="plinko">Очистить</button></div></div>
           <div class="field"><span class="lbl">Риск</span><div class="seg" id="plinko-risk"><button aria-pressed="true" data-v="low">Низкий</button><button aria-pressed="false" data-v="med">Средний</button><button aria-pressed="false" data-v="high">Высокий</button></div></div>
           <button class="btn-gold cta" id="plinko-go">Бросить шарик</button>
           <div class="stats"><div class="stat"><span>В полёте</span><b id="plinko-fly">0</b></div><div class="stat"><span>Последний</span><b id="plinko-last">—</b></div></div>
@@ -136,7 +136,7 @@
           <button class="sl-buy" id="sl-buy" type="button"><span>Купить бонус<small>10 фриспинов с множителями</small></span><b id="sl-buy-cost" class="num">—</b></button>
           <div class="field"><span class="lbl">Автоигра</span><div class="seg" id="sl-auto"><button aria-pressed="true" data-v="0">Выкл</button><button aria-pressed="false" data-v="10">10</button><button aria-pressed="false" data-v="25">25</button><button aria-pressed="false" data-v="50">50</button><button aria-pressed="false" data-v="100">100</button></div></div>
           <label class="tgl"><input type="checkbox" id="sl-turbo"><span class="tgl-ui" aria-hidden="true"></span><span><b>Турбо</b><small>Быстрые вращения</small></span></label>
-          <div class="stats"><div class="stat"><span>Банк слота</span><b id="sl-bank">0 larps</b></div><div class="stat"><span>Последний</span><b id="sl-last">—</b></div></div>
+          <div class="stats"><div class="stat"><span>Банк слота</span><b id="sl-bank">0 nights</b></div><div class="stat"><span>Последний</span><b id="sl-last">—</b></div></div>
           <button class="btn" id="sl-collect" type="button">Забрать подарками</button>
           <p class="hint">Выигрыши копятся в банке слота, и следующая ставка сначала берётся из него. Банк можно забрать подарками в любой момент: самые дорогие в первую очередь, остаток превращается в шанс получить ещё один подарок.</p>
         </div>
@@ -150,7 +150,7 @@
             <div class="sl-pop" id="sl-pop" aria-live="polite"></div>
             <div class="sl-ovl" id="sl-ovl" hidden></div>
           </div>
-          <div class="sl-meter"><span id="sl-meter-l">Выигрыш</span><b id="sl-win" class="num">0 larps</b></div>
+          <div class="sl-meter"><span id="sl-meter-l">Выигрыш</span><b id="sl-win" class="num">0 nights</b></div>
           <details class="sl-pay"><summary>Таблица выплат и правила</summary><div id="sl-paytable"></div></details>
         </div>
       </section>
@@ -159,7 +159,7 @@
       <section class="game" data-panel="upgrade" hidden>
         <div class="ctrl">
           <h2>Апгрейд</h2><p>Поставьте свои подарки на один подарок дороже. Шанс — какую часть его цены покрывает ставка.</p>
-          <div class="field"><span class="lbl">Ваши подарки</span><div class="stakepick" id="upgrade-pick" data-game="upgrade"></div><div class="stake-total"><span>Ставка: <b id="upgrade-total">0 larps</b></span><button type="button" class="linkbtn" data-clear="upgrade">Очистить</button></div></div>
+          <div class="field"><span class="lbl">Ваши подарки</span><div class="stakepick" id="upgrade-pick" data-game="upgrade"></div><div class="stake-total"><span>Ставка: <b id="upgrade-total">0 nights</b></span><button type="button" class="linkbtn" data-clear="upgrade">Очистить</button></div></div>
           <button class="btn-gold cta" id="upgrade-go">Выберите цель</button>
           <p class="hint">Шанс = 99% × ставка / цена цели, от 1% до 90%. При проигрыше подарки из ставки сгорают.</p>
         </div>
@@ -197,15 +197,15 @@
       <!-- INVENTORY -->
       <section class="panel" data-panel="inventory" hidden>
         <h2>Мои подарки</h2>
-        <p class="lead">Подарки из вашего профиля xnight синхронизируются с казино. Внесите их, чтобы играть: каждый подарок оценивается по цене магазина, редкости модели, фона и узора, совпадению цвета модели с фоном; чёрный фон — самый дорогой. Подарки из казино можно играть, вывести обратно в xnight или продать за larps — деньги сразу приходят на баланс xnight.</p>
+        <p class="lead">Подарки из вашего профиля xnight синхронизируются с казино. Внесите их, чтобы играть: каждый подарок оценивается по цене магазина, редкости модели, фона и узора, совпадению цвета модели с фоном; чёрный фон — самый дорогой. Подарки из казино можно играть, вывести обратно в xnight или продать за nights — деньги сразу приходят на баланс xnight.</p>
         <div class="subtabs" id="inv-tabs"><button aria-pressed="true" data-v="casino">В казино · <span id="inv-n-casino">0</span></button><button aria-pressed="false" data-v="xnight">В xnight · <span id="inv-n-xnight">…</span></button></div>
         <div id="inv-casino">
           <div class="ggrid" id="inv-grid"></div>
-          <div class="depbar" id="sell-bar" hidden><span><b id="sell-count">0</b> выбрано · <b id="sell-sum" class="num">0 larps</b> <span class="muted" id="sell-rate"></span></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="sell-all" type="button">Выбрать все</button><button class="btn-gold" id="sell-go" type="button">Продать</button></span></div>
+          <div class="depbar" id="sell-bar" hidden><span><b id="sell-count">0</b> выбрано · <b id="sell-sum" class="num">0 nights</b> <span class="muted" id="sell-rate"></span></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="sell-all" type="button">Выбрать все</button><button class="btn-gold" id="sell-go" type="button">Продать</button></span></div>
         </div>
         <div id="inv-xnight" hidden>
           <div class="ggrid" id="dep-grid"><p class="empty">Загрузка подарков из xnight…</p></div>
-          <div class="depbar" id="dep-bar" hidden><span><b id="dep-count">0</b> выбрано · <b id="dep-sum" class="num">0 larps</b></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="dep-all" type="button">Выбрать все</button><button class="btn-gold" id="dep-go" type="button">Внести в казино</button></span></div>
+          <div class="depbar" id="dep-bar" hidden><span><b id="dep-count">0</b> выбрано · <b id="dep-sum" class="num">0 nights</b></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="dep-all" type="button">Выбрать все</button><button class="btn-gold" id="dep-go" type="button">Внести в казино</button></span></div>
         </div>
       </section>
 
