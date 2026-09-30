@@ -36,7 +36,9 @@ function clamp(n,min,max,def){n=Number(n);return Number.isFinite(n)?Math.max(min
 function normalize(h){
   const x=h&&typeof h==='object'?h:{};
   const imageData=String(x.imageData||'');
-  const hasImage=/^data:image\//i.test(imageData);
+  // The account stores the photo as a file under /uploads (the server turns
+  // data: URIs into files), so a saved background is a path, not data:image.
+  const hasImage=/^data:image\//i.test(imageData)||/^\/uploads\/[\w\/.-]+$/i.test(imageData)||/^https:\/\/[^"'()\s]+$/i.test(imageData);
   let mode=(x.mode==='custom'?'custom':x.mode==='image'&&hasImage?'image':'theme');
   return {
     mode,
@@ -220,7 +222,23 @@ function applyToCard(el,cfg){
   v129SurfaceState.set(el,{mode:'theme'});
 }
 
-function injectEditor(){ return; }
+// The old colour/photo editor UI was replaced by the Premium «Фото шапки
+// профиля» card (assets/premium-profile-photo-v1.js), but this module still
+// keeps its state in these fields — without them picking a photo did nothing.
+function injectEditor(){
+  if(document.getElementById('v25SurfaceMode'))return;
+  const box=document.createElement('div');
+  box.id='v26SurfaceState';box.hidden=true;
+  box.innerHTML='<input type="hidden" id="v25SurfaceMode" value="theme">'
+    +'<input type="hidden" id="v25HeaderBgPreset" value="theme">'
+    +'<input type="hidden" id="v25HeaderBgStart" value="#111318">'
+    +'<input type="hidden" id="v25HeaderBgEnd" value="#171922">'
+    +'<input type="checkbox" id="v25HeaderBgGradient" checked>'
+    +'<input type="hidden" id="v25SurfacePositionY" value="50">'
+    +'<input type="hidden" id="v25SurfaceDim" value="28">'
+    +'<input type="hidden" id="v26SurfacePhotoEffect" value="none">';
+  (document.body||document.documentElement).appendChild(box);
+}
 
 function populate(u){
     if(!u || !u.login) return;

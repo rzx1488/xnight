@@ -207,6 +207,70 @@
   }
 
   // -------------------------------------------------------------------------
+  // Site-wide reload: after a deploy (server epoch changed) or when an admin
+  // changes site settings (casino open/closed, prices…), every page reloads.
+  // -------------------------------------------------------------------------
+  var EPOCH_KEY = 'xnight_server_epoch';
+  var reloadPending = false;
+
+  function currentLogin() {
+    try {
+      var s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+      return s && s.login ? String(s.login).toLowerCase().replace(/^@+/, '') : '';
+    } catch (e) { return ''; }
+  }
+
+  function isTyping() {
+    var el = document.activeElement;
+    if (!el) return false;
+    var tag = (el.tagName || '').toLowerCase();
+    var editable = tag === 'textarea' || (tag === 'input' && /^(text|search|email|number|password|tel|url)?$/i.test(el.type || '')) || el.isContentEditable;
+    return Boolean(editable && (el.value || el.textContent || '').trim());
+  }
+
+  function showReloadNotice() {
+    try {
+      if (document.getElementById('xnReloadNotice')) return;
+      var n = document.createElement('div');
+      n.id = 'xnReloadNotice';
+      n.setAttribute('role', 'status');
+      n.textContent = 'Сайт обновился — перезагружаем страницу…';
+      n.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483647;'
+        + 'padding:12px 18px;border-radius:999px;background:#8b7bff;color:#0b0918;font:600 14px/1.2 Inter,system-ui,sans-serif;'
+        + 'box-shadow:0 12px 40px -10px rgba(0,0,0,.6);';
+      (document.body || document.documentElement).appendChild(n);
+    } catch (e) { /* ignore */ }
+  }
+
+  function scheduleReload() {
+    if (reloadPending) return;
+    reloadPending = true;
+    showReloadNotice();
+    var waited = 0;
+    (function attempt() {
+      // Do not throw away a half-written message: wait up to 20s for typing to stop.
+      if (isTyping() && waited < 20000) { waited += 1000; return setTimeout(attempt, 1000); }
+      try { location.reload(); } catch (e) { /* ignore */ }
+    })();
+  }
+
+  function onServerFrame(ev) {
+    var d;
+    try { d = JSON.parse(ev.data); } catch (e) { return; }
+    if (!d || typeof d.type !== 'string') return;
+    if (d.type === 'hello' && d.epoch) {
+      var seen = null;
+      try { seen = sessionStorage.getItem(EPOCH_KEY); sessionStorage.setItem(EPOCH_KEY, String(d.epoch)); } catch (e) { /* ignore */ }
+      if (seen && seen !== String(d.epoch)) setTimeout(scheduleReload, 800 + Math.floor(Math.random() * 3000));
+    } else if (d.type === 'force_reload') {
+      // The admin who made the change, and the casino admin panel itself, keep working.
+      if (d.by && d.by === currentLogin()) return;
+      if (/^\/casino\/admin/.test(location.pathname)) return;
+      setTimeout(scheduleReload, Math.floor(Math.random() * 3000));
+    }
+  }
+
+  // -------------------------------------------------------------------------
   // WebSocket — the token goes on the upgrade URL.
   // -------------------------------------------------------------------------
   if (window.WebSocket) {
@@ -227,6 +291,10 @@
       var socket = protocols === undefined
         ? new NativeWebSocket(target)
         : new NativeWebSocket(target, protocols);
+
+      if (typeof url === 'string' && url.indexOf('/ws') !== -1) {
+        socket.addEventListener('message', onServerFrame);
+      }
 
       // If the token arrived after the socket opened, authenticate inline.
       socket.addEventListener('open', function () {
