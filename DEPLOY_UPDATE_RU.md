@@ -74,7 +74,7 @@ curl -s -o /dev/null -w '%{http_code}\n' https://xnight.online/database.json
 
 В браузере проверь:
 - вход;
-- левое меню: «XNight Premium», «Soundlarp», «Казино»;
+- левое меню: «Premium», «Soundlarp», «Казино»;
 - «Паблики → Все»;
 - `/casino`;
 - у админа — «Админка казино» и вкладки «Магазин», «Premium», «Номера +888» в

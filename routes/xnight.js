@@ -31,7 +31,7 @@ const BUCKET_LIMITS = {
 };
 
 // Free profile details only. Name gradient, avatar frames, presets and the
-// profile tint are XNight Premium and live on the account (routes/social.js),
+// profile tint are Premium and live on the account (routes/social.js),
 // where the server hides them without Premium; copies kept here used to be
 // laid over that and showed them to everyone.
 const CORE_FIELDS = [
