@@ -265,7 +265,7 @@ router.post('/update_user', requireAuth, rateLimit.write(), (req, res) => {
   );
   const has = (key) => Object.prototype.hasOwnProperty.call(incoming, key);
 
-  // XNight Premium cosmetics: without Premium the stored values are left alone
+  // Premium cosmetics: without Premium the stored values are left alone
   // (they come back when Premium is renewed) and the incoming ones ignored.
   const premiumOn = premium.isActive(user);
 

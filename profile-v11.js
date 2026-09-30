@@ -22,7 +22,7 @@ function displayUser(){
   if(vh&&String(vh).toLowerCase()!==String(me.login).toLowerCase()&&typeof findUserByLogin==='function') return findUserByLogin(vh)||me;
   return me;
 }
-// XNight Premium: avatar decoration, animated gradient and the banner preset are
+// Premium: avatar decoration, animated gradient and the banner preset are
 // stored on the account (premiumCosmetics) and only apply while Premium is on.
 const PREMIUM_EXT_KEYS=['avatarDecoration','animatedGradient','bannerEffect'];
 function premiumExt(u){

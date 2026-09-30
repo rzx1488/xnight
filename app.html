@@ -2191,7 +2191,7 @@
             color: #0f1419 !important;
         }
 
-        /* XNight Premium avatar decorations (stars, animated ring) show on the
+        /* Premium avatar decorations (stars, animated ring) show on the
            big profile avatar only; in the feed, chats and lists they would
            animate dozens of times per screen for nothing. */
         :is(.v9-deco-stars, .v9-animated-ring, .v9-avatar-decoration, .avatar-decoration):not(.profile-big-avatar *) {
@@ -4686,7 +4686,7 @@
 
 <style id="xnight-premium-soundlarp-icons-bw-v1">
 
-/* XNight Premium — убираем синий цвет */
+/* Premium — убираем синий цвет */
 #sidebarBtnPremium svg,
 #mobileDrawerBtnPremium svg {
     color: #f2f2f2 !important;
@@ -4915,7 +4915,7 @@
                 </button>
                 <button class="sidebar-item lp-nav-item" onclick="XNightPremium.open()" id="sidebarBtnPremium">
                     <svg class="lp-nav-star" width="22" height="22" viewBox="0 0 100 100"><path fill="currentColor" d="M55.6 9.8L62.3 19.6Q66.0 25.0 72.4 26.2L88.2 29.2Q98.0 31.0 91.4 38.5L79.8 51.6Q75.5 56.5 76.7 62.9L79.6 78.2Q81.5 88.0 72.3 84.1L56.0 77.1Q50.0 74.5 44.0 77.1L28.2 84.0Q19.0 88.0 21.1 78.2L24.3 63.4Q25.0 60.0 28.2 58.5L52.9 46.8Q54.5 46.0 52.8 46.1L21.5 48.2Q17.5 48.5 14.8 45.5L8.6 38.5Q2.0 31.0 11.8 29.2L27.6 26.2Q34.0 25.0 37.7 19.6L44.4 9.8Q50.0 1.5 55.6 9.8Z"/></svg>
-                    <span>XNight Premium</span>
+                    <span>Premium</span>
                 </button>
                 <button class="sidebar-item sl-nav" onclick="switchDockTab('soundlarp')" id="sidebarBtnSoundlarp" title="soundlarp.online — музыка независимых артистов">
                     <span class="sl-nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1 1"/><path d="M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20l1-1"/></svg></span>
@@ -5992,7 +5992,7 @@
 
 
 
-                    <!-- XNight Premium: profile customization (premium.js moves the Premium cards
+                    <!-- Premium: profile customization (premium.js moves the Premium cards
                          of other profile modules in here and locks it without Premium). -->
                     <section class="lp-editor" id="lpEditor">
                         <div class="lp-editor-head" id="lpEditorHead"></div>
@@ -7052,7 +7052,7 @@
                 </button>
                 <button class="sidebar-item lp-nav-item" onclick="closeMobileDrawer(); XNightPremium.open()" id="mobileDrawerBtnPremium">
                     <svg class="lp-nav-star" width="22" height="22" viewBox="0 0 100 100"><path fill="currentColor" d="M55.6 9.8L62.3 19.6Q66.0 25.0 72.4 26.2L88.2 29.2Q98.0 31.0 91.4 38.5L79.8 51.6Q75.5 56.5 76.7 62.9L79.6 78.2Q81.5 88.0 72.3 84.1L56.0 77.1Q50.0 74.5 44.0 77.1L28.2 84.0Q19.0 88.0 21.1 78.2L24.3 63.4Q25.0 60.0 28.2 58.5L52.9 46.8Q54.5 46.0 52.8 46.1L21.5 48.2Q17.5 48.5 14.8 45.5L8.6 38.5Q2.0 31.0 11.8 29.2L27.6 26.2Q34.0 25.0 37.7 19.6L44.4 9.8Q50.0 1.5 55.6 9.8Z"/></svg>
-                    <span>XNight Premium</span>
+                    <span>Premium</span>
                 </button>
                 <button class="sidebar-item sl-nav" onclick="closeMobileDrawer(); switchDockTab('soundlarp')" id="mobileDrawerBtnSoundlarp" title="soundlarp.online — музыка независимых артистов">
                     <span class="sl-nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1 1"/><path d="M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20l1-1"/></svg></span>
@@ -8015,7 +8015,7 @@
             };
         }
 
-        // Frames are XNight Premium: the server clears them for accounts without it.
+        // Frames are Premium: the server clears them for accounts without it.
         function getAvatarFrameStyleCss(frameStyle, userObj) {
             const cfg = getAvatarFrameConfig(userObj, frameStyle);
             const glowMap = {
@@ -8206,7 +8206,7 @@
         function getGradientNameHtml(nameStr, userObj) {
             const u = getEffectiveProfileUser(userObj || {});
             const safeName = escapeHtml(nameStr || 'Пользователь');
-            // Name gradient is XNight Premium: the server clears it for accounts without it.
+            // Name gradient is Premium: the server clears it for accounts without it.
             const grad = u.nameGradient || {};
             if (grad.enabled && grad.start && grad.end) {
                 return `<span style="background-image: linear-gradient(135deg, ${escapeHtml(grad.start)}, ${escapeHtml(grad.end)}); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; display:inline-block;">${safeName}</span>`;

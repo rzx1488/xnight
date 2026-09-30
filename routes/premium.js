@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * XNight Premium.
+ * Premium.
  *
  *   GET  /api/premium                 plans, prices and the caller's status
  *   POST /api/premium/buy             buy a plan {plan}
