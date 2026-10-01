@@ -876,3 +876,7 @@ html, body {
   will-change: transform, opacity;
 }
 
+
+/* xnight mark invert: light glyph on transparent, dark ink on the light theme */
+[data-theme="light"] .brand-icon { filter: invert(1); }
+.brand-icon { border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
