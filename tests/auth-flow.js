@@ -69,6 +69,29 @@ const post = async (url, body, token) => {
     r = await post('/api/verify_2fa', { login: creds.login, pin: crypt.totpAt(secret, Math.floor(Date.now() / 30000)), pending2fa: pending });
     assert.ok(r.data.success && r.data.user, 'TOTP login');
 
+    // --- QR sign-in (this account has the authenticator on) ---
+    r = await post('/api/qr/generate', {});
+    const qrToken = r.data.token;
+    assert.ok(qrToken && /#qr-login\//.test(r.data.url), 'qr generate');
+    const img = await fetch(`${BASE}/api/qr/image?token=${qrToken}`);
+    assert.ok(img.ok && /svg/.test(img.headers.get('content-type') || ''), 'qr image');
+    r = await post('/api/qr/describe', { token: qrToken });
+    assert.strictEqual(r.status, 401, 'describe needs a signed-in phone');
+    r = await post('/api/qr/describe', { token: qrToken }, token);
+    assert.ok(r.data.success && typeof r.data.userAgent === 'string', 'describe shows the device');
+    r = await post('/api/qr/status', { token: qrToken });
+    assert.strictEqual(r.data.status, 'pending', 'pending before approval');
+    r = await post('/api/qr/authorize', { token: qrToken }, token);
+    assert.ok(r.data.success, 'phone approves');
+    r = await post('/api/qr/status', { token: qrToken });
+    assert.strictEqual(r.data.status, 'authorized');
+    assert.ok(r.data.requires2FA && r.data.pending2fa && r.data.totp, 'QR login still asks for the code, with a ticket');
+    assert.ok(!r.data.token, 'no session before the code');
+    r = await post('/api/verify_2fa', { login: creds.login, pin: crypt.totpAt(secret, Math.floor(Date.now() / 30000)), pending2fa: r.data.pending2fa });
+    assert.ok(r.data.success && r.data.token, 'QR + TOTP signs in');
+    r = await post('/api/qr/status', { token: qrToken });
+    assert.strictEqual(r.status, 400, 'QR token is single-use');
+
     r = await post('/api/save_2fa', { disable: true, code: '000000' }, token);
     assert.strictEqual(r.status, 400, 'disable needs a valid code');
 

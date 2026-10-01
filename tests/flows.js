@@ -152,6 +152,20 @@ const me = async (token) => (await get('/api/me', token)).data.user;
     r = await post('/api/username-market/list', { type: 'nft', handle: 'bennalt', price: 50 }, ben);
     assert.strictEqual(r.status, 200, `NFT username can be listed: ${JSON.stringify(r.data)}`);
 
+    // --- Sign-in history: admins only ---
+    await post('/api/login', { login: 'annaa1', password: 'Passw0rd!x' });
+    r = await get('/api/admin/user_logins?login=annaa1', boss);
+    assert.strictEqual(r.status, 200, 'admin reads sign-ins');
+    assert.ok(r.data.history.length >= 2, 'register + login recorded');
+    assert.strictEqual(r.data.history[0].method, 'password', 'latest is a password login');
+    assert.ok(Array.isArray(r.data.sessions), 'sessions listed');
+    r = await get('/api/admin/user_logins?login=annaa1', ben);
+    assert.strictEqual(r.status, 403, 'non-admin blocked');
+    r = await get('/api/users/annaa1', ben);
+    assert.ok(!('loginHistory' in r.data.user), 'history never leaks through the public API');
+    r = await get('/api/admin/users', boss);
+    assert.ok(r.data.users.find((u) => u.login === 'annaa1').lastLogin, 'admin list shows the last sign-in');
+
     // --- Sessions ---
     r = await get('/api/sessions', ben);
     assert.ok(Array.isArray(r.data.sessions) && r.data.sessions.some((s) => s.current), 'sessions list');

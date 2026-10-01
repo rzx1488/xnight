@@ -160,14 +160,31 @@ function cleanGrantNftUsernames(raw, target, doc) {
 // ---------------------------------------------------------------------------
 // Users
 // ---------------------------------------------------------------------------
+function withLastLogin(u, viewer) {
+  const last = Array.isArray(u.loginHistory) && u.loginHistory[0] ? u.loginHistory[0] : null;
+  return { ...helpers.sanitizeUser(u, viewer), lastLogin: last };
+}
+
+// Sign-in history and active sessions of one account.
+router.get('/user_logins', (req, res) => {
+  const target = helpers.findUserByLogin(helpers.normHandle(req.query.login));
+  if (!target) return res.status(404).json({ error: 'Пользователь не найден' });
+  return res.json({
+    success: true,
+    login: target.login,
+    history: Array.isArray(target.loginHistory) ? target.loginHistory : [],
+    sessions: sessions.listForUser(target),
+  });
+});
+
 router.post('/users', (req, res) => {
   const doc = db.get();
-  res.json({ users: doc.users.map((u) => helpers.sanitizeUser(u, req.user)) });
+  res.json({ users: doc.users.map((u) => withLastLogin(u, req.user)) });
 });
 
 router.get('/users', (req, res) => {
   const doc = db.get();
-  res.json({ users: doc.users.map((u) => helpers.sanitizeUser(u, req.user)) });
+  res.json({ users: doc.users.map((u) => withLastLogin(u, req.user)) });
 });
 
 

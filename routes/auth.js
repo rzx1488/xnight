@@ -38,8 +38,18 @@ function requestMeta(req) {
 }
 
 /** Builds the standard success envelope and mints a session token. */
+const LOGIN_METHODS = {
+  '/login': 'password',
+  '/register': 'register',
+  '/verify_2fa': 'password+totp',
+  '/verify_2fa_questions': 'password+questions',
+  '/verify_magic_link': 'magic_link',
+};
+
 function authSuccess(res, req, user, extra = {}) {
   const token = sessions.issue(user, requestMeta(req));
+  helpers.recordLogin(user, req, extra.method || LOGIN_METHODS[req.path] || 'password');
+  delete extra.method;
   return res.json({
     success: true,
     user: helpers.sanitizeSelf(user),
@@ -513,8 +523,40 @@ router.post('/verify_magic_link', rateLimit.login(), (req, res) => {
 router.post('/qr/generate', rateLimit.login(), (req, res) => {
   purgeQrSessions();
   const token = cryptoUtil.randomHex(16);
-  qrSessions.set(token, { status: 'pending', createdAt: Date.now(), login: null });
-  res.json({ success: true, token });
+  // The device asking to sign in, shown on the phone before it approves.
+  qrSessions.set(token, {
+    status: 'pending',
+    createdAt: Date.now(),
+    login: null,
+    ua: String(req.get('user-agent') || '').slice(0, 300),
+    ip: String(req.ip || ''),
+  });
+  res.json({ success: true, token, url: qrLoginUrl(token), ttlMs: config.auth.qrSessionTtlMs });
+});
+
+function qrLoginUrl(token) {
+  return `${config.publicUrl}/app#qr-login/${token}`;
+}
+
+/** The QR picture for a pending sign-in token (SVG, rendered on this server). */
+router.get('/qr/image', asyncRoute(async (req, res) => {
+  purgeQrSessions();
+  const token = String(req.query.token || '').trim();
+  const session = qrSessions.get(token);
+  if (!session || session.status !== 'pending') return res.status(404).end();
+  const svg = await QRCode.toString(qrLoginUrl(token), { type: 'svg', margin: 1, width: 240 });
+  res.set('Cache-Control', 'no-store').type('image/svg+xml').send(svg);
+}));
+
+/** What the phone shows before approving: which device wants to sign in. */
+router.post('/qr/describe', requireAuth, (req, res) => {
+  purgeQrSessions();
+  const token = String(req.body.token || '').trim();
+  const session = qrSessions.get(token);
+  if (!session || session.status !== 'pending') {
+    return badRequest(res, 'QR-код устарел. Обновите его на устройстве, где входите.');
+  }
+  return res.json({ success: true, userAgent: session.ua, ip: session.ip, createdAt: session.createdAt });
 });
 
 router.post('/qr/status', (req, res) => {
@@ -534,16 +576,22 @@ router.post('/qr/status', (req, res) => {
   // One-shot: the pairing token cannot be replayed.
   qrSessions.delete(token);
 
-  const requires2FA = Boolean(user.twoFactorEnabled && user.twoFactorCode);
-  if (requires2FA) {
+  // The second factor still applies to a QR sign-in: hand out the same
+  // one-time ticket as a password login, so the new device can enter the code.
+  const hasQuestions = Array.isArray(user.secQuestions) && user.secQuestions.length > 0;
+  if (user.twoFactorEnabled || hasQuestions) {
     return res.json({
       status: 'authorized',
       requires2FA: true,
+      pending2fa: issuePending2fa(user),
+      totp: Boolean(user.twoFactorEnabled && user.twoFactorCode),
+      questions: hasQuestions ? user.secQuestions.map((q) => q.q || '') : [],
       user: helpers.sanitizeUser(user, user),
     });
   }
 
   const authToken = sessions.issue(user, requestMeta(req));
+  helpers.recordLogin(user, req, 'qr');
   return res.json({
     status: 'authorized',
     requires2FA: false,
