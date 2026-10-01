@@ -330,3 +330,74 @@ html body.light-theme #mobileDrawerBtnPremium svg path {
     --xnight-backdrop-edge-color: #251a6e;
 }
 .xn-mint-stage .anb-number { font-size: 26px; }
+
+/* ---------- Premium nickname animations ---------- */
+.xn-name-anim { --xn-k: 1; display: inline-block; white-space: nowrap; }
+.xn-ns-slow { --xn-k: 1.6; }
+.xn-ns-fast { --xn-k: 0.55; }
+
+/* Переливание: the name's own gradient flows; plain-colour names shimmer in hue */
+.xn-na-shift span[style*="background-image"] {
+    background-size: 220% 220% !important;
+    animation: v9GradientShift calc(5s * var(--xn-k)) ease-in-out infinite;
+}
+.xn-na-shift:not(:has(span[style*="background-image"])) {
+    animation: xnAurora calc(9s * var(--xn-k)) linear infinite;
+}
+
+/* Блик: a band of light runs across the letters */
+.xn-na-shine {
+    -webkit-mask-image: linear-gradient(105deg, #000 38%, rgba(0, 0, 0, .35) 50%, #000 62%);
+            mask-image: linear-gradient(105deg, #000 38%, rgba(0, 0, 0, .35) 50%, #000 62%);
+    -webkit-mask-size: 300% 100%;
+            mask-size: 300% 100%;
+    animation: xnShine calc(2.8s * var(--xn-k)) linear infinite;
+}
+@keyframes xnShine {
+    from { -webkit-mask-position: 120% 0; mask-position: 120% 0; }
+    to   { -webkit-mask-position: -20% 0; mask-position: -20% 0; }
+}
+
+/* Пульс: the name breathes */
+.xn-na-pulse { animation: xnPulse calc(2.2s * var(--xn-k)) ease-in-out infinite; transform-origin: left center; }
+@keyframes xnPulse {
+    0%, 100% { transform: scale(1); filter: brightness(1); }
+    50%      { transform: scale(1.045); filter: brightness(1.3); }
+}
+
+/* Неон: glow in the name's colour */
+.xn-na-neon { animation: xnNeon calc(2.4s * var(--xn-k)) ease-in-out infinite; }
+@keyframes xnNeon {
+    0%, 100% { filter: drop-shadow(0 0 1px var(--xn-glow)) drop-shadow(0 0 3px var(--xn-glow)); }
+    50%      { filter: drop-shadow(0 0 2px var(--xn-glow)) drop-shadow(0 0 9px var(--xn-glow)) drop-shadow(0 0 16px var(--xn-glow)); }
+}
+
+/* Аврора: colours travel round the spectrum */
+.xn-na-aurora { animation: xnAurora calc(7s * var(--xn-k)) linear infinite; }
+@keyframes xnAurora {
+    from { filter: hue-rotate(0deg) saturate(1.2); }
+    to   { filter: hue-rotate(360deg) saturate(1.2); }
+}
+
+/* Глитч: short digital hiccups */
+.xn-na-glitch { animation: xnGlitch calc(3.2s * var(--xn-k)) steps(1, end) infinite; }
+@keyframes xnGlitch {
+    0%, 86%, 100% { transform: none; filter: none; }
+    88% { transform: translate(-1px, 0) skewX(-8deg); filter: drop-shadow(2px 0 #ff2a6d) drop-shadow(-2px 0 #05d9e8); }
+    90% { transform: translate(1px, -1px); filter: drop-shadow(-2px 0 #ff2a6d) drop-shadow(2px 0 #05d9e8); }
+    92% { transform: translate(0, 1px) skewX(6deg); filter: drop-shadow(1px 0 #05d9e8); }
+    94% { transform: none; filter: drop-shadow(-1px 0 #ff2a6d); }
+}
+
+/* Editor preview */
+.xn-name-anim-preview {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 64px; margin: 4px 0 12px; padding: 12px;
+    border-radius: 14px; background: var(--input-bg); border: 1px solid var(--border-color);
+    font: 800 22px/1.2 'Inter', system-ui, sans-serif; color: var(--text-main);
+}
+.xn-anim-row { flex-wrap: wrap; }
+
+@media (prefers-reduced-motion: reduce) {
+    .xn-name-anim, .xn-name-anim * { animation: none !important; }
+}
