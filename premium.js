@@ -381,6 +381,8 @@
     return {
       avatarDecoration: val('v9AvatarDecoration', 'none'),
       animatedGradient: chk('v9AnimatedGradient', false),
+      nameAnimation: val('xnNameAnim', 'none'),
+      nameAnimationSpeed: val('xnNameAnimSpeed', 'normal'),
       bannerEffect: val('pageBannerEffect', 'none'),
       dynamics: {
         motion: chk('v33Motion', false),
