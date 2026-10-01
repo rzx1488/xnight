@@ -7,6 +7,7 @@
 <html lang="ru">
 
 <head>
+    <script>window.__xnInitialHash = location.hash;</script>
     <link rel="icon" type="image/svg+xml" href="/xnight-logo.svg?v=2">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=1">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=1">
@@ -62,7 +63,6 @@
     <link rel="stylesheet" href="/soundlarp.css?v=4">
     <script src="/soundlarp.js?v=6"></script>
     <script src="/assets/gift-perf.js?v=1"></script>
-    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3949,7 +3949,7 @@
     <link rel="stylesheet" href="/assets/admin-numbers.css?v=1">
     <link rel="stylesheet" href="/assets/admin-shop.css?v=1">
     <link rel="stylesheet" href="/assets/admin-premium.css?v=2">
-    <link rel="stylesheet" href="/assets/admin-theme.css?v=2">
+    <link rel="stylesheet" href="/assets/admin-theme.css?v=3">
 <style id="xnight-gift-card-geometry-v1">
 /*
  * XNIGHT Gift Card Geometry v1
@@ -10684,7 +10684,11 @@
         }
 
         async function verify2faPinCodeAuto() {
-            const hasQuestions = document.getElementById('apple2faA1Input') !== null;
+            // The questions modal keeps its own #apple2faA1Input in the page at all
+            // times, so look only inside the login form's 2FA block — otherwise the
+            // authenticator code was always sent down the security-questions path.
+            const group = document.getElementById('tfaVerifyGroup');
+            const hasQuestions = !!(group && group.querySelector('#apple2faA1Input')) && !document.getElementById('tfaVerifyInput');
             if (hasQuestions) {
                 return submitApple2faAnswers();
             }
@@ -24065,11 +24069,12 @@ function showDashboard(user) {
     <script src="/assets/market-v1312.js?v=1322"></script>
     <script src="/assets/market-v1313.js?v=1313"></script>
     <script src="/assets/nft-mint.js?v=1"></script>
+    <script src="/assets/qr-login.js?v=1"></script>
     <script src="/assets/admin-nft-grant-v1315.js?v=1317"></script>
     <script src="/assets/admin-numbers.js?v=2"></script>
     <script src="/assets/admin-shop.js?v=1"></script>
     <script src="/assets/admin-premium.js?v=2"></script>
-    <script src="/assets/admin-theme.js?v=2"></script>
+    <script src="/assets/admin-theme.js?v=3"></script>
 <script id="xnight-post-clipboard-paste-v1">
 (() => {
     'use strict';

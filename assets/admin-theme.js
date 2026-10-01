@@ -140,12 +140,13 @@
                 <div class="adm-user-ava">${avatar}</div>
                 <div class="adm-user-who">
                     <div class="adm-user-name">${name}${badge}${chips}</div>
-                    <div class="adm-user-sub"><span>@${esc(login)}</span>${u.email ? `<span>${esc(u.email)}</span>` : ''}<span class="adm-points">${fmt(u.points)} nights</span></div>
+                    <div class="adm-user-sub"><span>@${esc(login)}</span>${u.email ? `<span>${esc(u.email)}</span>` : ''}<span class="adm-points">${fmt(u.points)} nights</span>${u.lastLogin ? `<span class="adm-last-login" title="${esc(u.lastLogin.ip || '')}">вход ${esc(loginWhen(u.lastLogin.at))} · ${esc(loginMethod(u.lastLogin.method))}</span>` : ''}</div>
                 </div>
             </div>
             <div class="adm-user-actions">
                 <button type="button" class="adm-act" onclick="adminAddPointsPrompt('${safe}')">${svg('<path d="M12 5v14M5 12h14"/>', 14)}Nights</button>
                 <button type="button" class="adm-act" onclick="openGrantBadgesModal('${safe}')">${svg('<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>', 14)}Значки</button>
+                <button type="button" class="adm-act" onclick="admOpenLogins('${safe}')">${svg('<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>', 14)}Входы</button>
                 <button type="button" class="adm-act" onclick="admOpenPremium('${safe}')">${svg('<path d="M12 3l2.4 5.6L20 9.3l-4.3 3.9 1.2 5.8L12 16l-4.9 3 1.2-5.8L4 9.3l5.6-.7z"/>', 14)}Premium</button>
                 ${owner && u.isAdmin ? '<span class="adm-act is-locked">Главный админ</span>'
                     : `<button type="button" class="adm-act${u.isAdmin ? '' : ' is-accent'}" onclick="${act('toggle_admin')}">${svg('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', 14)}${u.isAdmin ? 'Снять админа' : 'Дать админа'}</button>`}
@@ -155,6 +156,56 @@
             </div>
         </div>`;
     }
+
+    // Sign-in history ------------------------------------------------------
+    const METHODS = {
+        password: 'пароль', register: 'регистрация', 'password+totp': 'пароль + код',
+        'password+questions': 'пароль + вопросы', magic_link: 'ссылка', qr: 'QR-код',
+    };
+    function loginMethod(m) { return METHODS[m] || m || 'пароль'; }
+    function loginWhen(ts) {
+        if (!ts) return '—';
+        const d = new Date(ts);
+        return d.toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+    const device = (ua) => (typeof window.describeUserAgent === 'function' ? window.describeUserAgent(ua) : String(ua || '—'));
+
+    window.admOpenLogins = async function (login) {
+        let box = document.getElementById('admLoginsModal');
+        if (!box) {
+            box = document.createElement('div');
+            box.id = 'admLoginsModal';
+            box.className = 'modal-overlay';
+            box.style.cssText = 'display:none;z-index:1000000;align-items:center;justify-content:center;';
+            box.innerHTML = '<div class="modal-card" style="max-width:560px;width:94%;max-height:85vh;display:flex;flex-direction:column;padding:20px;">'
+                + '<button class="modal-close" type="button" data-l="close">&times;</button>'
+                + '<h2 style="font-size:19px;font-weight:800;margin:0 0 12px;color:var(--text-main)" data-l="title"></h2>'
+                + '<div style="overflow-y:auto" data-l="body"></div></div>';
+            document.body.appendChild(box);
+            const close = () => { box.classList.remove('show'); setTimeout(() => { box.style.display = 'none'; }, 200); };
+            box.querySelector('[data-l="close"]').onclick = close;
+            box.addEventListener('click', (e) => { if (e.target === box) close(); });
+        }
+        const body = box.querySelector('[data-l="body"]');
+        box.querySelector('[data-l="title"]').textContent = 'Входы @' + login;
+        body.innerHTML = '<div class="adm-empty">Загрузка…</div>';
+        box.style.display = 'flex';
+        requestAnimationFrame(() => box.classList.add('show'));
+        try {
+            const res = await fetch('/api/admin/user_logins?login=' + encodeURIComponent(login));
+            const d = await res.json();
+            if (!res.ok) throw new Error(d.error || 'Ошибка');
+            const row = (a, b, c) => `<div class="adm-login-row"><div><b>${a}</b><small>${b}</small></div><span>${c}</span></div>`;
+            const hist = (d.history || []).map((h) => row(esc(device(h.userAgent)), esc(loginMethod(h.method)) + ' · ' + esc(h.ip || 'IP скрыт'), esc(loginWhen(h.at))));
+            const sess = (d.sessions || []).map((x) => row(esc(device(x.userAgent)), esc(x.ip || 'IP скрыт') + ' · вход ' + esc(loginWhen(x.createdAt)), 'активна ' + esc(loginWhen(x.lastSeenAt))));
+            body.innerHTML = '<div class="adm-login-h">Активные сессии · ' + sess.length + '</div>'
+                + (sess.join('') || '<div class="adm-empty">Нет активных сессий</div>')
+                + '<div class="adm-login-h">История входов · ' + hist.length + '</div>'
+                + (hist.join('') || '<div class="adm-empty">Входов пока не было (история ведётся с этого обновления)</div>');
+        } catch (e) {
+            body.innerHTML = '<div class="adm-empty">' + esc(e.message) + '</div>';
+        }
+    };
 
     // «Premium» on a user card: open the Premium tab with the login filled in.
     window.admOpenPremium = function (login) {
