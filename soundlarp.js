@@ -220,7 +220,7 @@
   // Signing in to Soundlarp inside the tab. A site in a frame cannot use its
   // own login (third-party cookies, Google/Telegram pop-ups), and xnight pages
   // never load inside frames. So: the frame opens Soundlarp's connect page
-  // with ?embed=1; Soundlarp posts {type:'xlarp:connect', redirect_uri, state}
+  // with ?embed=1; Soundlarp posts {type:'xnight:connect', redirect_uri, state}
   // to this window; xnight asks the user here (or, if the account is already
   // linked, just proceeds) and points the frame at redirect_uri?code=…, where
   // Soundlarp signs the user in. Protocol: SOUNDLARP_CONNECT_RU.md, §11.
@@ -291,8 +291,7 @@
     if (!frame || e.source !== frame.contentWindow || origins.indexOf(e.origin) === -1) return;
     var d = e.data;
     if (!d || typeof d !== 'object') return;
-    // Soundlarp sends 'xlarp:connect' / 'xlarp:linked'; accept the new names too.
-    if (d.type === 'xlarp:connect' || d.type === 'xnight:connect') {
+    if (d.type === 'xnight:connect') {
       var redirect = d.redirect_uri;
       var state = d.state;
       // Also accepts the full xnight connect URL Soundlarp would redirect to.
@@ -305,7 +304,7 @@
       }
       if (typeof redirect !== 'string' || typeof state !== 'string') return;
       handleConnect({ redirect_uri: redirect, state: state });
-    } else if (d.type === 'xlarp:linked' || d.type === 'xnight:linked') {
+    } else if (d.type === 'xnight:linked') {
       // Soundlarp finished signing in — refresh the bar and the profile pill.
       loadLink();
     }

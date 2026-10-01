@@ -23,7 +23,7 @@ Soundlarp — клиент.
 | `client_id` | `soundlarp` |
 | `client_secret` | секрет передаётся отдельно (не в этом файле). Храните только на сервере Soundlarp, никогда в браузере или приложении |
 | Разрешённые `redirect_uri` | любые пути на `https://soundlarp.online`, `https://www.soundlarp.online`, `https://soundlarp.com`, `https://www.soundlarp.com`; для разработки — `http://localhost:*` и `http://127.0.0.1:*` |
-| Страница Soundlarp, начинающая привязку | по умолчанию `https://soundlarp.online/connect/xlarp`. Её открывает кнопка «Привязать аккаунт» в xnight. Если адрес другой, сообщите — поменяем в настройках xnight |
+| Страница Soundlarp, начинающая привязку | по умолчанию `https://soundlarp.online/connect/xnight`. Её открывает кнопка «Привязать аккаунт» в xnight. Если адрес другой, сообщите — поменяем в настройках xnight |
 
 ---
 
@@ -316,4 +316,4 @@ xnight принимает сообщения только от фрейма Soun
 
 Проверка: во вкладке «Soundlarp» в xnight нажмите «Войти через xnight». Фрейм
 откроет `SOUNDLARP_CONNECT_URL` с `?embed=1`, по умолчанию
-`https://soundlarp.online/connect/xlarp?embed=1`.
+`https://soundlarp.online/connect/xnight?embed=1`.
