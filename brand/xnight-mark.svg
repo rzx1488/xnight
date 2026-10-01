@@ -1,18 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1A1636"/>
-      <stop offset="1" stop-color="#07070C"/>
-    </linearGradient>
-    <linearGradient id="x" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#EEEAFF"/>
-      <stop offset="1" stop-color="#8B7BFF"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="120" fill="url(#bg)"/>
-  <g fill="url(#x)">
-    <rect x="228" y="128" width="56" height="288" rx="28" transform="rotate(-42 256 272)"/>
-    <rect x="228" y="128" width="56" height="288" rx="28" transform="rotate(42 256 272)"/>
-  </g>
-  <path fill="#EEEAFF" d="M410 62a40 40 0 1 0 33 62a33 33 0 1 1 -33 -62z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="#F4F1EA"><defs><mask id="g"><rect width="512" height="512" fill="#fff"/><polygon fill="#000" points="94,104 178,104 418,412 334,412"/></mask></defs><path mask="url(#g)" d="M118 404 A 230 230 0 0 1 404 118 A 330 330 0 0 0 118 404 Z"/><polygon points="108,104 164,104 404,412 348,412"/></svg>

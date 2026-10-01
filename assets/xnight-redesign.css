@@ -75,13 +75,17 @@ body:not(.light-theme) {
 svg[stroke="#1d9bf0"] { stroke: var(--xn-accent); }
 
 /* ---------- Logo ---------- */
+/* The mark is a light glyph on a transparent background; the light theme
+   flips it to dark ink. */
 .sidebar-logo, .twitter-brand-logo, .box-logo {
-    border-radius: 10px !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
     filter: none !important;
 }
 body.light-theme .box-logo,
 body.light-theme .twitter-brand-logo,
-body.light-theme .sidebar-logo { filter: none !important; }
+body.light-theme .sidebar-logo { filter: invert(1) !important; }
 .twitter-brand-name, .sidebar-brand-text, .brand-title {
     font-family: var(--xn-display) !important;
     letter-spacing: -0.02em;
