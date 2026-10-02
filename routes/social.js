@@ -709,6 +709,33 @@ router.post('/like', requireAuth, rateLimit.write(), (req, res) => {
   return res.json({ success: true, liked, likes: post.likes.length });
 });
 
+// Repost: shows the post on the reposter's profile; toggles like a like.
+router.post('/repost', requireAuth, rateLimit.write(), (req, res) => {
+  const post = findPost(req.body.postId);
+  if (!post) return notFound(res, 'Пост не найден');
+
+  const me = helpers.normHandle(req.user.login);
+  if (helpers.normHandle(post.authorHandle) === me) {
+    return badRequest(res, 'Нельзя репостнуть свою публикацию');
+  }
+  if (!Array.isArray(post.reposts)) post.reposts = [];
+  if (!post.repostedAt || typeof post.repostedAt !== 'object') post.repostedAt = {};
+
+  const idx = post.reposts.findIndex((h) => helpers.normHandle(h) === me);
+  const reposted = idx === -1;
+  if (reposted) {
+    post.reposts.push(me);
+    post.repostedAt[me] = Date.now();
+  } else {
+    post.reposts.splice(idx, 1);
+    delete post.repostedAt[me];
+  }
+
+  db.save();
+  ws.invalidate('posts', { postId: String(post.id), action: 'reposted' });
+  return res.json({ success: true, reposted, reposts: post.reposts.length });
+});
+
 router.post('/comment', requireAuth, rateLimit.write(), (req, res) => {
   const post = findPost(req.body.postId);
   if (!post) return notFound(res, 'Пост не найден');

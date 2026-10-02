@@ -401,3 +401,12 @@ html body.light-theme #mobileDrawerBtnPremium svg path {
 @media (prefers-reduced-motion: reduce) {
     .xn-name-anim, .xn-name-anim * { animation: none !important; }
 }
+
+/* ---------- Reposts ---------- */
+.xn-repost-btn { display: inline-flex; align-items: center; gap: 6px; background: none; border: none; color: var(--text-muted); cursor: pointer; font: inherit; }
+.xn-repost-btn:hover:not(:disabled) { color: #22c55e; background: rgba(34, 197, 94, 0.1); }
+.xn-repost-btn.is-reposted { color: #22c55e; }
+.xn-repost-btn:disabled { opacity: .45; cursor: default; }
+.xn-repost-count { font-size: 14px; font-weight: 600; padding: 2px 4px; border-radius: 6px; }
+.xn-repost-count:hover { text-decoration: underline; }
+.xn-repost-banner { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #22c55e; margin-bottom: 6px; }

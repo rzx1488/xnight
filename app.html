@@ -4740,7 +4740,7 @@
 
 </style>
 
-    <link rel="stylesheet" href="/assets/xnight-redesign.css?v=7">
+    <link rel="stylesheet" href="/assets/xnight-redesign.css?v=8">
 </head>
 
 <body>
@@ -6168,7 +6168,36 @@
                     <div style="width: 70px;"></div>
                 </div>
 
-                <div class="timeline" id="followersPageTimeline"></div>
+                <div class="follow-tabs-nav" id="followersNavTabs" style="margin: 12px 16px;">
+                    <div class="follow-sliding-pill" id="followSlidingPill" style="width: calc(50% - 4px);"></div>
+                    <button id="followersTabBtnSubscribers" class="follow-tab-btn active" onclick="switchFollowersTabType('followers')">Подписчики</button>
+                    <button id="followersTabBtnSubscriptions" class="follow-tab-btn" onclick="switchFollowersTabType('following')">Подписки</button>
+                </div>
+                <div class="timeline" id="followersPageList"></div>
+            </div>
+
+            <!-- ВКЛАДКА: КТО ОЦЕНИЛ / РЕПОСТНУЛ ПУБЛИКАЦИЮ -->
+            <div class="tab-content comments-view" id="likesPageTabContent">
+                <div class="comments-header-bar">
+                    <button class="header-back-btn" onclick="switchDockTab(previousDockTab || 'feed')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
+                        </svg>
+                        <span>Назад</span>
+                    </button>
+                    <div class="comments-header-title">
+                        <span id="likesPageHeaderTitle">Оценили публикацию</span>
+                    </div>
+                    <div style="width: 70px;"></div>
+                </div>
+                <div class="follow-tabs-nav" id="likesNavTabs" style="margin: 12px 16px; display: none;">
+                    <div class="follow-sliding-pill" id="likesSlidingPill" style="width: calc(50% - 4px);"></div>
+                    <button id="likesTabBtnLikes" class="follow-tab-btn active" onclick="switchLikesPageKind('likes')">Лайки</button>
+                    <button id="likesTabBtnReposts" class="follow-tab-btn" onclick="switchLikesPageKind('reposts')">Репосты</button>
+                </div>
+                <div class="timeline" id="likesPageList"></div>
             </div>
 
     <!-- МОДАЛЬНОЕ ОКНО НАСТРОЕК (5 Вкладок) -->
@@ -15757,15 +15786,18 @@ function showDashboard(user) {
             }
 
             const posts = getPosts();
-            const userPosts = posts.filter(p => !p.publicId && ((p.userId && p.userId === displayUser.id) || ((p.authorHandle || '').toLowerCase() === displayUser.login.toLowerCase())));
+            const profileLogin = displayUser.login.toLowerCase();
+            const isRepostHere = (p) => Array.isArray(p.reposts) && p.reposts.includes(profileLogin) && (p.authorHandle || '').toLowerCase() !== profileLogin;
+            const userPosts = posts.filter(p => (!p.publicId && ((p.userId && p.userId === displayUser.id) || ((p.authorHandle || '').toLowerCase() === displayUser.login.toLowerCase()))) || isRepostHere(p));
 
             userPosts.sort((a, b) => {
                 const aPinned = (a.pinned || (displayUser.pinnedPostId && String(displayUser.pinnedPostId) === String(a.id))) ? 1 : 0;
                 const bPinned = (b.pinned || (displayUser.pinnedPostId && String(displayUser.pinnedPostId) === String(b.id))) ? 1 : 0;
                 if (bPinned !== aPinned) return bPinned - aPinned;
-                const timeA = Number(a.timestamp || a.createdAt || a.id || 0);
-                const timeB = Number(b.timestamp || b.createdAt || b.id || 0);
-                return timeB - timeA;
+                const when = (p) => (isRepostHere(p) && p.repostedAt && p.repostedAt[profileLogin])
+                    ? Number(p.repostedAt[profileLogin])
+                    : Number(new Date(p.timestamp || p.createdAt || p.id || 0).getTime() || p.timestamp || p.id || 0);
+                return when(b) - when(a);
             });
 
             timeline.innerHTML = '';
@@ -15776,8 +15808,10 @@ function showDashboard(user) {
             }
 
             userPosts.forEach(post => {
+                const isRepost = isRepostHere(post);
+                const authorU = isRepost ? (findUserByLogin(post.authorHandle) || { login: post.authorHandle, name: post.authorHandle }) : displayUser;
                 const isMine = me && ((post.userId && post.userId === me.id) || (me.login.toLowerCase() === (post.authorHandle || '').toLowerCase()));
-                const isPinned = Boolean(post.pinned || (displayUser.pinnedPostId && String(displayUser.pinnedPostId) === String(post.id)));
+                const isPinned = !isRepost && Boolean(post.pinned || (displayUser.pinnedPostId && String(displayUser.pinnedPostId) === String(post.id)));
                 const displayTime = formatRelativeTime(post.createdAt || post.timestamp);
                 const likesArr = Array.isArray(post.likes) ? post.likes : [];
                 const isLiked = me && likesArr.includes(me.login.toLowerCase());
@@ -15790,15 +15824,16 @@ function showDashboard(user) {
 
                 postEl.innerHTML = `
             <div onclick="openUserProfile('${post.authorHandle}')" class="clickable-user">
-                ${getUserAvatarHtml(displayUser, 44)}
+                ${getUserAvatarHtml(authorU, 44)}
             </div>
             <div class="post-content">
+                ${isRepost ? `<div class="xn-repost-banner"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg> ${escapeHtml(displayUser.name || displayUser.login)} репостнул(а)</div>` : ''}
                 ${isPinned ? `<div style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"/></svg> Закрепленная публикация
                 </div>` : ''}
                 <div class="post-header" style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
                     <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                        <span class="post-author-name clickable-user" onclick="openUserProfile('${post.authorHandle}')" style="font-weight: 700; color: var(--text-main); font-size: 15px;">${getAdminBadgeHtml(displayUser.login, displayUser)}${getUserDisplayNameHtml(displayUser.login, displayUser.name, displayUser)}${getVerifiedBadgeHtml(displayUser.login)}</span>
+                        <span class="post-author-name clickable-user" onclick="openUserProfile('${post.authorHandle}')" style="font-weight: 700; color: var(--text-main); font-size: 15px;">${getAdminBadgeHtml(authorU.login, authorU)}${getUserDisplayNameHtml(authorU.login, authorU.name, authorU)}${getVerifiedBadgeHtml(authorU.login, authorU)}</span>
                         <span class="post-time" style="color: var(--text-muted); font-size: 14px;">· ${displayTime}</span>
                     </div>
                     <div style="display: flex; align-items: center; gap: 4px;">
@@ -17995,9 +18030,35 @@ function showDashboard(user) {
             removeAttachedPostVideo();
         }
 
-        function openLikesPage(postIdOrUser) {
+        let currentLikesKind = 'likes';
+        function openLikesPage(postIdOrUser, kind) {
             currentLikesViewTarget = postIdOrUser;
+            currentLikesKind = kind === 'reposts' ? 'reposts' : 'likes';
             switchDockTab('likesPage');
+            renderLikesPage(true);
+        }
+        function openRepostsPage(postId) { openLikesPage(postId, 'reposts'); }
+
+        function updateLikesKindTabs(isPost) {
+            const nav = document.getElementById('likesNavTabs');
+            if (nav) nav.style.display = isPost ? '' : 'none';
+            const bL = document.getElementById('likesTabBtnLikes');
+            const bR = document.getElementById('likesTabBtnReposts');
+            if (!bL || !bR) return;
+            bL.classList.toggle('active', currentLikesKind === 'likes');
+            bR.classList.toggle('active', currentLikesKind === 'reposts');
+            const pill = document.getElementById('likesSlidingPill');
+            const active = currentLikesKind === 'reposts' ? bR : bL;
+            if (pill && active.offsetWidth) {
+                pill.style.width = `${active.offsetWidth}px`;
+                pill.style.transform = `translateX(${active.offsetLeft - 5}px)`;
+            }
+        }
+
+        function switchLikesPageKind(kind) {
+            const next = kind === 'reposts' ? 'reposts' : 'likes';
+            if (next === currentLikesKind) return;
+            currentLikesKind = next;
             renderLikesPage(true);
         }
 
@@ -18021,13 +18082,22 @@ function showDashboard(user) {
             let likedHandles = [];
 
             if (typeof currentLikesViewTarget === 'number' || (!isNaN(Number(currentLikesViewTarget)) && String(currentLikesViewTarget).length > 6)) {
-                if (headerTitle) headerTitle.textContent = 'Оценили публикацию';
                 const posts = getPosts();
                 const post = posts.find(p => String(p.id) === String(currentLikesViewTarget));
-                if (post && Array.isArray(post.likes)) {
-                    likedHandles = post.likes;
+                const reposts = currentLikesKind === 'reposts';
+                if (headerTitle) headerTitle.textContent = reposts ? 'Репостнули публикацию' : 'Оценили публикацию';
+                const bL = document.getElementById('likesTabBtnLikes');
+                const bR = document.getElementById('likesTabBtnReposts');
+                if (bL) bL.textContent = `Лайки (${post && Array.isArray(post.likes) ? post.likes.length : 0})`;
+                if (bR) bR.textContent = `Репосты (${post && Array.isArray(post.reposts) ? post.reposts.length : 0})`;
+                updateLikesKindTabs(true);
+                setTimeout(() => updateLikesKindTabs(true), 30);
+                const field = reposts ? post && post.reposts : post && post.likes;
+                if (Array.isArray(field)) {
+                    likedHandles = field;
                 }
             } else {
+                updateLikesKindTabs(false);
                 const targetU = findUserByLogin(currentLikesViewTarget);
                 const name = targetU ? targetU.name : currentLikesViewTarget;
                 if (headerTitle) headerTitle.textContent = `Оценки профиля ${name}`;
@@ -18045,8 +18115,8 @@ function showDashboard(user) {
 
             if (likedHandles.length === 0) {
                 listEl.innerHTML = `<div class="empty-comments-box">
-                    <div style="font-weight: 800; color: var(--text-main); font-size: 17px;">Пока нет оценок</div>
-                    <div style="font-size: 14px; opacity: 0.8; margin-top: 2px;">Будьте первым, кто поставит лайк!</div>
+                    <div style="font-weight: 800; color: var(--text-main); font-size: 17px;">${currentLikesKind === 'reposts' ? 'Пока нет репостов' : 'Пока нет оценок'}</div>
+                    <div style="font-size: 14px; opacity: 0.8; margin-top: 2px;">${currentLikesKind === 'reposts' ? 'Будьте первым, кто сделает репост!' : 'Будьте первым, кто поставит лайк!'}</div>
                 </div>`;
                 return;
             }
@@ -24071,6 +24141,7 @@ function showDashboard(user) {
     <script src="/assets/market-v1313.js?v=1313"></script>
     <script src="/assets/nft-mint.js?v=1"></script>
     <script src="/assets/qr-login.js?v=1"></script>
+    <script src="/assets/reposts.js?v=2"></script>
     <script src="/assets/admin-nft-grant-v1315.js?v=1317"></script>
     <script src="/assets/admin-numbers.js?v=2"></script>
     <script src="/assets/admin-shop.js?v=1"></script>

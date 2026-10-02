@@ -65,6 +65,15 @@ const me = async (token) => (await get('/api/me', token)).data.user;
     r = await post('/api/like', { postId }, ben);
     assert.ok(!r.data.liked && r.data.likes === 0, 'unlike');
 
+    r = await post('/api/repost', { postId }, ben);
+    assert.ok(r.data.reposted && r.data.reposts === 1, 'repost');
+    r = await post('/api/repost', { postId }, ann);
+    assert.strictEqual(r.status, 400, 'cannot repost your own post');
+    const pAfter = (await get('/api/db', ann)).data.posts.find((p) => String(p.id) === String(postId));
+    assert.deepStrictEqual(pAfter.reposts, ['benny1'], 'who reposted is visible');
+    r = await post('/api/repost', { postId }, ben);
+    assert.ok(!r.data.reposted && r.data.reposts === 0, 'undo repost');
+
     r = await post('/api/comment', { postId, comment: { text: 'nice' } }, ben);
     assert.strictEqual(r.status, 200, 'comment');
     r = await post('/api/delete_post', { postId }, ben);
