@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "test": "node tests/auth-flow.js && node tests/presence.js && node tests/flows.js && node tests/reload.js && node tests/roles.js && node tests/ext.js"
+    "test": "node tests/auth-flow.js && node tests/presence.js && node tests/flows.js && node tests/reload.js && node tests/roles.js && node tests/ext.js && node tests/social.js"
   },
   "dependencies": {
     "cors": "2.8.5",

@@ -4761,6 +4761,8 @@
 </style>
 
     <link rel="stylesheet" href="/assets/xnight-redesign.css?v=11">
+    <link rel="stylesheet" href="/assets/stories.css">
+    <link rel="stylesheet" href="/assets/social-extras.css">
     <link rel="stylesheet" href="/assets/xnight-obsidian.css">
     <link rel="stylesheet" href="/assets/mobile.css">
 </head>
@@ -18083,6 +18085,9 @@ function showDashboard(user) {
                 comments: 0,
                 views: [user.login.toLowerCase()]
             };
+            // A poll from the composer (assets/polls.js) rides along with the post.
+            const pollDraft = window.XNightPolls && typeof window.XNightPolls.takeDraft === 'function' ? window.XNightPolls.takeDraft() : null;
+            if (pollDraft) newPost.poll = pollDraft;
 
             let posts = getPosts();
             posts.unshift(newPost);
@@ -20629,6 +20634,8 @@ function showDashboard(user) {
                         const data = JSON.parse(event.data);
 
                         if (data.type === 'data_changed') {
+                            // Add-on modules (stories, polls) listen for their sections.
+                            try { window.dispatchEvent(new CustomEvent('xn:data-changed', { detail: data })); } catch (e) {}
                             handleRealtimeDataChange(data).catch(() => {});
                             return;
                         }
@@ -24230,6 +24237,8 @@ function showDashboard(user) {
     <script src="/assets/nft-mint.js?v=1"></script>
     <script src="/assets/qr-login.js?v=1"></script>
     <script src="/assets/reposts.js?v=2"></script>
+    <script src="/assets/stories.js"></script>
+    <script src="/assets/social-extras.js"></script>
     <script src="/assets/topup.js?v=3"></script>
     <script src="/assets/admin-nft-grant-v1315.js?v=1317"></script>
     <script src="/assets/admin-numbers.js?v=2"></script>
