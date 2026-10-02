@@ -27,7 +27,20 @@
     var p = box ? box.getAttribute('data-partner') : (window.activeDirectChatPartner || '');
     return p ? String(p).toLowerCase() : '';
   };
-  var ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }] };
+  var FALLBACK_ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }] };
+  var iceCache = null; // { at, cfg }
+  async function getIce() {
+    if (iceCache && Date.now() - iceCache.at < 5 * 60 * 1000) return iceCache.cfg;
+    try {
+      var res = await fetch('/api/turn');
+      var d = await res.json();
+      if (res.ok && d && Array.isArray(d.iceServers) && d.iceServers.length) {
+        iceCache = { at: Date.now(), cfg: { iceServers: d.iceServers } };
+        return iceCache.cfg;
+      }
+    } catch (e) {}
+    return FALLBACK_ICE;
+  }
 
   function fmtDur(ms) {
     var s = Math.max(0, Math.round(ms / 1000));
@@ -282,8 +295,8 @@
     return navigator.mediaDevices.getUserMedia(kind === 'video' ? { audio: true, video: { facingMode: 'user' } } : { audio: true });
   }
 
-  function newPeer(peer, kind, callId) {
-    var pc = new RTCPeerConnection(ICE);
+  function newPeer(peer, kind, callId, ice) {
+    var pc = new RTCPeerConnection(ice || FALLBACK_ICE);
     pc.onicecandidate = function (e) {
       if (e.candidate) window.xnWsSend && window.xnWsSend({ type: 'call', to: peer, call: { kind: 'ice', callId: callId, candidate: e.candidate } });
     };
@@ -307,7 +320,8 @@
     call = { peer: peer, kind: kind, callId: callId, role: 'caller', stream: stream, pc: null, pendingIce: [] };
     showCallUI(peer, kind, 'outgoing');
     attachLocal(stream, kind);
-    var pc = newPeer(peer, kind, callId);
+    var ice = await getIce();
+    var pc = newPeer(peer, kind, callId, ice);
     call.pc = pc;
     stream.getTracks().forEach(function (t) { pc.addTrack(t, stream); });
     var offer = await pc.createOffer();
@@ -343,7 +357,8 @@
     attachLocal(stream, inc.kind);
     inCallActions(inc.kind);
     setState('Соединение…');
-    var pc = newPeer(inc.peer, inc.kind, inc.callId);
+    var ice = await getIce();
+    var pc = newPeer(inc.peer, inc.kind, inc.callId, ice);
     call.pc = pc;
     stream.getTracks().forEach(function (t) { pc.addTrack(t, stream); });
     await pc.setRemoteDescription(new RTCSessionDescription(inc.sdp));
