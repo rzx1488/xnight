@@ -219,6 +219,7 @@ app.use('/api', numbersRoutes);
 app.use('/api', premiumRoutes);
 app.use('/api', soundlarpRoutes);
 app.use('/api', xnightRoutes);
+app.use('/api', require('./routes/topup'));
 app.use('/api', shopRoutes);
 app.use('/api', marketRoutes);
 app.use('/api', authRoutes);

@@ -4740,7 +4740,7 @@
 
 </style>
 
-    <link rel="stylesheet" href="/assets/xnight-redesign.css?v=8">
+    <link rel="stylesheet" href="/assets/xnight-redesign.css?v=9">
 </head>
 
 <body>
@@ -5025,7 +5025,7 @@
                 </div>
 
                 <div class="twitter-user-actions" id="headerDefaultActions">
-                    <button type="button" class="xn-balance" id="headerBalanceChip" onclick="switchDockTab('shop')" title="Баланс nights — открыть магазин" aria-label="Баланс" style="display: none;">
+                    <button type="button" class="xn-balance" id="headerBalanceChip" onclick="switchDockTab('shop')" title="Пополнить nights" aria-label="Баланс" style="display: none;">
                         <img src="/emoji_1.png" alt="" width="22" height="22">
                         <span id="headerBalanceValue">0</span>
                         <small>nights</small>
@@ -12573,7 +12573,7 @@
             const val = document.getElementById('headerBalanceValue');
             const text = formatNightsBalance(pts);
             if (val && val.textContent !== text) val.textContent = text;
-            chip.title = pts.toLocaleString('ru-RU') + ' nights — открыть магазин';
+            chip.title = pts.toLocaleString('ru-RU') + ' nights — пополнить';
             chip.style.display = 'inline-flex';
         }
         document.addEventListener('DOMContentLoaded', () => { updateHeaderBalance(); setInterval(updateHeaderBalance, 1500); });
@@ -24142,6 +24142,7 @@ function showDashboard(user) {
     <script src="/assets/nft-mint.js?v=1"></script>
     <script src="/assets/qr-login.js?v=1"></script>
     <script src="/assets/reposts.js?v=2"></script>
+    <script src="/assets/topup.js?v=1"></script>
     <script src="/assets/admin-nft-grant-v1315.js?v=1317"></script>
     <script src="/assets/admin-numbers.js?v=2"></script>
     <script src="/assets/admin-shop.js?v=1"></script>

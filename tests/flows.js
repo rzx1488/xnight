@@ -198,6 +198,32 @@ const me = async (token) => (await get('/api/me', token)).data.user;
     r = await get('/api/admin/support/threads', boss);
     assert.strictEqual(r.data.threads.find((t) => t.login === 'benny1').unread, 0, 'opened thread is read');
 
+    // --- Balance top-up by request ---
+    r = await get('/api/topup', poor);
+    assert.ok(r.data.rate > 0 && r.data.min > 0, 'top-up settings');
+    r = await post('/api/topup/request', { nights: 5 }, poor);
+    assert.strictEqual(r.status, 400, 'below the minimum');
+    r = await post('/api/topup/request', { nights: 500 }, poor);
+    assert.strictEqual(r.status, 200, `create request: ${JSON.stringify(r.data)}`);
+    const req1 = r.data.request;
+    assert.ok(/^XN-[A-Z0-9]{6}$/.test(req1.code) && req1.priceRub > 0, 'code and price');
+    r = await get('/api/admin/topups?status=pending', poor);
+    assert.strictEqual(r.status, 403, 'only admins see requests');
+    r = await post('/api/admin/topups/approve', { id: req1.id }, boss);
+    assert.strictEqual(r.status, 200, 'admin credits');
+    assert.strictEqual((await me(poor)).points, 500, 'nights credited');
+    r = await post('/api/admin/topups/approve', { id: req1.id }, boss);
+    assert.strictEqual(r.status, 400, 'cannot credit twice');
+    r = await post('/api/topup/request', { nights: 200 }, poor);
+    r = await post('/api/admin/topups/reject', { id: r.data.request.id, note: 'платёж не найден' }, boss);
+    assert.strictEqual(r.status, 200, 'admin rejects');
+    assert.strictEqual((await me(poor)).points, 500, 'rejected adds nothing');
+    const poorDms = (await get('/api/direct_messages', poor)).data;
+    const poorList = Array.isArray(poorDms) ? poorDms : (poorDms.messages || poorDms.directMessages || []);
+    assert.ok(poorList.some((m) => m.sender === 'support' && /зачислено/.test(m.text)), 'user told by @support');
+    r = await get('/api/topup', poor);
+    assert.deepStrictEqual(r.data.requests.map((x) => x.status), ['rejected', 'paid'], 'own request history');
+
     // --- Sign-in history: admins only ---
     await post('/api/login', { login: 'annaa1', password: 'Passw0rd!x' });
     r = await get('/api/admin/user_logins?login=annaa1', boss);
