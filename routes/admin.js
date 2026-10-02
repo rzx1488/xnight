@@ -13,6 +13,7 @@ const express = require('express');
 
 const db = require('../lib/db');
 const helpers = require('../lib/helpers');
+const roles = require('../lib/roles');
 const casino = require('../lib/casino');
 const sessions = require('../lib/sessions');
 const ws = require('../lib/websocket');
@@ -164,66 +165,6 @@ function withLastLogin(u, viewer) {
   const last = Array.isArray(u.loginHistory) && u.loginHistory[0] ? u.loginHistory[0] : null;
   return { ...helpers.sanitizeUser(u, viewer), lastLogin: last };
 }
-
-// ---------------------------------------------------------------------------
-// Support inbox: conversations with @support, answered by site admins
-// ---------------------------------------------------------------------------
-const support = require('../lib/support');
-
-router.get('/support/threads', (req, res) => {
-  res.json({ success: true, threads: support.threads() });
-});
-
-router.get('/support/thread', (req, res) => {
-  const login = helpers.normHandle(req.query.login);
-  const user = helpers.findUserByLogin(login);
-  if (!user) return res.status(404).json({ error: 'Пользователь не найден' });
-  const messages = support.messagesWith(login);
-  // Opening the thread marks the user's messages as read by support.
-  let changed = false;
-  for (const m of messages) {
-    if (helpers.normHandle(m.sender) === login && !m.read) { m.read = true; changed = true; }
-  }
-  if (changed) {
-    db.save();
-    ws.deliverMessagesRead(login, support.SUPPORT_LOGIN);
-  }
-  return res.json({
-    success: true,
-    user: { login: user.login, name: user.name || user.login, email: user.email || '', id: user.id },
-    messages: messages.map((m) => ({
-      id: m.id, sender: m.sender, text: m.text || '', image: m.image || null, timestamp: m.timestamp, read: !!m.read,
-    })),
-  });
-});
-
-router.post('/support/reply', (req, res) => {
-  const doc = db.get();
-  const login = helpers.normHandle(req.body.login);
-  const user = helpers.findUserByLogin(login);
-  if (!user || support.isSupportLogin(login)) return res.status(404).json({ error: 'Пользователь не найден' });
-  const text = String(req.body.text || '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, 4000);
-  if (!text) return res.status(400).json({ error: 'Пустой ответ' });
-  const message = {
-    id: `m_${Date.now()}_${Math.random().toString(16).slice(2, 10)}`,
-    sender: support.SUPPORT_LOGIN,
-    receiver: login,
-    text,
-    image: null,
-    timestamp: Date.now(),
-    createdAt: new Date().toISOString(),
-    read: false,
-    supportAgent: helpers.normHandle(req.user.login),
-  };
-  doc.directMessages.push(message);
-  db.save();
-  ws.deliverDirectMessage(message);
-  ws.invalidate('directMessages', { participants: [support.SUPPORT_LOGIN, login], action: 'created' }, {
-    logins: [support.SUPPORT_LOGIN, login],
-  });
-  helpers.addAuditLog(req.user.login, 'support_reply', login, text.slice(0, 80));
-  return res.json({ success: true, message: { id: message.id, sender: message.sender, text, timestamp: message.timestamp, read: false } });
-});
 
 // Sign-in history and active sessions of one account.
 router.get('/user_logins', (req, res) => {
@@ -1144,6 +1085,7 @@ router.post('/user_action', (req, res) => {
 
   switch (action) {
     case 'toggle_ban': {
+      if (roles.rankOf(target) >= roles.rankOf(req.user)) return badRequest(res, 'Нельзя забанить сотрудника вашего уровня или выше');
       target.isBanned = !target.isBanned;
       if (target.isBanned) sessions.revokeAllForUser(target);
       helpers.addAuditLog(me, 'toggle_ban', targetLogin, `banned=${target.isBanned}`);
@@ -1177,7 +1119,12 @@ router.post('/user_action', (req, res) => {
         );
       }
 
-      target.isAdmin = !target.isAdmin;
+      // Full admin = «руководитель», which only owners grant or revoke.
+      if (!roles.can(req.user, 'roles.lead')) {
+        return res.status(403).json({ error: 'Выдавать и снимать руководителей могут только владельцы' });
+      }
+      if (roles.rankOf(target) >= roles.RANK.owner) return badRequest(res, 'Владельца изменить нельзя');
+      roles.setRole(target, roles.rankOf(target) >= roles.RANK.lead ? '' : 'lead');
 
       // A privilege change must not be carried by tokens minted before it:
       // dropping admin has to take effect on the sessions that already hold it.
@@ -1262,6 +1209,7 @@ router.post('/user_action', (req, res) => {
       break;
     }
     case 'delete_user': {
+      if (roles.rankOf(target) >= roles.rankOf(req.user)) return badRequest(res, 'Нельзя удалить сотрудника вашего уровня или выше');
       // Before the record goes, so the sessions are matched by id. Afterwards
       // only the handle would be left to match on — and handles are reusable,
       // which is how a deleted account's tokens once transferred to its
@@ -1364,20 +1312,6 @@ router.post('/user_control', (req, res) => {
 // ---------------------------------------------------------------------------
 // Content
 // ---------------------------------------------------------------------------
-router.post('/delete_post', (req, res) => {
-  const doc = db.get();
-  const postId = String(req.body.postId || '');
-  const before = doc.posts.length;
-
-  doc.posts = doc.posts.filter((p) => String(p.id) !== postId);
-  if (doc.posts.length === before) return notFound(res, 'Пост не найден');
-
-  db.save();
-  helpers.addAuditLog(req.user.login, 'delete_post', postId);
-  ws.invalidate('posts', { postId, action: 'deleted' });
-  return res.json({ success: true });
-});
-
 router.post('/toggle_public_featured', (req, res) => {
   const doc = db.get();
   const id = String(req.body.publicId || '');
@@ -1390,48 +1324,6 @@ router.post('/toggle_public_featured', (req, res) => {
   ws.invalidate('publics', { publicId: id, action: 'featured_changed' });
 
   return res.json({ success: true, public: pub });
-});
-
-// ---------------------------------------------------------------------------
-// Reports
-// ---------------------------------------------------------------------------
-router.post('/reports', (req, res) => {
-  res.json({ reports: db.get().reports });
-});
-
-router.get('/reports', (req, res) => {
-  res.json({ reports: db.get().reports });
-});
-
-router.post('/report_action', (req, res) => {
-  const doc = db.get();
-  const reportId = req.body.reportId;
-  const action = String(req.body.action || '');
-
-  const report = doc.reports.find((r) => String(r.id) === String(reportId));
-  if (!report) return notFound(res, 'Жалоба не найдена');
-
-  report.status = 'resolved';
-  report.actionTaken = action;
-  report.resolvedBy = helpers.normHandle(req.user.login);
-  report.resolvedAt = new Date().toISOString();
-
-  helpers.addAuditLog(
-    req.user.login,
-    `report_action:${action}`,
-    `${report.targetType}:${report.targetId}`,
-    report.reason,
-  );
-
-  if (action === 'delete_content' && report.targetType === 'post') {
-    doc.posts = doc.posts.filter((p) => String(p.id) !== String(report.targetId));
-  }
-
-  db.save();
-  if (action === 'delete_content' && report.targetType === 'post') {
-    ws.invalidate('posts', { postId: String(report.targetId), action: 'deleted' });
-  }
-  return res.json({ success: true, reports: doc.reports });
 });
 
 // ---------------------------------------------------------------------------

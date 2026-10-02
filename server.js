@@ -213,6 +213,7 @@ app.get('/api/health', (req, res) => {
 // ---------------------------------------------------------------------------
 // Routers
 // ---------------------------------------------------------------------------
+app.use('/api/admin', require('./routes/staff'));
 app.use('/api/admin', adminRoutes);
 app.use('/api', casinoRoutes);
 app.use('/api', numbersRoutes);
@@ -367,6 +368,7 @@ const wss = ws.setup(server);
 
 db.load();
 require('./lib/support').ensureSupportUser();
+require('./lib/roles').applyAtBoot();
 require('./lib/sanitizeDb').run();
 sessions.sweep();
 

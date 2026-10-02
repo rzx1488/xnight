@@ -14,6 +14,7 @@ const db = require('../lib/db');
 const cryptoUtil = require('../lib/crypto');
 const helpers = require('../lib/helpers');
 const premium = require('../lib/premium');
+const roles = require('../lib/roles');
 const safe = require('../lib/safe');
 const sessions = require('../lib/sessions');
 const ws = require('../lib/websocket');
@@ -74,7 +75,8 @@ function findPost(postId) {
 
 function ownsPost(user, post) {
   if (!user || !post) return false;
-  if (user.isAdmin) return true;
+  // Full admins and moderators (staff with the «posts» right) manage any post.
+  if (user.isAdmin || roles.can(user, 'posts')) return true;
   const me = helpers.normHandle(user.login);
   if (post.userId != null && user.id != null && post.userId === user.id) return true;
   return helpers.normHandle(post.authorHandle) === me;
