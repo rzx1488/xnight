@@ -437,3 +437,5 @@ html body.light-theme #mobileDrawerBtnPremium svg path {
 .xn-topup-cancel { background: none; border: none; color: var(--xn-accent-text); cursor: pointer; font-size: 12px; text-decoration: underline; }
 .tp-filter { margin-bottom: 12px; }
 .tp-actions { display: flex; gap: 6px; }
+.xn-topup-tg { display: flex !important; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 12px 0 0 !important; text-decoration: none; background: #229ED9 !important; color: #fff !important; box-shadow: none !important; }
+.xn-topup-tg:hover { background: #1b8bc0 !important; }

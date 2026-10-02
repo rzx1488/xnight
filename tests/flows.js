@@ -201,6 +201,7 @@ const me = async (token) => (await get('/api/me', token)).data.user;
     // --- Balance top-up by request ---
     r = await get('/api/topup', poor);
     assert.ok(r.data.rate > 0 && r.data.min > 0, 'top-up settings');
+    assert.strictEqual(r.data.telegram, 'enfantduchaos', 'payments go through Telegram');
     r = await post('/api/topup/request', { nights: 5 }, poor);
     assert.strictEqual(r.status, 400, 'below the minimum');
     r = await post('/api/topup/request', { nights: 500 }, poor);

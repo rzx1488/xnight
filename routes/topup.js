@@ -76,6 +76,7 @@ router.get('/topup', requireAuth, (req, res) => {
     min: config.topup.min,
     max: config.topup.max,
     instructions: config.topup.instructions,
+    telegram: config.topup.telegram,
     balance: helpers.toInt(req.user.points, 0),
     requests: topups().filter((t) => t.login === me).slice(-20).reverse().map(view),
   });
@@ -104,7 +105,7 @@ router.post('/topup/request', requireAuth, rateLimit.limit('topup', { windowMs: 
   };
   topups().push(t);
   db.save();
-  return res.json({ success: true, request: view(t), instructions: config.topup.instructions });
+  return res.json({ success: true, request: view(t), instructions: config.topup.instructions, telegram: config.topup.telegram });
 });
 
 router.post('/topup/cancel', requireAuth, (req, res) => {
