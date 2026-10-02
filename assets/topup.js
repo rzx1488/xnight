@@ -30,6 +30,8 @@
   var box = null;
   var info = null;
   var chosen = 500;
+  var method = 'transfer';
+  var methodById = function (id) { return ((info && info.methods) || []).find(function (m) { return m.id === id; }) || null; };
 
   function build() {
     if (box) return box;
@@ -55,7 +57,11 @@
   function renderForm() {
     var body = q('body');
     var packs = PACKS.filter(function (n) { return n >= info.min && n <= info.max; });
-    body.innerHTML = '<div class="xn-topup-packs">' + packs.map(function (n) {
+    var methods = info.methods || [];
+    body.innerHTML = (methods.length ? '<div class="xn-topup-h" style="margin-top:0">Способ оплаты</div><div class="xn-topup-methods">' + methods.map(function (m) {
+      return '<button type="button" class="xn-topup-method' + (m.id === method ? ' is-on' : '') + '" data-m="' + esc(m.id) + '"' + (m.soon ? ' disabled aria-disabled="true"' : '') + '><b>' + esc(m.title) + '</b>' + (m.soon ? '<small>в разработке</small>' : '') + '</button>';
+    }).join('') + '</div>' : '')
+      + '<div class="xn-topup-packs">' + packs.map(function (n) {
       return '<button type="button" class="xn-topup-pack' + (n === chosen ? ' is-on' : '') + '" data-n="' + n + '"><b>' + fmt(n) + '</b><small>' + fmt(price(n)) + ' ₽</small></button>';
     }).join('') + '</div>'
       + '<label class="xn-topup-custom"><span>Своя сумма, nights</span><input class="input" type="number" inputmode="numeric" min="' + info.min + '" max="' + info.max + '" step="1" data-t="amount" value="' + chosen + '"></label>'
@@ -64,6 +70,9 @@
       + historyHtml();
     body.querySelectorAll('.xn-topup-pack').forEach(function (b) {
       b.onclick = function () { chosen = Number(b.dataset.n); renderForm(); };
+    });
+    body.querySelectorAll('.xn-topup-method:not([disabled])').forEach(function (b) {
+      b.onclick = function () { method = b.dataset.m; renderForm(); };
     });
     var amount = q('amount');
     amount.oninput = function () {
@@ -80,7 +89,7 @@
     var list = (info && info.requests) || [];
     if (!list.length) return '';
     return '<div class="xn-topup-h">Мои заявки</div>' + list.map(function (t) {
-      return '<div class="xn-topup-row is-' + esc(t.status) + '"><div><b>' + esc(t.code) + ' · ' + fmt(t.nights) + ' nights</b><small>' + fmt(t.priceRub) + ' ₽ · ' + esc(when(t.createdAt)) + (t.note ? ' · ' + esc(t.note) : '') + '</small></div>'
+      return '<div class="xn-topup-row is-' + esc(t.status) + '"><div><b>' + esc(t.code) + ' · ' + fmt(t.nights) + ' nights</b><small>' + fmt(t.priceRub) + ' ₽ · ' + esc(t.methodTitle || '') + ' · ' + esc(when(t.createdAt)) + (t.note ? ' · ' + esc(t.note) : '') + '</small></div>'
         + '<span>' + esc(STATUS[t.status] || t.status) + (t.status === 'pending' ? ' <button type="button" class="xn-topup-cancel" data-id="' + esc(t.id) + '">отменить</button>' : '') + '</span></div>';
     }).join('');
   }
@@ -96,14 +105,16 @@
   function renderCreated(t) {
     var body = q('body');
     var tg = info.telegram || '';
-    var instr = info.instructions
-      ? esc(info.instructions).replace(/\n/g, '<br>')
+    var m = methodById(t.method);
+    var text = (m && m.instructions) || '';
+    var instr = text
+      ? esc(text).replace(/\n/g, '<br>')
       : (tg ? 'Нажмите «Оплатить через Telegram» — откроется чат с <b>@' + esc(tg) + '</b>, там подскажут, как оплатить.'
             : 'Реквизиты для оплаты пока не указаны. Напишите в поддержку — мы пришлём их и зачислим nights.');
-    var tgText = 'Здравствуйте! Хочу пополнить XNight: заявка ' + t.code + ', ' + t.nights + ' nights, ' + t.priceRub + ' ₽.';
+    var tgText = 'Здравствуйте! Хочу пополнить XNight: заявка ' + t.code + ', ' + t.nights + ' nights, ' + t.priceRub + ' ₽, способ: ' + (t.methodTitle || '') + '.';
     var tgUrl = tg ? 'https://t.me/' + encodeURIComponent(tg) + '?text=' + encodeURIComponent(tgText) : '';
     body.innerHTML = '<div class="xn-topup-code"><small>Номер заявки</small><b>' + esc(t.code) + '</b></div>'
-      + '<div class="xn-topup-total">К оплате: <b>' + fmt(t.priceRub) + ' ₽</b> за ' + fmt(t.nights) + ' nights</div>'
+      + '<div class="xn-topup-total">К оплате: <b>' + fmt(t.priceRub) + ' ₽</b> за ' + fmt(t.nights) + ' nights · ' + esc(t.methodTitle || '') + '</div>'
       + '<div class="xn-topup-instr">' + instr + '</div>'
       + '<div class="xn-topup-note">Обязательно укажите номер <b>' + esc(t.code) + '</b> (в Telegram он уже вписан в сообщение). После проверки nights зачислятся, а вам придёт сообщение от @support.</div>'
       + (tgUrl ? '<a class="submit-button xn-topup-tg" href="' + esc(tgUrl) + '" target="_blank" rel="noopener noreferrer">'
@@ -124,8 +135,7 @@
     var btn = q('create');
     btn.disabled = true;
     try {
-      var d = await api('POST', '/api/topup/request', { nights: n });
-      info.instructions = d.instructions || info.instructions;
+      var d = await api('POST', '/api/topup/request', { nights: n, method: method });
       if (d.telegram) info.telegram = d.telegram;
       renderCreated(d.request);
     } catch (e) {
@@ -214,7 +224,7 @@
     setBadge(d.pending || 0);
     if (!list) return;
     list.innerHTML = (d.requests || []).length ? d.requests.map(function (t) {
-      return '<div class="adm-login-row tp-row"><div><b>' + esc(t.code) + ' · ' + fmt(t.nights) + ' nights · ' + fmt(t.priceRub) + ' ₽</b>'
+      return '<div class="adm-login-row tp-row"><div><b>' + esc(t.code) + ' · ' + fmt(t.nights) + ' nights · ' + fmt(t.priceRub) + ' ₽ · ' + esc(t.methodTitle || '') + '</b>'
         + '<small>' + esc(t.name) + ' @' + esc(t.login) + ' · ' + esc(when(t.createdAt)) + (t.decidedBy ? ' · ' + esc(STATUS[t.status] || t.status) + ' @' + esc(t.decidedBy) : '') + (t.note ? ' · ' + esc(t.note) : '') + '</small></div>'
         + (t.status === 'pending'
           ? '<span class="tp-actions"><button type="button" class="adm-act is-good" data-a="approve" data-id="' + esc(t.id) + '">Зачислить</button><button type="button" class="adm-act is-warn" data-a="reject" data-id="' + esc(t.id) + '">Отклонить</button></span>'

@@ -14,6 +14,7 @@ const db = require('../lib/db');
 const helpers = require('../lib/helpers');
 const ws = require('../lib/websocket');
 const support = require('../lib/support');
+const roles = require('../lib/roles');
 const { requireAuth, requireAdmin } = require('../lib/middleware/auth');
 const rateLimit = require('../lib/middleware/rateLimit');
 const { badRequest, notFound } = require('../lib/middleware/errors');
@@ -36,15 +37,18 @@ function newCode() {
 }
 
 const priceRub = (nights) => Math.ceil(nights / config.topup.rate);
+const methodOf = (id) => config.topup.methods.find((m) => m.id === id) || null;
+const methodTitle = (id) => (methodOf(id) || { title: '—' }).title;
 
 function view(t) {
   return {
     id: t.id, code: t.code, login: t.login, nights: t.nights, priceRub: t.priceRub,
+    method: t.method || 'transfer', methodTitle: methodTitle(t.method || 'transfer'),
     status: t.status, createdAt: t.createdAt, decidedAt: t.decidedAt || null, note: t.note || '',
   };
 }
 
-/** Tells the user about a decision through @support. */
+/** Sends a message from @support (decisions to users, new requests to staff). */
 function notifyUser(login, text) {
   const doc = db.get();
   if (!helpers.findUserByLogin(support.SUPPORT_LOGIN)) return;
@@ -77,6 +81,7 @@ router.get('/topup', requireAuth, (req, res) => {
     max: config.topup.max,
     instructions: config.topup.instructions,
     telegram: config.topup.telegram,
+    methods: config.topup.methods,
     balance: helpers.toInt(req.user.points, 0),
     requests: topups().filter((t) => t.login === me).slice(-20).reverse().map(view),
   });
@@ -88,6 +93,9 @@ router.post('/topup/request', requireAuth, rateLimit.limit('topup', { windowMs: 
   if (!Number.isSafeInteger(nights) || nights < config.topup.min || nights > config.topup.max) {
     return badRequest(res, `Сумма: от ${config.topup.min} до ${config.topup.max} nights`);
   }
+  const method = methodOf(String(req.body && req.body.method || 'transfer'));
+  if (!method) return badRequest(res, 'Выберите способ оплаты');
+  if (method.soon) return badRequest(res, `${method.title} пока в разработке — выберите другой способ`);
   const pending = topups().filter((t) => t.login === me && t.status === 'pending');
   if (pending.length >= MAX_PENDING) {
     return badRequest(res, `У вас уже ${pending.length} неоплаченные заявки. Дождитесь их проверки или отмените.`);
@@ -100,12 +108,18 @@ router.post('/topup/request', requireAuth, rateLimit.limit('topup', { windowMs: 
     login: me,
     nights,
     priceRub: priceRub(nights),
+    method: method.id,
     status: 'pending',
     createdAt: Date.now(),
   };
   topups().push(t);
+  // Requests go to leads and owners.
+  const text = `💳 Новая заявка ${t.code}: @${me}, ${t.nights.toLocaleString('ru-RU')} nights, ${t.priceRub.toLocaleString('ru-RU')} ₽, ${method.title}. Админка → «Пополнения».`;
+  for (const u of db.get().users) {
+    if (roles.can(u, 'topups') && helpers.normHandle(u.login) !== me) notifyUser(u.login, text);
+  }
   db.save();
-  return res.json({ success: true, request: view(t), instructions: config.topup.instructions, telegram: config.topup.telegram });
+  return res.json({ success: true, request: view(t), instructions: method.instructions, telegram: config.topup.telegram });
 });
 
 router.post('/topup/cancel', requireAuth, (req, res) => {

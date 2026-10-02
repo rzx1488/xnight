@@ -97,6 +97,15 @@ const login = async (l) => (await post('/api/login', { login: l, password: 'Pass
     assert.strictEqual((await get('/api/admin/topups', lead)).status, 200);
     assert.strictEqual((await get('/api/admin/topups', owner)).status, 200);
 
+    // Top-up requests: SBP is not available yet; leads and owners are told.
+    assert.strictEqual((await post('/api/topup/request', { nights: 500, method: 'sbp' }, usr)).status, 400, 'sbp is in development');
+    r = await post('/api/topup/request', { nights: 500, method: 'crypto' }, usr);
+    assert.strictEqual(r.data.request.method, 'crypto');
+    const leadInbox = (await get('/api/direct_messages', lead)).data;
+    assert.ok(leadInbox.some((m) => m.receiver === 'lead1' && String(m.text).includes(r.data.request.code)), 'lead is notified');
+    const modInbox = (await get('/api/direct_messages', mod)).data;
+    assert.ok(!modInbox.some((m) => String(m.text).includes(r.data.request.code)), 'moderators are not');
+
     // Demotion revokes the sessions that carried the old rights.
     assert.strictEqual((await post('/api/admin/set_role', { login: 'lead1', role: '' }, owner)).status, 200, 'owner removes lead');
     assert.strictEqual((await get('/api/admin/topups', lead)).status, 401, 'old lead token is gone');
