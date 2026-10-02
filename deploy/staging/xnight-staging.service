@@ -1,0 +1,35 @@
+[Unit]
+Description=XNight STAGING server (isolated pentest target)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=xnight
+Group=xnight
+WorkingDirectory=/opt/xnight-staging
+ExecStart=/usr/bin/node server.js
+EnvironmentFile=/opt/xnight-staging/.env
+Environment=NODE_ENV=production
+Environment=NODE_OPTIONS=--max-old-space-size=512
+KillSignal=SIGTERM
+TimeoutStopSec=20
+Restart=always
+RestartSec=3
+LimitNOFILE=65535
+
+# Same hardening as prod, but writes only inside the staging dir.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/xnight-staging
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target
