@@ -4763,6 +4763,7 @@
     <link rel="stylesheet" href="/assets/xnight-redesign.css?v=11">
     <link rel="stylesheet" href="/assets/stories.css">
     <link rel="stylesheet" href="/assets/social-extras.css">
+    <link rel="stylesheet" href="/assets/comms.css">
     <link rel="stylesheet" href="/assets/xnight-obsidian.css">
     <link rel="stylesheet" href="/assets/mobile.css">
 </head>
@@ -20190,7 +20191,7 @@ function showDashboard(user) {
                     word-break: break-word;
                     white-space: pre-wrap;
                     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-                ">${m.text ? xnightRichText(m.text) + xnightLinkCards(m.text) : ''}${m.image ? `<img src="${m.image}" loading="lazy" decoding="async" onclick="openPostImageModal(this.src, event)" style="max-width: 100%; max-height: 240px; border-radius: 12px; margin-top: ${m.text ? '6px' : '0'}; display: block; object-fit: cover; cursor: pointer;">` : ''}</div>
+                ">${m.text ? xnightRichText(m.text) + xnightLinkCards(m.text) : ''}${m.image ? `<img src="${m.image}" loading="lazy" decoding="async" onclick="openPostImageModal(this.src, event)" style="max-width: 100%; max-height: 240px; border-radius: 12px; margin-top: ${m.text ? '6px' : '0'}; display: block; object-fit: cover; cursor: pointer;">` : ''}${window.xnVoiceHtml ? window.xnVoiceHtml(m) : ''}</div>
                 <div style="font-size: 10.5px; color: var(--text-muted); opacity: 0.85; margin-top: 2px; padding: 0 4px; display: inline-flex; align-items: center; gap: 3px;">
                     <span>${dateStr}</span>
                     <span class="msg-status-icon">${isMine ? getMessageStatusSvg(m) : ''}</span>
@@ -20305,7 +20306,7 @@ function showDashboard(user) {
                                     word-break: break-word;
                                     white-space: pre-wrap;
                                     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-                                ">${m.text ? xnightRichText(m.text) + xnightLinkCards(m.text) : ''}${m.image ? `<img src="${m.image}" loading="lazy" decoding="async" onclick="openPostImageModal(this.src, event)" style="max-width: 100%; max-height: 240px; border-radius: 12px; margin-top: ${m.text ? '6px' : '0'}; display: block; object-fit: cover; cursor: pointer;">` : ''}</div>
+                                ">${m.text ? xnightRichText(m.text) + xnightLinkCards(m.text) : ''}${m.image ? `<img src="${m.image}" loading="lazy" decoding="async" onclick="openPostImageModal(this.src, event)" style="max-width: 100%; max-height: 240px; border-radius: 12px; margin-top: ${m.text ? '6px' : '0'}; display: block; object-fit: cover; cursor: pointer;">` : ''}${window.xnVoiceHtml ? window.xnVoiceHtml(m) : ''}</div>
                                 <div style="font-size: 10.5px; color: var(--text-muted); opacity: 0.85; margin-top: 2px; padding: 0 4px; display: inline-flex; align-items: center; gap: 3px;">
                                     <span>${dateStr}</span>
                                     <span class="msg-status-icon">${isMine ? getMessageStatusSvg(m) : ''}</span>
@@ -20363,7 +20364,7 @@ function showDashboard(user) {
                                     word-break: break-word;
                                     white-space: pre-wrap;
                                     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-                                ">${m.text ? xnightRichText(m.text) + xnightLinkCards(m.text) : ''}${m.image ? `<img src="${m.image}" loading="lazy" decoding="async" onclick="openPostImageModal(this.src, event)" style="max-width: 100%; max-height: 240px; border-radius: 12px; margin-top: ${m.text ? '6px' : '0'}; display: block; object-fit: cover; cursor: pointer;">` : ''}</div>
+                                ">${m.text ? xnightRichText(m.text) + xnightLinkCards(m.text) : ''}${m.image ? `<img src="${m.image}" loading="lazy" decoding="async" onclick="openPostImageModal(this.src, event)" style="max-width: 100%; max-height: 240px; border-radius: 12px; margin-top: ${m.text ? '6px' : '0'}; display: block; object-fit: cover; cursor: pointer;">` : ''}${window.xnVoiceHtml ? window.xnVoiceHtml(m) : ''}</div>
                                 <div style="font-size: 10.5px; color: var(--text-muted); opacity: 0.85; margin-top: 2px; padding: 0 4px; display: inline-flex; align-items: center; gap: 3px;">
                                     <span>${dateStr}</span>
                                     <span class="msg-status-icon">${isMine ? getMessageStatusSvg(m) : ''}</span>
@@ -20589,6 +20590,8 @@ function showDashboard(user) {
         }
 
         let wsConnection = null;
+        // Lets add-on modules (assets/comms.js) send over the live socket.
+        window.xnWsSend = function (obj) { try { if (wsConnection && wsConnection.readyState === WebSocket.OPEN) { wsConnection.send(JSON.stringify(obj)); return true; } } catch (e) {} return false; };
         let wsReconnectTimer = null;
         let wsReconnectDelay = 1000;
 
@@ -20637,6 +20640,12 @@ function showDashboard(user) {
                             // Add-on modules (stories, polls) listen for their sections.
                             try { window.dispatchEvent(new CustomEvent('xn:data-changed', { detail: data })); } catch (e) {}
                             handleRealtimeDataChange(data).catch(() => {});
+                            return;
+                        }
+
+                        if (data.type === 'call') {
+                            // WebRTC call signalling — handled by assets/comms.js.
+                            try { window.dispatchEvent(new CustomEvent('xn:call', { detail: data })); } catch (e) {}
                             return;
                         }
 
@@ -24239,6 +24248,7 @@ function showDashboard(user) {
     <script src="/assets/reposts.js?v=2"></script>
     <script src="/assets/stories.js"></script>
     <script src="/assets/social-extras.js"></script>
+    <script src="/assets/comms.js"></script>
     <script src="/assets/topup.js?v=3"></script>
     <script src="/assets/admin-nft-grant-v1315.js?v=1317"></script>
     <script src="/assets/admin-numbers.js?v=2"></script>

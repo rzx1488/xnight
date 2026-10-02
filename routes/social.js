@@ -900,7 +900,10 @@ router.post('/send_message', requireAuth, rateLimit.write(), (req, res) => {
   // Text and an image only; DM images stay private data: URIs.
   const msgText = safe.text(incoming.text, 4000);
   const msgImage = safe.mediaOrNull(incoming.image, { allowData: true, externalize: false });
-  if (!msgText.trim() && !msgImage) {
+  // Voice messages: an audio data: URI kept private inline, like DM images.
+  const msgAudio = safe.mediaOrNull(incoming.audio, { allowData: true, externalize: false });
+  const voiceMs = helpers.toInt(incoming.audioMs, 0);
+  if (!msgText.trim() && !msgImage && !msgAudio) {
     return badRequest(res, 'Сообщение не может быть пустым');
   }
   const targetUser = helpers.findUserByLogin(receiver);
@@ -923,6 +926,7 @@ router.post('/send_message', requireAuth, rateLimit.write(), (req, res) => {
     receiver,
     text: msgText,
     image: msgImage,
+    ...(msgAudio ? { audio: msgAudio, audioMs: Math.min(voiceMs, 5 * 60 * 1000) } : {}),
     timestamp: Date.now(),
     createdAt: new Date().toISOString(),
     read: false,
