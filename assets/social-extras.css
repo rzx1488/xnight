@@ -133,6 +133,9 @@
 .xd-day small { font-size: 10px; font-weight: 600; opacity: .7; }
 .xd-day.is-done { color: var(--xn-accent-text, #b8adff); background: var(--xn-accent-soft, rgba(139, 123, 255, .12)); }
 .xd-day.is-today { color: #0b0918; background: linear-gradient(180deg, #a094ff, #6c5cf5); box-shadow: 0 6px 14px -6px rgba(139, 123, 255, .8); }
+.xd-day.is-milestone { color: #fbbf24; box-shadow: inset 0 0 0 1px rgba(251, 191, 36, .5); }
+.xd-day.is-today.is-milestone { color: #3a2a00; background: linear-gradient(180deg, #fcd34d, #f59e0b); box-shadow: 0 6px 14px -6px rgba(245, 158, 11, .8); }
+.xd-mile { display: inline-block; margin-top: 10px; padding: 3px 10px; border-radius: 999px; background: rgba(251, 191, 36, .16); color: #fbbf24; font-size: 12px; font-weight: 700; }
 @media (max-width: 600px) { .xd-card { margin: 8px 8px 0; } }
 
 /* ---------- Trends ---------- */

@@ -88,20 +88,56 @@ router.get('/polls/mine', requireAuth, (req, res) => {
 const DAY_MS = 24 * 3600 * 1000;
 const MSK_MS = 3 * 3600 * 1000;
 const dayOf = (ts) => Math.floor((ts + MSK_MS) / DAY_MS);
-const REWARDS = [10, 15, 20, 25, 30, 40, 60]; // day 1..7, then stays at 60
+
+// The streak never ends: it keeps counting for every consecutive day and
+// resets only when a day is missed. The first week ramps up; after that the
+// daily reward keeps growing by 10 each further week, capped so it cannot
+// wreck the economy. Every 7th day is a milestone with a one-time bonus.
+const WEEK1 = [10, 15, 20, 25, 30, 40, 60]; // days 1..7
+const DAILY_CAP = 150;
+const MILESTONE_EVERY = 7;
+
+function rewardFor(streak) {
+  const n = Math.max(1, streak);
+  const base = n <= WEEK1.length
+    ? WEEK1[n - 1]
+    : Math.min(DAILY_CAP, 60 + Math.floor((n - WEEK1.length) / 7) * 10);
+  const milestone = n % MILESTONE_EVERY === 0 ? n * 5 : 0;
+  return { base, milestone, total: base + milestone };
+}
+
+// A rolling window of seven days anchored on the upcoming day, so the strip
+// reads as never-ending.
+function strip(nextStreak) {
+  const start = Math.max(1, nextStreak - 3);
+  const out = [];
+  for (let n = start; n < start + 7; n += 1) {
+    out.push({
+      n,
+      reward: rewardFor(n).total,
+      milestone: n % MILESTONE_EVERY === 0,
+      state: n < nextStreak ? 'done' : (n === nextStreak ? 'today' : 'future'),
+    });
+  }
+  return out;
+}
 
 function dailyState(user, now = Date.now()) {
   const d = user.daily && typeof user.daily === 'object' ? user.daily : {};
   const today = dayOf(now);
   const claimedToday = d.day === today;
   const continues = d.day === today - 1;
-  const streak = claimedToday ? d.streak : (continues ? (d.streak || 0) + 1 : 1);
+  const nextStreak = claimedToday ? d.streak : (continues ? (d.streak || 0) + 1 : 1);
+  const r = rewardFor(nextStreak);
   return {
     available: !claimedToday,
     streak: claimedToday ? d.streak : (continues ? d.streak || 0 : 0),
-    nextStreak: streak,
-    reward: REWARDS[Math.min(streak, REWARDS.length) - 1],
-    rewards: REWARDS,
+    nextStreak,
+    reward: r.total,
+    base: r.base,
+    milestone: r.milestone,
+    best: helpers.toInt(d.best, 0),
+    strip: strip(nextStreak),
     nextAt: (today + 1) * DAY_MS - MSK_MS,
   };
 }
@@ -114,7 +150,8 @@ router.post('/daily/claim', requireAuth, rateLimit.write(), (req, res) => {
   const user = req.user;
   const st = dailyState(user);
   if (!st.available) return badRequest(res, 'Бонус уже получен сегодня, приходите завтра');
-  user.daily = { day: dayOf(Date.now()), streak: st.nextStreak };
+  const prevBest = helpers.toInt(user.daily && user.daily.best, 0);
+  user.daily = { day: dayOf(Date.now()), streak: st.nextStreak, best: Math.max(prevBest, st.nextStreak) };
   user.points = helpers.toInt(user.points, 0) + st.reward;
   db.save();
   ws.invalidate('users', { login: user.login, action: 'daily' });

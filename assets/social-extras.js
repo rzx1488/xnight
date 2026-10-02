@@ -294,14 +294,22 @@
       if (stories) stories.insertAdjacentElement('afterend', card);
       else feed.insertBefore(card, feed.firstChild);
     }
-    var days = d.rewards.map(function (r, i) {
-      var day = i + 1;
-      var cls = day < d.nextStreak ? ' is-done' : (day === Math.min(d.nextStreak, d.rewards.length) ? ' is-today' : '');
-      return '<span class="xd-day' + cls + '"><small>' + day + '</small>' + r + '</span>';
+    // A rolling 7-day window from the server, so the streak reads as endless.
+    var strip = Array.isArray(d.strip) ? d.strip : [];
+    var days = strip.map(function (s) {
+      var cls = s.state === 'done' ? ' is-done' : (s.state === 'today' ? ' is-today' : '');
+      if (s.milestone) cls += ' is-milestone';
+      return '<span class="xd-day' + cls + '" title="' + s.n + '-й день"><small>' + s.n + '</small>'
+        + (s.milestone ? '⭐' : s.reward) + '</span>';
     }).join('');
+    var sub = d.nextStreak > 1
+      ? '🔥 Серия ' + d.nextStreak + ' ' + plural(d.nextStreak, 'день', 'дня', 'дней') + ' подряд' + (d.best > d.nextStreak ? ' · рекорд ' + d.best : '')
+      : 'Заходите каждый день — серия и награда растут без конца';
+    var mile = d.milestone ? '<span class="xd-mile">+' + d.milestone + ' за ' + d.nextStreak + '-й день!</span>' : '';
     card.innerHTML = '<div class="xd-top"><div class="xd-gift" aria-hidden="true">🎁</div>'
-      + '<div class="xd-copy"><b>Ежедневный бонус</b><small>' + (d.nextStreak > 1 ? 'Серия ' + d.nextStreak + ' ' + plural(d.nextStreak, 'день', 'дня', 'дней') + ' подряд' : 'Заходите каждый день — награда растёт') + '</small></div>'
+      + '<div class="xd-copy"><b>Ежедневный бонус</b><small>' + sub + '</small></div>'
       + '<button type="button" class="submit-button xd-claim">+' + d.reward + ' nights</button></div>'
+      + mile
       + '<div class="xd-days">' + days + '</div>';
     card.querySelector('.xd-claim').onclick = async function () {
       this.disabled = true;
