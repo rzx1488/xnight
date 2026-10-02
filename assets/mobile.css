@@ -116,3 +116,10 @@ img, video, canvas { max-width: 100%; }
 @media (max-width: 600px) {
     #headerEditBackWrapper { justify-content: flex-start !important; }
 }
+@media (max-width: 600px) {
+    /* «Post as» chip fades out instead of a hard cut when the name is long. */
+    .tweet-actions-bar > div:first-child {
+        -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent);
+        mask-image: linear-gradient(90deg, #000 82%, transparent);
+    }
+}

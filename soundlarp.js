@@ -351,10 +351,10 @@
     var link = parse(s.url);
     if (!link) return '';
     return '<div class="sub-user-branch sl-profile-row"><a class="sl-profile" href="' + esc(link.href) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">'
-      + '<span class="sl-inline-ico">' + NOTE_SVG + '</span>'
-      + '<span class="sl-profile-copy"><small>' + (s.artist ? 'Артист в Soundlarp' : 'Soundlarp') + '</small><b>'
-      + esc(s.username ? '@' + s.username : (s.name || 'Профиль')) + '</b></span>'
-      + '<span class="sl-card-go">' + ARROW_SVG + '</span></a></div>';
+      + '<span class="sl-profile-ico">' + NOTE_SVG + '</span>'
+      + '<span class="sl-profile-copy">' + (s.artist ? 'Артист Soundlarp' : 'Soundlarp')
+      + '<span class="sl-profile-dot">·</span><b>' + esc(s.username ? '@' + s.username : (s.name || 'профиль')) + '</b></span>'
+      + '<span class="sl-profile-go" aria-hidden="true">↗</span></a></div>';
   }
 
   // Refresh the link state whenever the tab opens (it may have changed on Soundlarp).
