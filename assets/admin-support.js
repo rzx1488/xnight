@@ -167,7 +167,7 @@
     const start = () => {
         let me = null;
         try { me = typeof window.getActiveSession === 'function' ? window.getActiveSession() : null; } catch (_) { /* ignore */ }
-        if (!me || !me.isAdmin) return;
+        if (!me || typeof window.isStaffUser !== 'function' || !window.isStaffUser(me)) return;
         if (!hook()) {
             let tries = 0;
             const t = setInterval(() => { if (hook() || ++tries > 60) clearInterval(t); }, 250);

@@ -302,3 +302,22 @@ body.light-theme .adm-filter button.is-on { color: #fff; }
 .sup-reply { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--border-color); }
 .sup-reply textarea { flex: 1; resize: vertical; min-height: 44px; }
 .sup-badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 11px; align-items: center; justify-content: center; }
+
+/* Admin → «Роли» (assets/admin-roles.js) */
+.xn-roles { display: flex; flex-direction: column; gap: 12px; padding: 4px 0; }
+.xn-role-form { display: flex; gap: 8px; flex-wrap: wrap; }
+.xn-role-form input { flex: 1 1 180px; min-width: 0; }
+.xn-role-form select { flex: 0 1 170px; }
+.xn-role-hint { margin: 0; font-size: 13px; color: var(--text-muted); }
+.xn-role-list { display: flex; flex-direction: column; gap: 8px; }
+.xn-role-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--card-bg); }
+.xn-role-row img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex: none; }
+.xn-role-who { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.xn-role-who b, .xn-role-who small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xn-role-who small { color: var(--text-muted); }
+.xn-role-chip { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(148,163,184,.16); color: var(--text-main); white-space: nowrap; }
+.xn-role-chip.is-owner { background: rgba(245,158,11,.18); color: #f59e0b; }
+.xn-role-chip.is-lead { background: rgba(239,68,68,.16); color: #ef4444; }
+.xn-role-chip.is-admin { background: rgba(99,102,241,.18); color: #818cf8; }
+.xn-role-chip.is-moderator { background: rgba(16,185,129,.16); color: #10b981; }
+.adm-tabs > button.xn-tab-hidden, .xn-tab-hidden { display: none !important; }

@@ -3949,7 +3949,7 @@
     <link rel="stylesheet" href="/assets/admin-numbers.css?v=1">
     <link rel="stylesheet" href="/assets/admin-shop.css?v=1">
     <link rel="stylesheet" href="/assets/admin-premium.css?v=2">
-    <link rel="stylesheet" href="/assets/admin-theme.css?v=4">
+    <link rel="stylesheet" href="/assets/admin-theme.css?v=7">
 <style id="xnight-gift-card-geometry-v1">
 /*
  * XNIGHT Gift Card Geometry v1
@@ -11119,7 +11119,7 @@
                     if (shouldRenderSurface('publics', ['publics', 'users'])) renderPublicsTab();
                 } else if (tabName === 'admin') {
                     headerTitle.textContent = getTranslation('navAdmin', 'Админ-панель');
-                    if (typeof renderAdminUsers === 'function') renderAdminUsers();
+                    if (getActiveSession()?.isAdmin && typeof renderAdminUsers === 'function') renderAdminUsers();
                 } else if (tabName === 'profile') {
                     headerTitle.textContent = getTranslation('profileBtn', 'Профиль');
                     renderProfileView();
@@ -11713,7 +11713,7 @@
             if (session) {
                 updateAvatarContainers(session);
                 const mobAdminBtn = document.getElementById('mobileDrawerBtnAdmin');
-                if (mobAdminBtn) mobAdminBtn.style.display = session.isAdmin ? 'flex' : 'none';
+                if (mobAdminBtn) mobAdminBtn.style.display = isStaffUser(session) ? 'flex' : 'none';
                 const mobCasinoAdmin = document.getElementById('mobileDrawerBtnCasinoAdmin');
                 if (mobCasinoAdmin) mobCasinoAdmin.style.display = session.isAdmin ? 'flex' : 'none';
             }
@@ -12459,7 +12459,7 @@
                                 <span class="post-author-name clickable-user" onclick="openUserProfile('${postAuthorHandle}')" style="font-weight: 700; color: var(--text-main); font-size: 15px;" ${authorColorStyle}>${getAdminBadgeHtml(postAuthorHandle, postAuthorU)}${getUserDisplayNameHtml(postAuthorHandle, post.authorName, postAuthorU)}${getVerifiedBadgeHtml(postAuthorHandle, postAuthorU)}</span>
                                 <span class="post-time" style="color: var(--text-muted); font-size: 14px;">· ${displayTime}</span>
                             </div>
-                            ${isMine ? `<button class="post-delete-btn" onclick="event.stopPropagation(); deletePostFromFeed('${post.id}')" title="Удалить пост">
+                            ${(isMine || canModeratePosts()) ? `<button class="post-delete-btn" onclick="event.stopPropagation(); deletePostFromFeed('${post.id}')" title="Удалить пост">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                             </button>` : ''}
                         </div>
@@ -14810,7 +14810,7 @@
 
         async function fetchAdminReports() {
             const me = getActiveSession();
-            if (!me || !me.isAdmin) return;
+            if (!isStaffUser(me)) return;
             try {
                 const res = await fetch('/api/admin/reports', {
                     method: 'POST',
@@ -14851,7 +14851,7 @@
 
         async function adminReportAction(reportId, action) {
             const me = getActiveSession();
-            if (!me || !me.isAdmin) return;
+            if (!isStaffUser(me)) return;
             try {
                 const res = await fetch('/api/admin/report_action', {
                     method: 'POST',
@@ -14983,9 +14983,9 @@ function showDashboard(user) {
 
             document.getElementById('mainContainer').classList.add('feed-mode');
             const adminBtn = document.getElementById('sidebarBtnAdmin');
-            if (adminBtn) adminBtn.style.display = user.isAdmin ? 'flex' : 'none';
+            if (adminBtn) adminBtn.style.display = isStaffUser(user) ? 'flex' : 'none';
             const mobAdminBtn = document.getElementById('mobileDrawerBtnAdmin');
-            if (mobAdminBtn) mobAdminBtn.style.display = user.isAdmin ? 'flex' : 'none';
+            if (mobAdminBtn) mobAdminBtn.style.display = isStaffUser(user) ? 'flex' : 'none';
             ['sidebarBtnCasinoAdmin', 'mobileDrawerBtnCasinoAdmin'].forEach(function (id) {
                 const el = document.getElementById(id);
                 if (el) el.style.display = user.isAdmin ? 'flex' : 'none';
@@ -15460,7 +15460,7 @@ function showDashboard(user) {
                         <span class="post-author-name clickable-user" onclick="openUserProfile('${postAuthorHandle}')" style="font-weight: 700; color: var(--text-main); font-size: 15px;" ${authorColorStyle}>${getAdminBadgeHtml(postAuthorHandle, postAuthorU)}${getUserDisplayNameHtml(postAuthorHandle, post.authorName, postAuthorU)}${getVerifiedBadgeHtml(postAuthorHandle, postAuthorU)}</span>
                         <span class="post-time" style="color: var(--text-muted); font-size: 14px;">· ${displayTime}</span>
                     </div>
-                    ${isMine ? `<button class="post-delete-btn" onclick="event.stopPropagation(); deletePostFromFeed('${post.id}')" title="Удалить пост">
+                    ${(isMine || canModeratePosts()) ? `<button class="post-delete-btn" onclick="event.stopPropagation(); deletePostFromFeed('${post.id}')" title="Удалить пост">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                     </button>` : ''}
                 </div>
@@ -15843,7 +15843,7 @@ function showDashboard(user) {
                                 <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a1 1 0 0 0 0-2H8a1 1 0 0 0 0 2h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/>
                             </svg>
                         </button>` : ''}
-                        ${isMine ? `<button class="post-delete-btn" onclick="event.stopPropagation(); deletePostFromFeed('${post.id}')" title="Удалить пост">
+                        ${(isMine || canModeratePosts()) ? `<button class="post-delete-btn" onclick="event.stopPropagation(); deletePostFromFeed('${post.id}')" title="Удалить пост">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                         </button>` : ''}
                     </div>
@@ -18563,7 +18563,7 @@ function showDashboard(user) {
                             </div>
                         </div>
                     </div>
-                    ${isMine ? `<button class="post-delete-btn" onclick="event.stopPropagation(); deletePostFromFeed('${post.id}')" title="Удалить пост">
+                    ${(isMine || canModeratePosts()) ? `<button class="post-delete-btn" onclick="event.stopPropagation(); deletePostFromFeed('${post.id}')" title="Удалить пост">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                     </button>` : ''}
                 </div>
@@ -18862,6 +18862,15 @@ function showDashboard(user) {
                 body: JSON.stringify({ postId: currentCommentPostId, comment: newComment })
             }).catch(() => { });
 
+        }
+
+        // Staff roles (lib/roles.js): moderators and up moderate posts and see the admin panel.
+        function isStaffUser(u) {
+            return !!(u && (u.isAdmin || ["moderator", "admin", "lead", "owner"].includes(u.role)));
+        }
+        window.isStaffUser = isStaffUser;
+        function canModeratePosts() {
+            try { return isStaffUser(getActiveSession()); } catch (e) { return false; }
         }
 
         function deletePostFromFeed(postId) {
@@ -19419,7 +19428,7 @@ function showDashboard(user) {
                 const displayTime = formatRelativeTime(post.createdAt || post.timestamp);
 
                 const isMyPost = me && (post.authorHandle || '').toLowerCase() === me.login.toLowerCase();
-                const canDelete = isAdmin || isOwner || isMyPost;
+                const canDelete = isAdmin || isOwner || isMyPost || canModeratePosts();
 
                 const postEl = document.createElement('div');
                 postEl.className = 'post-item';
@@ -24147,7 +24156,8 @@ function showDashboard(user) {
     <script src="/assets/admin-numbers.js?v=2"></script>
     <script src="/assets/admin-shop.js?v=1"></script>
     <script src="/assets/admin-premium.js?v=2"></script>
-    <script src="/assets/admin-support.js?v=1"></script>
+    <script src="/assets/admin-support.js?v=2"></script>
+    <script src="/assets/admin-roles.js?v=3"></script>
     <script src="/assets/admin-theme.js?v=3"></script>
 <script id="xnight-post-clipboard-paste-v1">
 (() => {
