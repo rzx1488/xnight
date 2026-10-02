@@ -152,6 +152,15 @@ const me = async (token) => (await get('/api/me', token)).data.user;
     r = await post('/api/username-market/list', { type: 'nft', handle: 'bennalt', price: 50 }, ben);
     assert.strictEqual(r.status, 200, `NFT username can be listed: ${JSON.stringify(r.data)}`);
 
+    // --- One public per person ---
+    r = await post('/api/create_public', { slug: 'annapub', name: 'Anna' }, ann);
+    assert.strictEqual(r.status, 200, `first public: ${JSON.stringify(r.data)}`);
+    r = await post('/api/create_public', { slug: 'annapub2', name: 'Anna 2' }, ann);
+    assert.strictEqual(r.status, 400, 'second public is refused');
+    r = await post('/api/create_public', { slug: 'bosspub1', name: 'Official' }, boss);
+    r = await post('/api/create_public', { slug: 'bosspub2', name: 'Official 2' }, boss);
+    assert.strictEqual(r.status, 200, 'site admins may own several');
+
     // --- Sign-in history: admins only ---
     await post('/api/login', { login: 'annaa1', password: 'Passw0rd!x' });
     r = await get('/api/admin/user_logins?login=annaa1', boss);
