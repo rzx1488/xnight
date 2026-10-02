@@ -95,13 +95,20 @@
 
   function renderCreated(t) {
     var body = q('body');
+    var tg = info.telegram || '';
     var instr = info.instructions
       ? esc(info.instructions).replace(/\n/g, '<br>')
-      : 'Реквизиты для оплаты пока не указаны. Напишите в поддержку — мы пришлём их и зачислим nights.';
+      : (tg ? 'Нажмите «Оплатить через Telegram» — откроется чат с <b>@' + esc(tg) + '</b>, там подскажут, как оплатить.'
+            : 'Реквизиты для оплаты пока не указаны. Напишите в поддержку — мы пришлём их и зачислим nights.');
+    var tgText = 'Здравствуйте! Хочу пополнить XNight: заявка ' + t.code + ', ' + t.nights + ' nights, ' + t.priceRub + ' ₽.';
+    var tgUrl = tg ? 'https://t.me/' + encodeURIComponent(tg) + '?text=' + encodeURIComponent(tgText) : '';
     body.innerHTML = '<div class="xn-topup-code"><small>Номер заявки</small><b>' + esc(t.code) + '</b></div>'
       + '<div class="xn-topup-total">К оплате: <b>' + fmt(t.priceRub) + ' ₽</b> за ' + fmt(t.nights) + ' nights</div>'
       + '<div class="xn-topup-instr">' + instr + '</div>'
-      + '<div class="xn-topup-note">Обязательно укажите <b>' + esc(t.code) + '</b> в комментарии к платежу. После проверки nights зачислятся, а вам придёт сообщение от @support.</div>'
+      + '<div class="xn-topup-note">Обязательно укажите номер <b>' + esc(t.code) + '</b> (в Telegram он уже вписан в сообщение). После проверки nights зачислятся, а вам придёт сообщение от @support.</div>'
+      + (tgUrl ? '<a class="submit-button xn-topup-tg" href="' + esc(tgUrl) + '" target="_blank" rel="noopener noreferrer">'
+        + '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.6 19.8c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6 13.4 1.1 11.9c-1.1-.3-1.1-1.1.2-1.6L20.6 2.9c.9-.3 1.7.2 1.3 1.4z"/></svg>'
+        + 'Оплатить через Telegram</a>' : '')
       + '<div style="display:flex;gap:10px;margin-top:12px">'
       + '<button type="button" class="profile-edit-btn" style="flex:1;padding:11px" data-t="copy">Скопировать номер</button>'
       + '<button type="button" class="submit-button" style="flex:1;margin:0" data-t="back">Готово</button></div>';
@@ -119,6 +126,7 @@
     try {
       var d = await api('POST', '/api/topup/request', { nights: n });
       info.instructions = d.instructions || info.instructions;
+      if (d.telegram) info.telegram = d.telegram;
       renderCreated(d.request);
     } catch (e) {
       msg(e.message, true);
