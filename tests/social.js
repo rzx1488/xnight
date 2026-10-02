@@ -81,6 +81,16 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     assert.deepStrictEqual(r.data.reactions, {}, 'same again removes it');
     assert.strictEqual((await post(`/api/posts/${pid}/react`, { emoji: '💩' }, b)).status, 400);
 
+    // Voice message (audio DM)
+    const TINY_AUDIO = 'data:audio/webm;base64,GkXfo0AAAAAAAAAA';
+    r = await post('/api/send_message', { receiver: 'bobby1', audio: TINY_AUDIO, audioMs: 3200 }, a);
+    assert.strictEqual(r.status, 200, 'voice message sent');
+    let dms = (await get('/api/direct_messages', b)).data;
+    const voice = dms.find((m) => m.audio);
+    assert.ok(voice && voice.audio.startsWith('data:audio/'), 'audio stored inline');
+    assert.strictEqual(voice.audioMs, 3200, 'duration kept');
+    assert.strictEqual((await post('/api/send_message', { receiver: 'bobby1' }, a)).status, 400, 'empty message refused');
+
     // Daily bonus
     r = await get('/api/daily', a);
     assert.strictEqual(r.data.available, true);
