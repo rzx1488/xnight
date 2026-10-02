@@ -11,6 +11,7 @@
  *   GET  /api/trends                        hashtags of the last 7 days
  */
 
+const crypto = require('crypto');
 const express = require('express');
 
 const db = require('../lib/db');
@@ -183,6 +184,28 @@ router.get('/trends', (req, res) => {
     .slice(0, 10);
   trendCache = { at: Date.now(), data: { success: true, trends: list } };
   res.json(trendCache.data);
+});
+
+// ---------------------------------------------------------------- TURN creds
+// Ephemeral WebRTC ICE servers. STUN is always returned; a TURN relay is added
+// only when TURN_HOST + TURN_SECRET are configured. Credentials are short-lived
+// HMAC pairs (coturn `use-auth-secret`), so they cannot be reused if scraped.
+router.get('/turn', requireAuth, (req, res) => {
+  const stun = String(process.env.STUN_URLS || 'stun:stun.l.google.com:19302,stun:stun1.l.google.com:19302')
+    .split(',').map((u) => u.trim()).filter(Boolean);
+  const iceServers = [{ urls: stun }];
+
+  const host = String(process.env.TURN_HOST || '').trim();
+  const secret = String(process.env.TURN_SECRET || '').trim();
+  if (host && secret) {
+    const ttl = Math.max(60, Number(process.env.TURN_TTL) || 3600);
+    const username = `${Math.floor(Date.now() / 1000) + ttl}:${helpers.normHandle(req.user.login)}`;
+    const credential = crypto.createHmac('sha1', secret).update(username).digest('base64');
+    const urls = [`turn:${host}:3478?transport=udp`, `turn:${host}:3478?transport=tcp`];
+    if (process.env.TURN_TLS === 'true') urls.push(`turns:${host}:5349?transport=tcp`);
+    iceServers.push({ urls, username, credential });
+  }
+  res.json({ success: true, iceServers });
 });
 
 module.exports = router;
