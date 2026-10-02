@@ -105,7 +105,7 @@
             <div class="adm-stats" data-r="stats"></div>
             <div class="adm-filter" data-r="filter">
                 <button type="button" data-f="all">Все</button>
-                <button type="button" data-f="admins">Админы</button>
+                <button type="button" data-f="admins">Персонал</button>
                 <button type="button" data-f="premium">Premium</button>
                 <button type="button" data-f="online">В сети</button>
                 <button type="button" data-f="banned">Бан</button>
@@ -121,12 +121,48 @@
         if (search) search.classList.add('adm-search');
     }
 
+    // Staff roles (lib/roles.js). The picker offers only what the viewer may
+    // grant (GET /api/admin/me → assignable, loaded by admin-roles.js).
+    const ROLES = { owner: 'Владелец', lead: 'Руководитель', admin: 'Админ', moderator: 'Модератор' };
+    const roleOf = (u) => (u && ROLES[u.role] ? u.role : (u && u.isAdmin ? 'lead' : ''));
+
+    function roleControl(u, safe) {
+        const staff = window.xnStaff;
+        const role = roleOf(u);
+        const mine = staff && String(u.login || '').toLowerCase() === String((window.getActiveSession && window.getActiveSession() || {}).login || '').toLowerCase();
+        const can = staff && !mine && role !== 'owner' && (!role || staff.assignable.includes(role)) && staff.assignable.length;
+        if (!can) return role ? `<span class="adm-act is-locked">` + svg('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', 14) + ROLES[role] + '</span>' : '';
+        const opts = ['<option value="">Без роли</option>']
+            .concat(staff.assignable.map((r) => `<option value="${r}"${r === role ? ' selected' : ''}>${ROLES[r]}</option>`));
+        return `<label class="adm-act adm-role-pick${role ? '' : ' is-accent'}" title="Роль">${svg('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', 14)}<select onchange="admSetRole('${safe}', this)" data-was="${role}">${opts.join('')}</select></label>`;
+    }
+
+    window.admSetRole = async function (login, sel) {
+        const role = sel.value;
+        const was = sel.dataset.was || '';
+        const text = role ? `Назначить @${login} роль «${ROLES[role]}»?` : `Снять роль с @${login}?`;
+        if (!confirm(text)) { sel.value = was; return; }
+        sel.disabled = true;
+        try {
+            const res = await fetch('/api/admin/set_role', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ login, role }) });
+            const d = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(d.error || 'Ошибка ' + res.status);
+            if (typeof window.showCustomMessage === 'function') window.showCustomMessage(role ? `@${login}: ${ROLES[role]}` : `@${login}: роль снята`);
+            if (typeof window.fetchAdminUsers === 'function') await window.fetchAdminUsers();
+            else window.renderAdminUsers();
+        } catch (e) {
+            sel.value = was;
+            sel.disabled = false;
+            if (typeof window.showCustomMessage === 'function') window.showCustomMessage(e.message, true);
+        }
+    };
+
     function userCard(u) {
         const login = String(u.login || '');
         const safe = esc(login).replace(/'/g, '&#39;');
         const owner = login.toLowerCase() === OWNER;
         const chips = [
-            u.isAdmin ? '<span class="adm-chip is-admin">Админ</span>' : '',
+            roleOf(u) ? `<span class="adm-chip is-role-${roleOf(u)}">${ROLES[roleOf(u)]}</span>` : '',
             isPremium(u) ? '<span class="adm-chip is-premium">Premium</span>' : '',
             u.isBanned ? '<span class="adm-chip is-banned">Бан</span>' : '',
             isOnline(u) ? '<span class="adm-chip is-online">в сети</span>' : '',
@@ -148,8 +184,7 @@
                 <button type="button" class="adm-act" onclick="openGrantBadgesModal('${safe}')">${svg('<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>', 14)}Значки</button>
                 <button type="button" class="adm-act" onclick="admOpenLogins('${safe}')">${svg('<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>', 14)}Входы</button>
                 <button type="button" class="adm-act" onclick="admOpenPremium('${safe}')">${svg('<path d="M12 3l2.4 5.6L20 9.3l-4.3 3.9 1.2 5.8L12 16l-4.9 3 1.2-5.8L4 9.3l5.6-.7z"/>', 14)}Premium</button>
-                ${owner && u.isAdmin ? '<span class="adm-act is-locked">Главный админ</span>'
-                    : `<button type="button" class="adm-act${u.isAdmin ? '' : ' is-accent'}" onclick="${act('toggle_admin')}">${svg('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', 14)}${u.isAdmin ? 'Снять админа' : 'Дать админа'}</button>`}
+                ${roleControl(u, safe)}
                 ${owner ? '<span class="adm-act is-locked">Защищён</span>'
                     : `<button type="button" class="adm-act ${u.isBanned ? 'is-good' : 'is-warn'}" onclick="${act('toggle_ban')}">${svg('<circle cx="12" cy="12" r="9"/><path d="M5.7 5.7l12.6 12.6"/>', 14)}${u.isBanned ? 'Разбанить' : 'Забанить'}</button>
                        <button type="button" class="adm-act is-danger" onclick="${act('delete_user')}" title="Удалить аккаунт">${svg('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>', 14)}</button>`}
@@ -226,7 +261,7 @@
         const q = (document.getElementById('adminUserSearch')?.value || '').toLowerCase().trim().replace(/^@/, '');
         const tests = {
             all: () => true,
-            admins: (u) => u.isAdmin,
+            admins: (u) => !!roleOf(u),
             premium: isPremium,
             online: isOnline,
             banned: (u) => u.isBanned,
@@ -243,7 +278,7 @@
             stats.innerHTML = [
                 ['Всего', all.length],
                 ['В сети', n(isOnline)],
-                ['Админы', n((u) => u.isAdmin)],
+                ['Персонал', n((u) => !!roleOf(u))],
                 ['Premium', n(isPremium)],
                 ['Бан', n((u) => u.isBanned)],
             ].map(([k, v]) => `<div class="adm-stat"><span>${k}</span><b>${fmt(v)}</b></div>`).join('');

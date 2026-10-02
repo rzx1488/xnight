@@ -164,6 +164,8 @@
         if (!me || typeof window.isStaffUser !== 'function' || !window.isStaffUser(me)) return;
         try { staff = await api('/me'); } catch (_) { return; }
         window.xnStaff = staff;
+        // User cards show a role picker once we know what this viewer may grant.
+        try { if (staff.can && staff.can.full && typeof window.renderAdminUsers === 'function') window.renderAdminUsers(); } catch (_) { /* not mounted yet */ }
         if (!hook()) {
             let tries = 0;
             const t = setInterval(() => { if (hook() || ++tries > 60) clearInterval(t); }, 250);
