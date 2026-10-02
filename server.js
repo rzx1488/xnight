@@ -106,6 +106,9 @@ app.use((req, res, next) => {
 // Resolve the session token into req.user for every request.
 app.use(auth.attachUser);
 
+// Gift art, fonts and QR codes through our domain (see lib/extProxy.js).
+app.use('/ext', require('./lib/extProxy').router());
+
 // Compress larger JSON responses (/api/db is the big one).
 app.use('/api', fastStatic.compressJson());
 
