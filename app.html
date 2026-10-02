@@ -4742,6 +4742,7 @@
 </style>
 
     <link rel="stylesheet" href="/assets/xnight-redesign.css?v=11">
+    <link rel="stylesheet" href="/assets/mobile.css">
 </head>
 
 <body>
@@ -12080,6 +12081,7 @@
 
         function selectLanguageOption(langCode, labelText) {
             localStorage.setItem('xnight_language', langCode);
+            localStorage.setItem('xnight_language_chosen', '1');
             setLanguage(langCode);
             const lbl = document.getElementById('languageSelectLabel');
             if (lbl) lbl.textContent = labelText;
@@ -21993,16 +21995,13 @@ function showDashboard(user) {
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            let savedLang = localStorage.getItem('xnight_language');
+            // Russian unless the user picked another language in settings: the
+            // translations are partial, and a phone set to English used to get
+            // a half-English interface.
+            let savedLang = localStorage.getItem('xnight_language_chosen') ? localStorage.getItem('xnight_language') : null;
             if (!savedLang) {
                 const me = typeof getActiveSession === 'function' ? getActiveSession() : null;
-                if (me && me.language) {
-                    savedLang = me.language;
-                } else {
-                    const browserLang = (navigator.language || '').substring(0, 2).toLowerCase();
-                    if (browserLang === 'uk' || browserLang === 'en') savedLang = browserLang;
-                    else savedLang = 'ru';
-                }
+                savedLang = (me && me.language) || 'ru';
             }
             setLanguage(savedLang);
         });
