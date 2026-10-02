@@ -1136,6 +1136,13 @@ router.post('/create_public', requireAuth, rateLimit.write(), (req, res) => {
   }
 
   const owner = helpers.normHandle(req.user.login);
+  // One channel per person (site admins may run several official ones).
+  if (!req.user.isAdmin) {
+    const owned = (doc.publics || []).find((p) => helpers.normHandle(p.ownerHandle) === owner);
+    if (owned) {
+      return badRequest(res, `У вас уже есть паблик @${owned.slug}. Владеть можно только одним пабликом.`, { code: 'public_limit' });
+    }
+  }
   const wantedId = Number(incoming.id);
   const pub = {
     id: Number.isSafeInteger(wantedId) && wantedId > 0
