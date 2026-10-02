@@ -93,16 +93,16 @@ const dayOf = (ts) => Math.floor((ts + MSK_MS) / DAY_MS);
 // resets only when a day is missed. The first week ramps up; after that the
 // daily reward keeps growing by 10 each further week, capped so it cannot
 // wreck the economy. Every 7th day is a milestone with a one-time bonus.
-const WEEK1 = [10, 15, 20, 25, 30, 40, 60]; // days 1..7
-const DAILY_CAP = 150;
+const WEEK1 = [5, 7, 10, 12, 15, 20, 30]; // days 1..7
+const DAILY_CAP = 60;
 const MILESTONE_EVERY = 7;
 
 function rewardFor(streak) {
   const n = Math.max(1, streak);
   const base = n <= WEEK1.length
     ? WEEK1[n - 1]
-    : Math.min(DAILY_CAP, 60 + Math.floor((n - WEEK1.length) / 7) * 10);
-  const milestone = n % MILESTONE_EVERY === 0 ? n * 5 : 0;
+    : Math.min(DAILY_CAP, 30 + Math.floor((n - WEEK1.length) / 7) * 5);
+  const milestone = n % MILESTONE_EVERY === 0 ? n * 2 : 0;
   return { base, milestone, total: base + milestone };
 }
 
