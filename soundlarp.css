@@ -190,23 +190,26 @@ body.light-theme .sl-pill { background: rgba(255, 255, 255, .95); }
 .sl-profile {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    height: 46px;
-    padding: 0 14px 0 6px;
+    gap: 7px;
+    max-width: 100%;
+    height: 32px;
+    padding: 0 12px 0 10px;
     border-radius: 999px;
-    border: 1px solid rgba(168, 85, 247, .4);
-    background: linear-gradient(100deg, rgba(236, 72, 153, .12), rgba(124, 58, 237, .07) 70%, transparent);
-    color: var(--text-main) !important;
+    border: 1px solid var(--border-color);
+    background: transparent;
+    color: var(--text-muted) !important;
+    font-size: 13px;
+    font-weight: 600;
     text-decoration: none !important;
-    transition: border-color .15s ease, transform .15s ease;
+    transition: border-color .15s ease, color .15s ease, background-color .15s ease;
 }
-.sl-profile:hover { border-color: rgba(192, 132, 252, .8); transform: translateY(-1px); }
-.sl-profile .sl-inline-ico { width: 34px; height: 34px; border-radius: 11px; }
-.sl-profile .sl-inline-ico svg { width: 17px; height: 17px; }
-.sl-profile-copy { display: flex; flex-direction: column; gap: 3px; }
-.sl-profile-copy small { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); line-height: 1; }
-.sl-profile-copy b { font-size: 14.5px; font-weight: 800; line-height: 1; }
-.sl-profile .sl-card-go { width: 16px; height: 16px; }
+.sl-profile:hover { color: var(--text-main) !important; border-color: rgba(192, 132, 252, .45); background: rgba(168, 85, 247, .06); }
+.sl-profile-ico { display: inline-grid; place-items: center; width: 16px; height: 16px; color: #c084fc; flex: none; }
+.sl-profile-ico svg { width: 14px; height: 14px; }
+.sl-profile-copy { display: inline-flex; align-items: center; gap: 5px; min-width: 0; white-space: nowrap; }
+.sl-profile-copy b { color: var(--text-main); font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+.sl-profile-dot { opacity: .5; }
+.sl-profile-go { font-size: 12px; opacity: .55; flex: none; }
 
 /* «Войти в Soundlarp через xnight?» — asked inside the messenger, not in the frame */
 .sl-consent {
