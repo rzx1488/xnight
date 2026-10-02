@@ -321,3 +321,14 @@ body.light-theme .adm-filter button.is-on { color: #fff; }
 .xn-role-chip.is-admin { background: rgba(99,102,241,.18); color: #818cf8; }
 .xn-role-chip.is-moderator { background: rgba(16,185,129,.16); color: #10b981; }
 .adm-tabs > button.xn-tab-hidden, .xn-tab-hidden { display: none !important; }
+
+/* Role chip and picker on user cards */
+.adm-chip.is-role-owner { background: rgba(245, 158, 11, .16); color: #f59e0b; }
+.adm-chip.is-role-lead { background: rgba(239, 68, 68, .14); color: #f87171; }
+.adm-chip.is-role-admin { background: rgba(99, 102, 241, .18); color: #818cf8; }
+.adm-chip.is-role-moderator { background: rgba(16, 185, 129, .14); color: #10b981; }
+.adm-role-pick { position: relative; cursor: pointer; }
+.adm-role-pick select { appearance: none; -webkit-appearance: none; background: transparent; border: 0; color: inherit; font: inherit; font-weight: 700; padding: 0 16px 0 0; cursor: pointer; outline: none; }
+.adm-role-pick::after { content: ''; position: absolute; right: 12px; top: 50%; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-70%) rotate(45deg); pointer-events: none; opacity: .7; }
+.adm-role-pick select option { color: #111; }
+.adm-role-pick:focus-within { outline: 2px solid var(--xn-accent, #8b5cf6); outline-offset: 2px; }
