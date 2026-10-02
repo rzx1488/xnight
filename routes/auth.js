@@ -166,7 +166,9 @@ router.post('/login', rateLimit.login(), asyncRoute(async (req, res) => {
       pending2fa: issuePending2fa(user),
       totp: Boolean(user.twoFactorEnabled && user.twoFactorCode),
       questions: hasQuestions ? user.secQuestions.map((q) => q.q || '') : [],
-      user: helpers.sanitizeUser(user, user),
+      // Pre-2FA: expose only what the 2FA screen needs, not the full self
+      // profile (which includes e-mail). The second factor is not passed yet.
+      user: { login: user.login, name: user.name || user.login, avatarImg: user.avatarImg || null },
     });
   }
 
@@ -586,7 +588,9 @@ router.post('/qr/status', (req, res) => {
       pending2fa: issuePending2fa(user),
       totp: Boolean(user.twoFactorEnabled && user.twoFactorCode),
       questions: hasQuestions ? user.secQuestions.map((q) => q.q || '') : [],
-      user: helpers.sanitizeUser(user, user),
+      // Pre-2FA: expose only what the 2FA screen needs, not the full self
+      // profile (which includes e-mail). The second factor is not passed yet.
+      user: { login: user.login, name: user.name || user.login, avatarImg: user.avatarImg || null },
     });
   }
 
