@@ -642,6 +642,18 @@ router.post('/posts', requireAuth, rateLimit.write(), (req, res) => {
     return badRequest(res, 'Пост не может быть пустым');
   }
 
+  // Optional poll: the post text is the question, 2–6 answers.
+  let poll = null;
+  if (body.poll && Array.isArray(body.poll.options)) {
+    const options = body.poll.options
+      .map((o) => safe.text(typeof o === 'string' ? o : o && o.text, 80).trim())
+      .filter(Boolean)
+      .slice(0, 6);
+    if (options.length < 2) return badRequest(res, 'В опросе нужно минимум два варианта');
+    if (!text) return badRequest(res, 'Напишите вопрос для опроса');
+    poll = { options: options.map((t) => ({ text: t })), counts: options.map(() => 0), total: 0 };
+  }
+
   let publicId = null;
   if (body.publicId != null && body.publicId !== '') {
     const pub = (doc.publics || []).find((p) => String(p.id) === String(body.publicId));
@@ -671,6 +683,7 @@ router.post('/posts', requireAuth, rateLimit.write(), (req, res) => {
     comments: 0,
     commentsList: [],
     views: [helpers.normHandle(req.user.login)],
+    ...(poll ? { poll } : {}),
     timestamp: now,
     createdAt: new Date(now).toISOString(),
   };
