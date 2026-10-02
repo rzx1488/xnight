@@ -17,9 +17,6 @@
     <meta charset="UTF-8">
     <meta name="robots" content="noindex, nofollow">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
     <title>XNight - Платформа</title>
     <script>
         // XNIGHT v1.30: Automatic cache buster & instant client sync.
@@ -53,26 +50,27 @@
     <link rel="stylesheet" href="/profile-v21-ui.css?v=1300">
     <link rel="stylesheet" href="/profile-v32-social.css?v=1450">
     <link rel="stylesheet" href="/profile-v33-dynamics.css?v=1300">
-    <script src="/xnight-ui.js?v=1300"></script>
+    <script src="/xnight-ui.js?v=1300" defer></script>
     <!-- Saved Messages, collectible backdrops, sticker loading. -->
-    <script src="/xnight-gifts.js?v=1300"></script>
+    <script src="/xnight-gifts.js?v=1300" defer></script>
     <link rel="stylesheet" href="/anon-numbers.css?v=3">
-    <script src="/anon-numbers.js?v=7"></script>
+    <script src="/anon-numbers.js?v=7" defer></script>
     <link rel="stylesheet" href="/premium.css?v=2">
-    <script src="/premium.js?v=2"></script>
+    <script src="/premium.js?v=2" defer></script>
     <link rel="stylesheet" href="/soundlarp.css?v=4">
-    <script src="/soundlarp.js?v=6"></script>
-    <script src="/assets/gift-perf.js?v=1"></script>
+    <script src="/soundlarp.js?v=6" defer></script>
+    <script src="/assets/gift-perf.js?v=1" defer></script>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Fonts do not block the first paint; text shows in the fallback until they arrive. -->
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet">
+        rel="stylesheet" media="print" onload="this.media='all'">
 
     <!-- Lottie Player script -->
-    <script src="https://unpkg.com/@lottiefiles/lottie-player@2.0.8/dist/lottie-player.js"></script>
+    <script src="/assets/vendor/lottie-player-2.0.8.js" defer></script>
 
     <style>
         * {
