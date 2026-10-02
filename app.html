@@ -70,7 +70,26 @@
         rel="stylesheet" media="print" onload="this.media='all'">
 
     <!-- Lottie Player script -->
-    <script src="/assets/vendor/lottie-player-2.0.8.js" defer></script>
+    <!-- Lottie (stickers, animated gifts) is ~1.7 s of CPU on a phone: it loads
+         after the page has painted. <lottie-player> tags upgrade when it lands. -->
+    <link rel="preload" href="/assets/vendor/lottie-player-2.0.8.js" as="script">
+    <script>
+        (function () {
+            var started = false;
+            function loadLottie() {
+                if (started) return;
+                started = true;
+                var s = document.createElement('script');
+                s.src = document.querySelector('link[href*="lottie-player"]').getAttribute('href');
+                document.head.appendChild(s);
+            }
+            window.__xnLoadLottie = loadLottie;
+            window.addEventListener('load', function () {
+                if ('requestIdleCallback' in window) requestIdleCallback(loadLottie, { timeout: 1500 });
+                else setTimeout(loadLottie, 300);
+            });
+        })();
+    </script>
 
     <style>
         * {
