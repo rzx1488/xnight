@@ -1136,11 +1136,18 @@ router.post('/create_public', requireAuth, rateLimit.write(), (req, res) => {
   }
 
   const owner = helpers.normHandle(req.user.login);
-  // One channel per person (site admins may run several official ones).
+  // One channel per person, three with Premium (site admins may run more).
   if (!req.user.isAdmin) {
-    const owned = (doc.publics || []).find((p) => helpers.normHandle(p.ownerHandle) === owner);
-    if (owned) {
-      return badRequest(res, `У вас уже есть паблик @${owned.slug}. Владеть можно только одним пабликом.`, { code: 'public_limit' });
+    const limit = premium.isActive(req.user) ? 3 : 1;
+    const owned = (doc.publics || []).filter((p) => helpers.normHandle(p.ownerHandle) === owner);
+    if (owned.length >= limit) {
+      return badRequest(
+        res,
+        limit > 1
+          ? `С Premium можно владеть ${limit} пабликами — у вас уже ${owned.length}.`
+          : `У вас уже есть паблик @${owned[0].slug}. Владеть можно одним пабликом, с Premium — тремя.`,
+        { code: 'public_limit', limit },
+      );
     }
   }
   const wantedId = Number(incoming.id);

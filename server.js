@@ -365,6 +365,7 @@ const server = http.createServer(app);
 const wss = ws.setup(server);
 
 db.load();
+require('./lib/support').ensureSupportUser();
 require('./lib/sanitizeDb').run();
 sessions.sweep();
 

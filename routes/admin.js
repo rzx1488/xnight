@@ -165,6 +165,66 @@ function withLastLogin(u, viewer) {
   return { ...helpers.sanitizeUser(u, viewer), lastLogin: last };
 }
 
+// ---------------------------------------------------------------------------
+// Support inbox: conversations with @support, answered by site admins
+// ---------------------------------------------------------------------------
+const support = require('../lib/support');
+
+router.get('/support/threads', (req, res) => {
+  res.json({ success: true, threads: support.threads() });
+});
+
+router.get('/support/thread', (req, res) => {
+  const login = helpers.normHandle(req.query.login);
+  const user = helpers.findUserByLogin(login);
+  if (!user) return res.status(404).json({ error: 'Пользователь не найден' });
+  const messages = support.messagesWith(login);
+  // Opening the thread marks the user's messages as read by support.
+  let changed = false;
+  for (const m of messages) {
+    if (helpers.normHandle(m.sender) === login && !m.read) { m.read = true; changed = true; }
+  }
+  if (changed) {
+    db.save();
+    ws.deliverMessagesRead(login, support.SUPPORT_LOGIN);
+  }
+  return res.json({
+    success: true,
+    user: { login: user.login, name: user.name || user.login, email: user.email || '', id: user.id },
+    messages: messages.map((m) => ({
+      id: m.id, sender: m.sender, text: m.text || '', image: m.image || null, timestamp: m.timestamp, read: !!m.read,
+    })),
+  });
+});
+
+router.post('/support/reply', (req, res) => {
+  const doc = db.get();
+  const login = helpers.normHandle(req.body.login);
+  const user = helpers.findUserByLogin(login);
+  if (!user || support.isSupportLogin(login)) return res.status(404).json({ error: 'Пользователь не найден' });
+  const text = String(req.body.text || '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, 4000);
+  if (!text) return res.status(400).json({ error: 'Пустой ответ' });
+  const message = {
+    id: `m_${Date.now()}_${Math.random().toString(16).slice(2, 10)}`,
+    sender: support.SUPPORT_LOGIN,
+    receiver: login,
+    text,
+    image: null,
+    timestamp: Date.now(),
+    createdAt: new Date().toISOString(),
+    read: false,
+    supportAgent: helpers.normHandle(req.user.login),
+  };
+  doc.directMessages.push(message);
+  db.save();
+  ws.deliverDirectMessage(message);
+  ws.invalidate('directMessages', { participants: [support.SUPPORT_LOGIN, login], action: 'created' }, {
+    logins: [support.SUPPORT_LOGIN, login],
+  });
+  helpers.addAuditLog(req.user.login, 'support_reply', login, text.slice(0, 80));
+  return res.json({ success: true, message: { id: message.id, sender: message.sender, text, timestamp: message.timestamp, read: false } });
+});
+
 // Sign-in history and active sessions of one account.
 router.get('/user_logins', (req, res) => {
   const target = helpers.findUserByLogin(helpers.normHandle(req.query.login));

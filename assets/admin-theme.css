@@ -277,3 +277,28 @@ body.light-theme .adm-filter button.is-on { color: #fff; }
 .adm-login-row b { display: block; font-size: 14px; color: var(--text-main); }
 .adm-login-row small { font-size: 12.5px; color: var(--text-muted); }
 .adm-login-row > span { flex: none; font-size: 12.5px; color: var(--text-muted); text-align: right; }
+
+/* Support inbox */
+.sup-wrap { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 12px; min-height: 420px; }
+@media (max-width: 760px) { .sup-wrap { grid-template-columns: 1fr; } }
+.sup-list { display: flex; flex-direction: column; gap: 6px; max-height: 70vh; overflow-y: auto; }
+.sup-item { text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-main); cursor: pointer; }
+.sup-item.is-open { border-color: var(--xn-accent, #8b7bff); }
+.sup-item.is-unread b { color: var(--xn-accent-text, #b8adff); }
+.sup-item-top { display: flex; justify-content: space-between; gap: 8px; }
+.sup-item-top small, .sup-item-sub { font-size: 12px; color: var(--text-muted); }
+.sup-item-sub em { font-style: normal; color: #f87171; font-weight: 700; }
+.sup-item-text { font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sup-thread { display: flex; flex-direction: column; border: 1px solid var(--border-color); border-radius: 14px; background: var(--card-bg); min-height: 420px; }
+.sup-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--border-color); }
+.sup-head small { color: var(--text-muted); font-size: 12.5px; }
+.sup-head .adm-act { margin-left: auto; }
+.sup-msgs { flex: 1; overflow-y: auto; max-height: 55vh; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.sup-msg { display: flex; flex-direction: column; align-items: flex-start; }
+.sup-msg.is-mine { align-items: flex-end; }
+.sup-bubble { max-width: 78%; padding: 8px 12px; border-radius: 14px; background: var(--input-bg); border: 1px solid var(--border-color); color: var(--text-main); white-space: pre-wrap; word-break: break-word; font-size: 14px; }
+.sup-msg.is-mine .sup-bubble { background: var(--xn-accent, #8b7bff); color: #fff; border-color: transparent; }
+.sup-msg small { font-size: 11px; color: var(--text-muted); margin: 2px 4px 0; }
+.sup-reply { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--border-color); }
+.sup-reply textarea { flex: 1; resize: vertical; min-height: 44px; }
+.sup-badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 11px; align-items: center; justify-content: center; }

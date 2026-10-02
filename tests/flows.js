@@ -157,9 +157,37 @@ const me = async (token) => (await get('/api/me', token)).data.user;
     assert.strictEqual(r.status, 200, `first public: ${JSON.stringify(r.data)}`);
     r = await post('/api/create_public', { slug: 'annapub2', name: 'Anna 2' }, ann);
     assert.strictEqual(r.status, 400, 'second public is refused');
+    r = await post('/api/admin/premium/grant', { login: 'annaa1', days: 30 }, boss);
+    assert.strictEqual(r.status, 200, 'grant premium');
+    r = await post('/api/create_public', { slug: 'annapub2', name: 'Anna 2' }, ann);
+    assert.strictEqual(r.status, 200, 'Premium: second public');
+    r = await post('/api/create_public', { slug: 'annapub3', name: 'Anna 3' }, ann);
+    assert.strictEqual(r.status, 200, 'Premium: third public');
+    r = await post('/api/create_public', { slug: 'annapub4', name: 'Anna 4' }, ann);
+    assert.strictEqual(r.status, 400, 'Premium: fourth is refused');
     r = await post('/api/create_public', { slug: 'bosspub1', name: 'Official' }, boss);
     r = await post('/api/create_public', { slug: 'bosspub2', name: 'Official 2' }, boss);
     assert.strictEqual(r.status, 200, 'site admins may own several');
+
+    // --- Support inbox ---
+    r = await get('/api/users/support', ben);
+    assert.ok(r.data.user && r.data.user.isVerified, '@support exists');
+    r = await post('/api/send_message', { receiver: 'support', text: 'помогите с входом' }, ben);
+    assert.strictEqual(r.status, 200, 'user writes to support');
+    r = await get('/api/admin/support/threads', boss);
+    const th = (r.data.threads || []).find((t) => t.login === 'benny1');
+    assert.ok(th && th.unread === 1, 'admin sees the new conversation');
+    r = await get('/api/admin/support/threads', ben);
+    assert.strictEqual(r.status, 403, 'only admins read the support inbox');
+    r = await get('/api/admin/support/thread?login=benny1', boss);
+    assert.ok(r.data.messages.some((m) => m.text === 'помогите с входом'), 'thread content');
+    r = await post('/api/admin/support/reply', { login: 'benny1', text: 'Здравствуйте! Сейчас поможем.' }, boss);
+    assert.strictEqual(r.status, 200, 'admin replies');
+    const benDms = (await get('/api/direct_messages', ben)).data;
+    const benList = Array.isArray(benDms) ? benDms : (benDms.messages || benDms.directMessages || []);
+    assert.ok(benList.some((m) => m.sender === 'support' && /Сейчас поможем/.test(m.text)), 'user receives the reply from @support');
+    r = await get('/api/admin/support/threads', boss);
+    assert.strictEqual(r.data.threads.find((t) => t.login === 'benny1').unread, 0, 'opened thread is read');
 
     // --- Sign-in history: admins only ---
     await post('/api/login', { login: 'annaa1', password: 'Passw0rd!x' });
