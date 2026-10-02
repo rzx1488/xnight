@@ -3369,6 +3369,9 @@
         #myGiftsTimeline.gift-manual-sort-mode .profile-gift-virtual-slot{
             cursor:grab;
             touch-action:pan-y;
+            -webkit-touch-callout:none;
+            -webkit-user-select:none;
+            user-select:none;
         }
         #myGiftsTimeline.gift-manual-sort-mode .profile-gift-virtual-slot:active{cursor:grabbing}
         #myGiftsTimeline.gift-manual-sort-mode .profile-gift-virtual-slot::after{
@@ -16586,10 +16589,29 @@ function showDashboard(user) {
             // are warmed separately in the background.
             const cardHtmlCache = new Array(giftsList.length);
 
-            const CARD_W = 145;
-            const CARD_H = 200;
-            const GAP = 14;
+            // Cards keep their 145x200 artwork; on phones the slot shrinks so
+            // three fit in a row and CSS scales the card into it
+            // (--xnight-mobile-gift-scale, see #xnight-mobile-three-gifts-v2).
+            const BASE_W = 145;
+            const BASE_H = 200;
+            let CARD_W = BASE_W;
+            let CARD_H = BASE_H;
+            let GAP = 14;
             const GRID_PAD_Y = 16;
+            const mobileGiftQuery = window.matchMedia('(max-width: 680px)');
+            const fitGiftGrid = (width) => {
+                let w = BASE_W, h = BASE_H, gap = 14;
+                if (mobileGiftQuery.matches && width > 0) {
+                    gap = 8;
+                    const cols = width >= 520 ? 4 : 3;
+                    w = Math.min(BASE_W, Math.floor((width - gap * (cols - 1)) / cols));
+                    h = Math.round(w * BASE_H / BASE_W);
+                }
+                if (w === CARD_W && h === CARD_H && gap === GAP) return false;
+                CARD_W = w; CARD_H = h; GAP = gap;
+                giftsTimeline.style.setProperty('--xnight-mobile-gift-scale', String(w / BASE_W));
+                return true;
+            };
             const BUFFER_ROWS = 1;
 
             const grid = document.createElement('div');
@@ -16882,8 +16904,8 @@ function showDashboard(user) {
                 ghost.className = 'profile-gift-drag-ghost';
                 ghost.innerHTML = buildScrollPreviewHtml(giftRec);
                 document.body.appendChild(ghost);
-                const x = clientX - (CARD_W / 2);
-                const y = clientY - (CARD_H / 2);
+                const x = clientX - (BASE_W / 2);
+                const y = clientY - (BASE_H / 2);
                 ghost.style.left = `${Math.round(x)}px`;
                 ghost.style.top = `${Math.round(y)}px`;
                 return ghost;
@@ -16891,8 +16913,8 @@ function showDashboard(user) {
 
             const moveGiftDragGhost = (clientX, clientY) => {
                 if (!giftDragGhost) return;
-                giftDragGhost.style.left = `${Math.round(clientX - CARD_W / 2)}px`;
-                giftDragGhost.style.top = `${Math.round(clientY - CARD_H / 2)}px`;
+                giftDragGhost.style.left = `${Math.round(clientX - BASE_W / 2)}px`;
+                giftDragGhost.style.top = `${Math.round(clientY - BASE_H / 2)}px`;
             };
 
             const giftIndexFromPointer = (clientX, clientY) => {
@@ -16947,22 +16969,43 @@ function showDashboard(user) {
                 }
             };
 
+            const activateGiftDrag = (clientX, clientY) => {
+                giftDragState.active = true;
+                isGiftScrolling = true;
+                document.body.classList.add('profile-gift-dragging');
+                giftDragState.sourceSlot && giftDragState.sourceSlot.classList.add('gift-drag-source');
+                giftDragGhost = createGiftDragGhost(giftsList[giftDragState.currentIndex], clientX, clientY);
+            };
+
+            // Touch: the page must keep scrolling under a finger, so a drag
+            // starts only after a long press; moving earlier means "scroll".
+            const GIFT_LONG_PRESS_MS = 320;
+            const onGiftTouchMoveBlock = (event) => {
+                if (giftDragState && giftDragState.active && event.cancelable) event.preventDefault();
+            };
+            const releaseGiftDragListeners = () => {
+                window.removeEventListener('pointermove', onGiftManualPointerMove, { capture: true });
+                window.removeEventListener('pointerup', onGiftManualPointerUp, { capture: true });
+                window.removeEventListener('pointercancel', onGiftManualPointerCancel, { capture: true });
+                window.removeEventListener('touchmove', onGiftTouchMoveBlock, { capture: true });
+            };
+
             const onGiftManualPointerMove = (event) => {
                 if (!giftDragState || event.pointerId !== giftDragState.pointerId) return;
                 const dx = event.clientX - giftDragState.startX;
                 const dy = event.clientY - giftDragState.startY;
 
                 if (!giftDragState.active) {
+                    if (giftDragState.touch) {
+                        if (Math.hypot(dx, dy) > 8) {
+                            clearTimeout(giftDragState.pressTimer);
+                            giftDragState = null;
+                            releaseGiftDragListeners();
+                        }
+                        return;
+                    }
                     if (Math.hypot(dx, dy) < 7) return;
-                    giftDragState.active = true;
-                    isGiftScrolling = true;
-                    document.body.classList.add('profile-gift-dragging');
-                    giftDragState.sourceSlot && giftDragState.sourceSlot.classList.add('gift-drag-source');
-                    giftDragGhost = createGiftDragGhost(
-                        giftsList[giftDragState.currentIndex],
-                        event.clientX,
-                        event.clientY
-                    );
+                    activateGiftDrag(event.clientX, event.clientY);
                 }
 
                 event.preventDefault();
@@ -16985,12 +17028,11 @@ function showDashboard(user) {
                 giftDragGhost = null;
 
                 if (giftDragState.sourceSlot) giftDragState.sourceSlot.classList.remove('gift-drag-source');
+                clearTimeout(giftDragState.pressTimer);
                 giftDragState = null;
                 document.body.classList.remove('profile-gift-dragging');
 
-                window.removeEventListener('pointermove', onGiftManualPointerMove, { capture: true });
-                window.removeEventListener('pointerup', onGiftManualPointerUp, { capture: true });
-                window.removeEventListener('pointercancel', onGiftManualPointerCancel, { capture: true });
+                releaseGiftDragListeners();
 
                 isGiftScrolling = false;
                 clearTimeout(giftScrollStopTimer);
@@ -17018,14 +17060,26 @@ function showDashboard(user) {
                 const index = Number(slot.dataset.giftIndex);
                 if (!Number.isInteger(index) || index < 0 || index >= giftsList.length) return;
 
+                const touch = event.pointerType !== 'mouse';
                 giftDragState = {
                     pointerId: event.pointerId,
                     startX: event.clientX,
                     startY: event.clientY,
                     currentIndex: index,
                     active: false,
-                    sourceSlot: slot
+                    sourceSlot: slot,
+                    touch,
+                    pressTimer: 0
                 };
+                if (touch) {
+                    const state = giftDragState;
+                    state.pressTimer = setTimeout(() => {
+                        if (giftDragState !== state || state.active) return;
+                        activateGiftDrag(state.startX, state.startY);
+                        try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+                    }, GIFT_LONG_PRESS_MS);
+                    window.addEventListener('touchmove', onGiftTouchMoveBlock, { capture: true, passive: false });
+                }
 
                 window.addEventListener('pointermove', onGiftManualPointerMove, { capture: true, passive: false });
                 window.addEventListener('pointerup', onGiftManualPointerUp, { capture: true });
@@ -17220,6 +17274,7 @@ function showDashboard(user) {
             if (manualGiftSortMode) {
                 grid.addEventListener('pointerdown', onGiftManualPointerDown, { passive: true });
                 grid.addEventListener('click', suppressGiftClickAfterDrag, true);
+                grid.addEventListener('contextmenu', (e) => e.preventDefault());
             }
 
             const updateGiftWindow = () => {
@@ -17230,6 +17285,11 @@ function showDashboard(user) {
                     ? lastWidth
                     : Math.max(CARD_W, giftsTimeline.clientWidth || grid.clientWidth || CARD_W);
                 if (lastWidth <= 0) lastWidth = width;
+                if (fitGiftGrid(width)) {
+                    Array.from(mountedSlots.keys()).forEach(unmountIndex);
+                    lastWindowStartIndex = -1;
+                    lastWindowEndIndex = -1;
+                }
                 const cols = Math.max(1, Math.floor((width + GAP) / (CARD_W + GAP)));
                 const contentWidth = cols * CARD_W + (cols - 1) * GAP;
                 const contentLeft = Math.max(0, (width - contentWidth) / 2);
@@ -17479,6 +17539,8 @@ function showDashboard(user) {
                     window.removeEventListener('pointermove', onGiftManualPointerMove, { capture: true });
                     window.removeEventListener('pointerup', onGiftManualPointerUp, { capture: true });
                     window.removeEventListener('pointercancel', onGiftManualPointerCancel, { capture: true });
+                    window.removeEventListener('touchmove', onGiftTouchMoveBlock, { capture: true });
+                    if (giftDragState) clearTimeout(giftDragState.pressTimer);
                     if (giftDragMoveRaf) cancelAnimationFrame(giftDragMoveRaf);
                     if (giftDragGhost) giftDragGhost.remove();
                     giftDragGhost = null;
