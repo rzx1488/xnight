@@ -9,6 +9,7 @@
  */
 
 const express = require('express');
+const QRCode = require('qrcode');
 
 const db = require('../lib/db');
 const cryptoUtil = require('../lib/crypto');
@@ -25,6 +26,21 @@ const rateLimit = require('../lib/middleware/rateLimit');
 const { asyncRoute, badRequest, notFound, forbidden } = require('../lib/middleware/errors');
 
 const router = express.Router();
+
+// Server-rendered QR (profile share cards, etc.) — no external QR service, so
+// it works on networks that block third-party hosts. Returns an SVG.
+router.get('/qr', async (req, res) => {
+  const text = String(req.query.text || req.query.data || '').slice(0, 1024);
+  if (!text) return res.status(400).end();
+  try {
+    const svg = await QRCode.toString(text, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });
+    res.set('Content-Type', 'image/svg+xml');
+    res.set('Cache-Control', 'public, max-age=86400');
+    return res.send(svg);
+  } catch (e) {
+    return res.status(400).end();
+  }
+});
 
 const PROTECTED_USER_FIELDS = [
   'isAdmin', 'isBanned', 'isShadowbanned', 'isVerified', 'isRedVerified',
