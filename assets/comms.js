@@ -337,6 +337,7 @@
   }
 
   var incoming = null; // { peer, kind, callId, sdp }
+  var earlyIce = []; // ICE from the caller that arrives before we accept
 
   function onOffer(from, c) {
     if (call) { // busy
@@ -344,6 +345,7 @@
       return;
     }
     incoming = { peer: from, kind: c.media === 'video' ? 'video' : 'audio', callId: c.callId, sdp: c.sdp };
+    earlyIce = [];
     showCallUI(from, incoming.kind, 'incoming');
     try { playRing(); } catch (e) {}
   }
@@ -360,6 +362,9 @@
     var ice = await getIce();
     var pc = newPeer(inc.peer, inc.kind, inc.callId, ice);
     call.pc = pc;
+    // Candidates that arrived while the call was ringing are applied now.
+    call.pendingIce = earlyIce.slice();
+    earlyIce = [];
     stream.getTracks().forEach(function (t) { pc.addTrack(t, stream); });
     await pc.setRemoteDescription(new RTCSessionDescription(inc.sdp));
     flushIce();
@@ -380,6 +385,9 @@
       call.pc.addIceCandidate(new RTCIceCandidate(cand)).catch(function () {});
     } else if (call && call.callId === c.callId) {
       call.pendingIce.push(cand);
+    } else if (incoming && incoming.callId === c.callId) {
+      // Ringing but not accepted yet — keep the caller's candidates for later.
+      earlyIce.push(cand);
     }
   }
   function flushIce() {
