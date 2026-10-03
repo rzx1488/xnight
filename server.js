@@ -306,6 +306,27 @@ app.get('/favicon.ico', (req, res) => {
 // of the project remains protected.
 const DESKTOP_RELEASES_DIR = path.join(ROOT, 'desktop-releases');
 try { fs.mkdirSync(DESKTOP_RELEASES_DIR, { recursive: true }); } catch (e) { /* best effort */ }
+// Stable download links that resolve to the current installer, so the UI can
+// link to /download/<platform> without knowing the versioned file name.
+app.get('/download/:platform', (req, res) => {
+  const plat = String(req.params.platform || '').toLowerCase();
+  const read = (p) => { try { return fs.readFileSync(path.join(DESKTOP_RELEASES_DIR, p), 'utf8'); } catch (e) { return ''; } };
+  try {
+    if (plat === 'android') {
+      const j = JSON.parse(read('android/latest.json') || '{}');
+      if (j && j.url) return res.redirect(302, j.url);
+    } else if (plat === 'windows' || plat === 'win') {
+      const m = read('latest.yml').match(/path:\s*(.+)/);
+      if (m) return res.redirect(302, '/desktop/' + encodeURIComponent(m[1].trim()));
+    } else if (plat === 'mac' || plat === 'macos') {
+      const yml = read('latest-mac.yml');
+      const dmg = yml.match(/url:\s*(.+\.dmg)/) || yml.match(/path:\s*(.+\.dmg)/);
+      if (dmg) return res.redirect(302, '/desktop/' + encodeURIComponent(dmg[1].trim()));
+    }
+  } catch (e) { /* fall through */ }
+  res.status(404).type('html').send('<!doctype html><meta charset=utf-8><body style="font-family:system-ui;background:#07070c;color:#f3f2fa;display:grid;place-items:center;height:100vh;margin:0;text-align:center"><div><h2>Сборка скоро</h2><p>Приложение для этой платформы ещё готовится. Загляните позже.</p><a style="color:#8b7bff" href="/app">Вернуться в XNight</a></div>');
+});
+
 app.use('/desktop', express.static(DESKTOP_RELEASES_DIR, {
   index: false,
   etag: false,
