@@ -117,7 +117,7 @@ window.openV13Moments=function(login,index){
 
 // -------- Share card --------
 function displayedUser(){const current=me();if(!current)return null;const vh=typeof viewingUserHandle!=='undefined'?viewingUserHandle:null;return vh&&key(vh)!==key(current.login)?(find(vh)||current):current}
-function qrUrl(login,size){const url='https://xnight.online/@'+key(login);return 'https://api.qrserver.com/v1/create-qr-code/?size='+(size||180)+'x'+(size||180)+'&margin=8&data='+encodeURIComponent(url)}
+function qrUrl(login,size){const url='https://xnight.online/@'+key(login);return '/api/qr?text='+encodeURIComponent(url)}
 function shareAvatarHtml(u,size=74){
   const n=Math.max(48,Number(size)||74),name=String((u&&u.name)||'User'),img=String((u&&u.avatarImg)||'');
   let a='#ec4899',b='#8b5cf6';try{[a,b]=accents(u||{})}catch(e){}
