@@ -332,3 +332,9 @@ body.light-theme .adm-filter button.is-on { color: #fff; }
 .adm-role-pick::after { content: ''; position: absolute; right: 12px; top: 50%; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-70%) rotate(45deg); pointer-events: none; opacity: .7; }
 .adm-role-pick select option { color: #111; }
 .adm-role-pick:focus-within { outline: 2px solid var(--xn-accent, #8b5cf6); outline-offset: 2px; }
+
+/* Support ticket status (assets/admin-support.js) */
+.sup-closed-tag { color: #f59e0b; font-style: normal; font-weight: 700; }
+.sup-head-actions { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; }
+.sup-item.is-closed { opacity: .62; }
+.sup-item.is-closed .sup-item-top b::before { content: '✓ '; color: #10b981; }

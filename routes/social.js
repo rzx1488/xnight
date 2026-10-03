@@ -18,6 +18,7 @@ const roles = require('../lib/roles');
 const safe = require('../lib/safe');
 const sessions = require('../lib/sessions');
 const ws = require('../lib/websocket');
+const support = require('../lib/support');
 const log = require('../lib/log');
 const { requireAuth } = require('../lib/middleware/auth');
 const rateLimit = require('../lib/middleware/rateLimit');
@@ -945,6 +946,10 @@ router.post('/send_message', requireAuth, rateLimit.write(), (req, res) => {
     inserted = true;
   }
 
+  // A message to @support (re)opens the sender's ticket for the staff queue.
+  if (inserted && helpers.normHandle(receiver) === support.SUPPORT_LOGIN) {
+    try { support.reopenOnUserMessage(helpers.normHandle(message.sender)); } catch (e) { /* ignore */ }
+  }
   ws.deliverDirectMessage(message);
   if (inserted) {
     ws.invalidate('directMessages', { participants: [helpers.normHandle(message.sender), receiver], action: 'created' }, {

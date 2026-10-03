@@ -73,9 +73,9 @@
         const list = q('list');
         if (!list) return;
         list.innerHTML = state.threads.length ? state.threads.map((t) => `
-            <button type="button" class="sup-item${state.open === t.login ? ' is-open' : ''}${t.unread ? ' is-unread' : ''}" data-login="${esc(t.login)}">
+            <button type="button" class="sup-item${state.open === t.login ? ' is-open' : ''}${t.unread ? ' is-unread' : ''}${t.status === 'closed' ? ' is-closed' : ''}" data-login="${esc(t.login)}">
                 <span class="sup-item-top"><b>${esc(t.name)}</b><small>${esc(when(t.lastAt))}</small></span>
-                <span class="sup-item-sub">@${esc(t.login)}${t.unread ? ` · <em>${t.unread} новых</em>` : ''}</span>
+                <span class="sup-item-sub">@${esc(t.login)}${t.status === 'closed' ? ' · <em class="sup-closed-tag">закрыт</em>' : ''}${t.unread ? ` · <em>${t.unread} новых</em>` : ''}</span>
                 <span class="sup-item-text">${t.lastFromUser ? '' : 'Вы: '}${esc(t.lastText)}</span>
             </button>`).join('')
             : '<div class="adm-empty">Обращений пока нет</div>';
@@ -94,9 +94,12 @@
             const img = m.image ? `<img src="${esc(m.image)}" alt="" style="max-width:220px;border-radius:12px;display:block;margin-top:6px">` : '';
             return `<div class="sup-msg${mine ? ' is-mine' : ''}"><div class="sup-bubble">${esc(m.text)}${img}</div><small>${esc(when(m.timestamp))}</small></div>`;
         }).join('');
+        const closed = d.status === 'closed';
         box.innerHTML = `
-            <div class="sup-head"><b>${esc(d.user.name)}</b><small>@${esc(d.user.login)}${d.user.email ? ' · ' + esc(d.user.email) : ''}</small>
-                <button type="button" class="adm-act" data-s="profile">Профиль</button></div>
+            <div class="sup-head"><b>${esc(d.user.name)}</b><small>@${esc(d.user.login)}${d.user.email ? ' · ' + esc(d.user.email) : ''}${closed ? ' · <span class="sup-closed-tag">закрыт</span>' : ''}</small>
+                <span class="sup-head-actions">
+                <button type="button" class="adm-act${closed ? ' is-good' : ' is-warn'}" data-s="toggle">${closed ? 'Открыть заново' : 'Завершить'}</button>
+                <button type="button" class="adm-act" data-s="profile">Профиль</button></span></div>
             <div class="sup-msgs" data-s="msgs">${msgs || '<div class="adm-empty">Сообщений нет</div>'}</div>
             <form class="sup-reply" data-s="form">
                 <textarea class="input" data-s="text" rows="2" maxlength="4000" placeholder="Ответ от имени @support…"></textarea>
@@ -104,6 +107,19 @@
             </form>`;
         const msgsBox = q('msgs'); if (msgsBox) msgsBox.scrollTop = msgsBox.scrollHeight;
         q('profile').onclick = () => { if (typeof window.openUserProfileDirectly === 'function') window.openUserProfileDirectly(login); };
+        const toggleBtn = pane().querySelector('[data-s="toggle"]');
+        if (toggleBtn) toggleBtn.onclick = async () => {
+            toggleBtn.disabled = true;
+            try {
+                await api(closed ? '/reopen' : '/close', { login });
+                if (typeof window.showCustomMessage === 'function') window.showCustomMessage(closed ? 'Обращение открыто заново' : 'Обращение завершено');
+                await openThread(login);
+                loadThreads();
+            } catch (e) {
+                toggleBtn.disabled = false;
+                if (typeof window.showCustomMessage === 'function') window.showCustomMessage(e.message, true);
+            }
+        };
         const form = q('form');
         const ta = q('text');
         ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) form.requestSubmit(); });
