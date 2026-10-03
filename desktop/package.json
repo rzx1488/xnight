@@ -1,0 +1,53 @@
+{
+  "name": "xnight-desktop",
+  "productName": "XNight",
+  "version": "1.0.0",
+  "description": "XNight — десктопное приложение",
+  "author": { "name": "XNight", "email": "support@xnight.online" },
+  "homepage": "https://xnight.online",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "build": {
+    "appId": "online.xnight.app",
+    "productName": "XNight",
+    "copyright": "XNight",
+    "files": ["main.js", "preload.js", "build/**"],
+    "publish": [
+      { "provider": "generic", "url": "https://xnight.online/desktop" }
+    ],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["x64", "arm64"] }, { "target": "zip", "arch": ["x64", "arm64"] }],
+      "icon": "build/icon.icns",
+      "category": "public.app-category.social-networking",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist"
+    },
+    "dmg": {
+      "title": "XNight"
+    }
+  }
+}
