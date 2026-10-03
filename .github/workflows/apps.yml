@@ -50,7 +50,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest
+          - os: macos-13
             cmd: npm run dist:mac
           - os: windows-latest
             cmd: npm run dist:win
@@ -76,10 +76,12 @@ jobs:
 
   publish-desktop:
     needs: desktop
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
       - name: Download built installers
         uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
           pattern: desktop-*
           path: out
