@@ -230,6 +230,17 @@
     wrap.querySelectorAll('.xn-call-btn').forEach(function (b) {
       b.onclick = function () { startCall(partner(), b.dataset.kind); };
     });
+    // Block / unblock the person you are chatting with.
+    if (typeof window.xnToggleBlock === 'function') {
+      var bl = document.createElement('button');
+      bl.type = 'button';
+      bl.className = 'xn-call-btn xn-block-btn';
+      bl.title = 'Заблокировать';
+      bl.setAttribute('aria-label', 'Заблокировать');
+      bl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>';
+      bl.onclick = function () { window.xnToggleBlock(partner()); };
+      wrap.appendChild(bl);
+    }
   }
 
   function overlay() {
