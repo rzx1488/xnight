@@ -1,0 +1,46 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'online.xnight.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "online.xnight.app"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    // Release signing comes from a keystore provided via Gradle properties
+    // (local keystore.properties or CI env). Without it, the release build is
+    // unsigned and CI falls back to the debug signing config.
+    signingConfigs {
+        release {
+            def ks = System.getenv("XN_KEYSTORE") ?: project.findProperty("XN_KEYSTORE")
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv("XN_KEYSTORE_PASS") ?: project.findProperty("XN_KEYSTORE_PASS")
+                keyAlias System.getenv("XN_KEY_ALIAS") ?: project.findProperty("XN_KEY_ALIAS")
+                keyPassword System.getenv("XN_KEY_PASS") ?: project.findProperty("XN_KEY_PASS")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            def ks = System.getenv("XN_KEYSTORE") ?: project.findProperty("XN_KEYSTORE")
+            signingConfig ks ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildFeatures { buildConfig true }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+}

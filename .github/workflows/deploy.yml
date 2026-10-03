@@ -19,6 +19,7 @@ jobs:
           rsync -az --delete -e "ssh -i ~/.ssh/id_deploy" \
             --exclude '.git' --exclude '.github' --exclude '.env' --exclude 'data/' \
             --exclude 'uploads/' --exclude 'node_modules/' --exclude 'database.json*' \
+            --exclude 'desktop-releases/' --exclude 'data/ext-cache/' \
             ./ xnight@${{ secrets.DEPLOY_HOST }}:/opt/xnight/
       - name: Install deps and restart
         run: |
