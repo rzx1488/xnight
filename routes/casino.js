@@ -69,6 +69,7 @@ function me(user) {
     avatar: user.avatarImg || null,
     points: helpers.toInt(user.points, 0),
     isAdmin: Boolean(user.isAdmin),
+    role: user.role || null,
   };
 }
 
