@@ -294,6 +294,8 @@
     $('#sell-go').disabled = !SELL.sel.length || SELL.busy;
   }
 
+  var SELL_CHUNK = 1000; // matches the server cap per request
+
   function sell(uids) {
     if (!uids.length || SELL.busy) return;
     var total = uids.reduce(function (a, id) {
@@ -303,13 +305,38 @@
     if (!window.confirm('Продать подарков: ' + uids.length + ' за ' + fmt(total) + ' nights? Деньги придут на баланс xnight.')) return;
     SELL.busy = true;
     renderSellBar(true);
-    K.api('/casino/sell', { uids: uids }).then(function (d) {
-      S.inventory = d.inventory;
-      SELL.sel = [];
-      syncUser(d.user);
-      renderInventory();
-      K.toast('Продано подарков: ' + d.sold.length + ' · +' + fmt(d.total) + ' nights', 'w');
-    }).catch(fail).then(function () { SELL.busy = false; renderSellBar(true); });
+
+    // Large inventories are sold in chunks so one request stays within the cap.
+    var chunks = [];
+    for (var i = 0; i < uids.length; i += SELL_CHUNK) chunks.push(uids.slice(i, i + SELL_CHUNK));
+    var soldCount = 0;
+    var gained = 0;
+    var last = null;
+
+    function next(idx) {
+      if (idx >= chunks.length) {
+        if (last) { S.inventory = last.inventory; syncUser(last.user); }
+        SELL.sel = [];
+        renderInventory();
+        K.toast('Продано подарков: ' + soldCount + ' · +' + fmt(gained) + ' nights', 'w');
+        SELL.busy = false;
+        renderSellBar(true);
+        return;
+      }
+      K.api('/casino/sell', { uids: chunks[idx] }).then(function (d) {
+        last = d;
+        soldCount += (d.sold ? d.sold.length : 0);
+        gained += (d.total || 0);
+        next(idx + 1);
+      }).catch(function (e) {
+        if (last) { S.inventory = last.inventory; syncUser(last.user); renderInventory(); }
+        SELL.sel = [];
+        SELL.busy = false;
+        renderSellBar(true);
+        fail(e);
+      });
+    }
+    next(0);
   }
 
   $('#inv-grid').addEventListener('click', function (e) {
