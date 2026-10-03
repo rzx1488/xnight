@@ -319,10 +319,13 @@ app.get('/download/:platform', (req, res) => {
       const m = read('latest.yml').match(/path:\s*(.+)/);
       if (m) return res.redirect(302, '/desktop/' + encodeURIComponent(m[1].trim()));
     } else if (plat === 'mac' || plat === 'macos') {
-      const yml = read('latest-mac.yml');
-      const pick = yml.match(/url:\s*(.+\.dmg)/) || yml.match(/path:\s*(.+\.dmg)/)
-        || yml.match(/url:\s*(.+\.zip)/) || yml.match(/path:\s*(.+\.zip)/);
-      if (pick) return res.redirect(302, '/desktop/' + encodeURIComponent(pick[1].trim()));
+      let files = [];
+      try { files = fs.readdirSync(DESKTOP_RELEASES_DIR); } catch (e) { files = []; }
+      // Prefer a .dmg (arm64 first), then any .zip.
+      const dmg = files.filter((n) => n.endsWith('.dmg')).sort((a, b) => (b.includes('arm64') - a.includes('arm64')))[0];
+      const zip = files.filter((n) => n.endsWith('.zip'))[0];
+      const pick = dmg || zip;
+      if (pick) return res.redirect(302, '/desktop/' + encodeURIComponent(pick));
     }
   } catch (e) { /* fall through */ }
   res.status(404).type('html').send('<!doctype html><meta charset=utf-8><body style="font-family:system-ui;background:#07070c;color:#f3f2fa;display:grid;place-items:center;height:100vh;margin:0;text-align:center"><div><h2>Сборка скоро</h2><p>Приложение для этой платформы ещё готовится. Загляните позже.</p><a style="color:#8b7bff" href="/app">Вернуться в XNight</a></div>');
