@@ -47,7 +47,9 @@
       "entitlementsInherit": "build/entitlements.mac.plist"
     },
     "dmg": {
-      "title": "XNight"
+      "title": "XNight",
+      "format": "ULFO",
+      "writeUpdateInfo": false
     }
   }
 }

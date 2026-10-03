@@ -64,17 +64,6 @@ jobs:
       - run: ${{ matrix.cmd }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Publish to server
-        shell: bash
-        run: |
-          install -m 700 -d ~/.ssh
-          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
-          echo "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
-          ssh -i ~/.ssh/id_deploy xnight@${{ secrets.DEPLOY_HOST }} 'mkdir -p /opt/xnight/desktop-releases'
-          shopt -s nullglob
-          for f in dist/*.exe dist/*.dmg dist/*.zip dist/*.blockmap dist/latest*.yml; do
-            scp -i ~/.ssh/id_deploy "$f" "xnight@${{ secrets.DEPLOY_HOST }}:/opt/xnight/desktop-releases/" || true
-          done
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-${{ matrix.os }}
@@ -84,3 +73,24 @@ jobs:
             desktop/dist/*.zip
             desktop/dist/*.blockmap
             desktop/dist/latest*.yml
+
+  publish-desktop:
+    needs: desktop
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download built installers
+        uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          path: out
+          merge-multiple: true
+      - name: Upload to server
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          echo "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_deploy xnight@${{ secrets.DEPLOY_HOST }} 'mkdir -p /opt/xnight/desktop-releases'
+          shopt -s nullglob
+          for f in out/*.exe out/*.dmg out/*.zip out/*.blockmap out/latest*.yml; do
+            scp -i ~/.ssh/id_deploy "$f" "xnight@${{ secrets.DEPLOY_HOST }}:/opt/xnight/desktop-releases/"
+          done
