@@ -100,6 +100,27 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     assert.strictEqual(r.data.balance, before + r.data.reward, 'nights credited');
     assert.strictEqual((await post('/api/daily/claim', null, a)).status, 400, 'once a day');
 
+    // Edit post
+    r = await post('/api/posts', { text: 'original text' }, a);
+    const epid = r.data.post.id;
+    r = await post('/api/edit_post', { postId: epid, text: 'edited text' }, a);
+    assert.strictEqual(r.status, 200, 'author edits');
+    assert.strictEqual(r.data.post.text, 'edited text');
+    assert.ok(r.data.post.editedAt, 'editedAt set');
+    assert.strictEqual((await post('/api/edit_post', { postId: epid, text: 'hijack' }, b)).status, 403, 'non-author cannot edit');
+
+    // Block
+    r = await post('/api/block', { login: 'bobby1' }, a);
+    assert.strictEqual(r.status, 200, 'block ok');
+    assert.ok(r.data.blocked.includes('bobby1'));
+    assert.strictEqual((await post('/api/send_message', { receiver: 'bobby1', text: 'hi' }, a)).status, 403, 'blocker cannot DM');
+    assert.strictEqual((await post('/api/send_message', { receiver: 'alice1', text: 'hi' }, b)).status, 403, 'blocked cannot DM back');
+    // Blocked list must not leak to others.
+    const pubView = (await get('/api/db', b)).data.users.find((u) => u.login === 'alice1');
+    assert.ok(!pubView || pubView.blocked === undefined, 'blocked list hidden from others');
+    assert.strictEqual((await post('/api/unblock', { login: 'bobby1' }, a)).status, 200, 'unblock ok');
+    assert.strictEqual((await post('/api/send_message', { receiver: 'bobby1', text: 'hi again' }, a)).status, 200, 'DM works after unblock');
+
     // Trends
     r = await get('/api/trends');
     assert.ok(r.data.trends.some((t) => t.tag.toLowerCase() === 'xnight'), 'hashtag trends');

@@ -708,6 +708,41 @@ router.post('/delete_post', requireAuth, rateLimit.write(), (req, res) => {
   return res.json({ success: true });
 });
 
+// Edit a post's text (author, or staff with the posts right).
+router.post('/edit_post', requireAuth, rateLimit.write(), (req, res) => {
+  const post = findPost(req.body.postId);
+  if (!post) return notFound(res, 'Пост не найден');
+  if (!ownsPost(req.user, post)) return forbidden(res, 'Можно редактировать только свои посты');
+  const text = safe.text(req.body.text, 5000).trim();
+  if (!text && !post.image && !post.video) return badRequest(res, 'Пост не может быть пустым');
+  post.text = text;
+  post.editedAt = Date.now();
+  db.save();
+  ws.invalidate('posts', { postId: String(post.id), action: 'updated' });
+  return res.json({ success: true, post: { id: post.id, text: post.text, editedAt: post.editedAt } });
+});
+
+// Block / unblock a user: no DMs or calls either way, and the client hides
+// each other's content. Mutual and reversible.
+router.post('/block', requireAuth, rateLimit.write(), (req, res) => {
+  const me = req.user;
+  const target = helpers.normHandle(req.body.login);
+  if (!target || target === helpers.normHandle(me.login)) return badRequest(res, 'Некорректный пользователь');
+  if (!helpers.findUserByLogin(target)) return notFound(res, 'Пользователь не найден');
+  if (!Array.isArray(me.blocked)) me.blocked = [];
+  if (!me.blocked.map(helpers.normHandle).includes(target)) me.blocked.push(target);
+  db.save();
+  return res.json({ success: true, blocked: me.blocked });
+});
+
+router.post('/unblock', requireAuth, rateLimit.write(), (req, res) => {
+  const me = req.user;
+  const target = helpers.normHandle(req.body.login);
+  me.blocked = (Array.isArray(me.blocked) ? me.blocked : []).filter((l) => helpers.normHandle(l) !== target);
+  db.save();
+  return res.json({ success: true, blocked: me.blocked });
+});
+
 router.post('/like', requireAuth, rateLimit.write(), (req, res) => {
   const post = findPost(req.body.postId);
   if (!post) return notFound(res, 'Пост не найден');
@@ -911,6 +946,10 @@ router.post('/send_message', requireAuth, rateLimit.write(), (req, res) => {
   if (!targetUser) return notFound(res, 'Получатель не найден');
 
   const sender = req.user;
+  const sBlocked = Array.isArray(sender.blocked) ? sender.blocked.map(helpers.normHandle) : [];
+  const tBlocked = Array.isArray(targetUser.blocked) ? targetUser.blocked.map(helpers.normHandle) : [];
+  if (sBlocked.includes(receiver)) return forbidden(res, 'Вы заблокировали этого пользователя');
+  if (tBlocked.includes(helpers.normHandle(sender.login))) return forbidden(res, 'Пользователь вас заблокировал');
   if (!sender.isAdmin && helpers.normHandle(sender.login) !== receiver) {
     const privacy = helpers.getUserPrivacy(targetUser);
     if (privacy.whoCanMessage === 'nobody') {
