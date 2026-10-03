@@ -1661,7 +1661,8 @@
     if (!SL.cfg) return;
     var busy = SL.busy;
     var ante = slAnte();
-    $('#sl-bet').textContent = fmt(slBet()) + ' nights';
+$('#sl-bet').textContent = fmt(slBet()) + ' nights';
+    if (slOwner()) { var be=$('#sl-bet'); be.style.cursor='pointer'; be.title='Своя ставка (владелец)'; be.style.textDecoration='underline dotted'; }
     $('#sl-minus').disabled = busy || SL.betIdx <= 0;
     $('#sl-plus').disabled = busy || SL.betIdx >= SL.bets.length - 1;
     $('#sl-ante').disabled = busy;
@@ -1793,14 +1794,16 @@
   $('#sl-spin').onclick = slGo;
   $('#sl-minus').onclick = function () { SL.customBet = 0; if (SL.betIdx > 0) { SL.betIdx -= 1; slBetChanged(); } else { slBetChanged(); } };
   $('#sl-plus').onclick = function () { SL.customBet = 0; if (SL.betIdx < SL.bets.length - 1) { SL.betIdx += 1; slBetChanged(); } else { slBetChanged(); } };
-  // Owners can tap the bet to enter any amount.
-  (function () { var el = document.getElementById('sl-bet'); if (!el) return; el.style.cursor = 'pointer'; el.title = 'Владелец: своя ставка'; el.addEventListener('click', function () {
-    if (!slOwner() || SL.busy) return;
+  // Owners can tap the bet to enter any amount. Delegated so it works no
+  // matter when the slot UI is rendered.
+  document.addEventListener('click', function (e) {
+    var hit = e.target.closest && e.target.closest('#sl-bet');
+    if (!hit || !slOwner() || SL.busy) return;
     var v = window.prompt('Своя ставка (nights):', String(slBet()));
     if (v == null) return;
     var n = Math.floor(Number(v) || 0);
     if (n > 0) { SL.customBet = n; slBetChanged(); }
-  }); })();
+  });
   function slBetChanged() {
     try { localStorage.setItem('casino_slot_bet', String(slBet())); } catch (e) { /* no storage */ }
     slPaytable();
