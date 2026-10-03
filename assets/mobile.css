@@ -7,7 +7,9 @@
  */
 
 /* Never scroll the page sideways. */
-html, body { max-width: 100%; overflow-x: clip; }
+/* `overflow-x: clip` only works in Safari 16+. The `hidden` line is the
+   fallback older Safari uses; browsers that understand `clip` take the second. */
+html, body { max-width: 100%; overflow-x: hidden; overflow-x: clip; }
 img, video, canvas { max-width: 100%; }
 
 /* ---------- Posts (feed, profile, publics, post page, comments) ---------- */
