@@ -98,6 +98,7 @@ router.get('/support/thread', perm('support'), (req, res) => {
   return res.json({
     success: true,
     user: { login: user.login, name: user.name || user.login, email: user.email || '', id: user.id },
+    status: support.ticketStatus(login),
     messages: messages.map((m) => ({
       id: m.id, sender: m.sender, text: m.text || '', image: m.image || null, timestamp: m.timestamp, read: !!m.read,
     })),
@@ -136,6 +137,42 @@ router.post('/support/reply', perm('support'), (req, res) => {
 // ---------------------------------------------------------------------------
 // Posts
 // ---------------------------------------------------------------------------
+router.post('/support/close', perm('support'), (req, res) => {
+  const login = helpers.normHandle(req.body.login);
+  const user = helpers.findUserByLogin(login);
+  if (!user || support.isSupportLogin(login)) return res.status(404).json({ error: 'Пользователь не найден' });
+  support.setTicketStatus(login, 'closed', req.user.login);
+  // Tell the user their request was closed.
+  const message = {
+    id: `m_${Date.now()}_${Math.random().toString(16).slice(2, 10)}`,
+    sender: support.SUPPORT_LOGIN,
+    receiver: login,
+    text: 'Обращение закрыто. Если вопрос остался — просто напишите сюда ещё раз, и оно откроется снова.',
+    image: null,
+    timestamp: Date.now(),
+    createdAt: new Date().toISOString(),
+    read: false,
+    supportAgent: helpers.normHandle(req.user.login),
+    system: true,
+  };
+  db.get().directMessages.push(message);
+  db.save();
+  ws.deliverDirectMessage(message);
+  ws.invalidate('directMessages', { participants: [support.SUPPORT_LOGIN, login], action: 'created' }, { logins: [support.SUPPORT_LOGIN, login] });
+  helpers.addAuditLog(req.user.login, 'support_close', login, '');
+  return res.json({ success: true, status: 'closed' });
+});
+
+router.post('/support/reopen', perm('support'), (req, res) => {
+  const login = helpers.normHandle(req.body.login);
+  const user = helpers.findUserByLogin(login);
+  if (!user || support.isSupportLogin(login)) return res.status(404).json({ error: 'Пользователь не найден' });
+  support.setTicketStatus(login, 'open', req.user.login);
+  helpers.addAuditLog(req.user.login, 'support_reopen', login, '');
+  ws.invalidate('directMessages', { participants: [support.SUPPORT_LOGIN, login], action: 'updated' }, { logins: [support.SUPPORT_LOGIN, login] });
+  return res.json({ success: true, status: 'open' });
+});
+
 router.post('/delete_post', perm('posts'), (req, res) => {
   const doc = db.get();
   const postId = String(req.body.postId || '');
