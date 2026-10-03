@@ -1378,7 +1378,8 @@
   function slTurbo() { return $('#sl-turbo').checked; }
   function T(ms) { return slTurbo() ? Math.round(ms * 0.45) : ms; }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  function slBet() { return SL.bets[SL.betIdx] || 0; }
+  function slOwner() { return !!(S.user && S.user.role === 'owner'); }
+  function slBet() { return (slOwner() && SL.customBet > 0) ? SL.customBet : (SL.bets[SL.betIdx] || 0); }
   function slAnte() { return $('#sl-ante').checked; }
   function slCost(mode) {
     var b = slBet();
@@ -1790,8 +1791,16 @@
   }
 
   $('#sl-spin').onclick = slGo;
-  $('#sl-minus').onclick = function () { if (SL.betIdx > 0) { SL.betIdx -= 1; slBetChanged(); } };
-  $('#sl-plus').onclick = function () { if (SL.betIdx < SL.bets.length - 1) { SL.betIdx += 1; slBetChanged(); } };
+  $('#sl-minus').onclick = function () { SL.customBet = 0; if (SL.betIdx > 0) { SL.betIdx -= 1; slBetChanged(); } else { slBetChanged(); } };
+  $('#sl-plus').onclick = function () { SL.customBet = 0; if (SL.betIdx < SL.bets.length - 1) { SL.betIdx += 1; slBetChanged(); } else { slBetChanged(); } };
+  // Owners can tap the bet to enter any amount.
+  (function () { var el = document.getElementById('sl-bet'); if (!el) return; el.style.cursor = 'pointer'; el.title = 'Владелец: своя ставка'; el.addEventListener('click', function () {
+    if (!slOwner() || SL.busy) return;
+    var v = window.prompt('Своя ставка (nights):', String(slBet()));
+    if (v == null) return;
+    var n = Math.floor(Number(v) || 0);
+    if (n > 0) { SL.customBet = n; slBetChanged(); }
+  }); })();
   function slBetChanged() {
     try { localStorage.setItem('casino_slot_bet', String(slBet())); } catch (e) { /* no storage */ }
     slPaytable();
