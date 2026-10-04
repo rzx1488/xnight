@@ -13,6 +13,7 @@ const express = require('express');
 
 const db = require('../lib/db');
 const helpers = require('../lib/helpers');
+const roles = require('../lib/roles');
 const casino = require('../lib/casino');
 const crash = require('../lib/casinoCrash');
 const giftsApi = require('../lib/giftsApi');
@@ -248,9 +249,10 @@ admin.use(requireAdmin);
 // Casino open/closed, prices, cases and prizes: reload every open page.
 admin.use(reloadOnChange(['/settings', '/shop_items/update', '/shop_items/import', '/sync', '/prizes', '/prizes/import_all', '/prizes/toggle', '/prizes/delete', '/cases', '/cases/toggle', '/cases/delete', '/valuation', '/value_override', '/gift_price'], 'casino'));
 
-admin.get('/overview', handle(async () => {
+admin.get('/overview', handle(async (req) => {
   const c = casino.state();
   return {
+    isOwner: roles.rankOf(req.user) >= 4,
     settings: c.settings,
     totals: c.totals,
     pending: c.withdrawals.filter((w) => w.status === 'pending').length,
@@ -485,6 +487,14 @@ admin.post('/gifts/remove', handle(async (req) => {
 admin.get('/bank', handle(async () => ({ bank: [], disabled: true })));
 
 admin.get('/moves', handle(async (req) => ({ moves: casino.movesView({ q: req.query.q }) })));
+
+// Owners only: wipe casino statistics (records, totals, feed). Balances kept.
+admin.post('/reset_stats', handle(async (req) => {
+  if (roles.rankOf(req.user) < 4) throw new casino.CasinoError('Только владельцы', 403);
+  const out = casino.resetStats();
+  helpers.addAuditLog(req.user.login, 'casino_reset_stats', '', '');
+  return out;
+}));
 
 // Withdrawals -----------------------------------------------------------------
 
