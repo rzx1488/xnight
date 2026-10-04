@@ -115,6 +115,23 @@
       $('#ov-recent').innerHTML = d.recent.length ? d.recent.map(function (h) { return betRow(h, true); }).join('')
         : '<tr><td colspan="6" class="empty">Ставок пока нет.</td></tr>';
       setPending(d.pending);
+      // Owner-only: clear casino statistics.
+      var host = document.getElementById('ov-stats');
+      var old = document.getElementById('ov-reset-wrap');
+      if (old) old.remove();
+      if (d.isOwner && host) {
+        var w = document.createElement('div');
+        w.id = 'ov-reset-wrap';
+        w.style.cssText = 'margin-top:14px';
+        w.innerHTML = '<button type="button" id="ov-reset" style="background:rgba(239,68,68,.14);color:#f87171;border:1px solid rgba(239,68,68,.3);border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer">Очистить статистику казино</button>'
+          + '<div style="font-size:12px;color:var(--muted,#8d8ba3);margin-top:6px">Обнулит рекорды выигрыша/проигрыша, тоталы и ленту. Балансы и подарки не трогаются.</div>';
+        host.parentNode.insertBefore(w, host.nextSibling);
+        document.getElementById('ov-reset').onclick = function () {
+          if (!window.confirm('Очистить всю статистику казино? Это необратимо.')) return;
+          this.disabled = true;
+          K.api('/casino/admin/reset_stats', {}).then(function () { K.toast('Статистика очищена', 'w'); loaders.overview(); }).catch(fail);
+        };
+      }
     }).catch(fail);
   };
 
