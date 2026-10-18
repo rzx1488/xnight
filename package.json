@@ -19,5 +19,8 @@
     "qrcode": "^1.5.4",
     "ws": "8.21.3"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "proxy-addr": "2.0.8"
+  }
 }
