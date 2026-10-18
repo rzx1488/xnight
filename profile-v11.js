@@ -127,7 +127,11 @@ window.applyBannerVisual=function(el,source,fallback,settings){
   if(vid){vid.style.filter=effect==='blur'?'blur(3px)':effect==='cinematic'?'saturate(.82) contrast(1.13) brightness(.88)':'';vid.style.transform=effect==='blur'?'scale(1.035)':'';}
   // Base v8 uses background for images. For filter effects make a media layer from it.
   const bg=el.style.backgroundImage;
-  if(bg&&bg!=='none'&&!el.querySelector('.banner-media-layer')){const layer=document.createElement('div');layer.className='banner-media-layer';layer.style.backgroundImage=bg;layer.style.backgroundPosition=el.style.backgroundPosition||'center';layer.style.backgroundSize='cover';el.style.backgroundImage='none';el.prepend(layer)}
+  // Is this the hardcoded default (dark) banner? Its start colour is #181826,
+  // which the browser serialises as rgb(24, 24, 38). Tag it so the white theme
+  // can recolour it without touching real user banners (images / picked colours).
+  const isDefaultBanner=!!bg&&(/#181826/i.test(bg)||/\b24,\s*24,\s*38\b/.test(bg))&&!/url\(/i.test(bg);
+  if(bg&&bg!=='none'&&!el.querySelector('.banner-media-layer')){const layer=document.createElement('div');layer.className='banner-media-layer'+(isDefaultBanner?' banner-default':'');layer.style.backgroundImage=bg;layer.style.backgroundPosition=el.style.backgroundPosition||'center';layer.style.backgroundSize='cover';el.style.backgroundImage='none';el.prepend(layer)}
   if(!el.querySelector('.v9-banner-fx')){const fx=document.createElement('div');fx.className='v9-banner-fx';el.appendChild(fx)}
 };
 
