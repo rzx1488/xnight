@@ -9257,8 +9257,11 @@
         function getUserAvatarHtml(handleOrUser, size = 44) {
             let u = typeof handleOrUser === 'object' ? handleOrUser : findUserByLogin(handleOrUser);
             u = getEffectiveProfileUser(u || {});
-            const name = u ? u.name : 'User';
-            const firstChar = name.charAt(0).toUpperCase();
+            // u is always an object here (getEffectiveProfileUser never returns
+            // null), so guard on the field itself: a user record without a name
+            // used to crash the whole feed render with charAt of undefined.
+            const name = (u && u.name != null && String(u.name).length) ? String(u.name) : 'User';
+            const firstChar = name.charAt(0).toUpperCase() || 'U';
             const avatarImg = u ? u.avatarImg : null;
             const effectiveAvatarUser = getEffectiveProfileUser(u || {});
             const frameCss = getAvatarFrameStyleCss(effectiveAvatarUser.avatarFrameStyle || 'none', effectiveAvatarUser);
@@ -10309,6 +10312,11 @@
                 + '<div style="font-size:13px;color:var(--text-muted,#71767b);">Загружаем свежие данные</div>'
                 + '<style>@keyframes bootSyncPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.9);opacity:.6}}</style>';
             document.body.appendChild(el);
+            // Failsafe: never let this overlay strand the app. Even if the boot
+            // sync (or an initial render) throws before clearTimeout(bootGuard)
+            // runs, remove the overlay after a hard ceiling so the user always
+            // reaches the cached dashboard instead of an endless "Синхронизация…".
+            setTimeout(() => hideBootSync(false), 12000);
         }
 
         function hideBootSync(ok) {
